@@ -1,3 +1,5 @@
+import toast from 'react-hot-toast'
+
 const promos = [
   {
     id: 1,
@@ -42,10 +44,16 @@ const promos = [
 ]
 
 export default function Promo() {
+  const handleClaim = (title) => {
+    toast.error(`"${title}" is under maintenance. Please check back later!`, {
+      duration: 3500,
+    })
+  }
+
   return (
     <main>
       <div className="page-title-bar">
-        <i className="bi bi-gift-fill" style={{ color: '#e63946', marginRight: 8 }} aria-hidden="true"></i>
+        <i className="bi bi-gift-fill" style={{ color: '#39ff14', marginRight: 8 }} aria-hidden="true"></i>
         Promotions
       </div>
 
@@ -58,7 +66,7 @@ export default function Promo() {
               style={{
                 float: 'right',
                 fontSize: 11,
-                background: 'rgba(255,255,255,0.2)',
+                background: 'rgba(0,0,0,0.3)',
                 padding: '2px 8px',
                 borderRadius: 10,
               }}
@@ -69,7 +77,11 @@ export default function Promo() {
           <div className="promo-card-body">
             <span className="amount">{promo.amount}</span>
             <p>{promo.desc}</p>
-            <button className="btn-claim" aria-label={`Claim ${promo.title}`}>
+            <button
+              className="btn-claim"
+              onClick={() => handleClaim(promo.title)}
+              aria-label={`Claim ${promo.title}`}
+            >
               <i className="bi bi-lightning-fill" aria-hidden="true"></i> Claim Now
             </button>
           </div>

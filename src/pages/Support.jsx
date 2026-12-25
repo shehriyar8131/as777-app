@@ -1,3 +1,5 @@
+import toast from 'react-hot-toast'
+
 const options = [
   {
     id: 1,
@@ -5,6 +7,7 @@ const options = [
     title: 'WhatsApp',
     desc: 'Chat with us on WhatsApp',
     color: '#25d366',
+    available: true,
     action: () => window.open('https://wa.me/923000000000', '_blank'),
   },
   {
@@ -13,6 +16,7 @@ const options = [
     title: 'Telegram',
     desc: 'Join our Telegram support',
     color: '#0088cc',
+    available: true,
     action: () => window.open('https://t.me/as777support', '_blank'),
   },
   {
@@ -20,15 +24,16 @@ const options = [
     icon: 'bi-chat-dots-fill',
     title: 'Live Chat',
     desc: '24/7 live chat support',
-    color: '#e63946',
-    action: () => {},
+    color: '#39ff14',
+    available: false,
   },
   {
     id: 4,
     icon: 'bi-envelope-fill',
     title: 'Email Support',
     desc: 'support@as777.com',
-    color: '#7c3aed',
+    color: '#a78bfa',
+    available: true,
     action: () => window.open('mailto:support@as777.com'),
   },
   {
@@ -36,20 +41,30 @@ const options = [
     icon: 'bi-question-circle-fill',
     title: 'FAQ',
     desc: 'Frequently asked questions',
-    color: '#f4a261',
-    action: () => {},
+    color: '#fbbf24',
+    available: false,
   },
 ]
 
 export default function Support() {
+  const handleClick = (opt) => {
+    if (opt.available) {
+      opt.action()
+    } else {
+      toast.error(`"${opt.title}" is under development. Coming soon!`, {
+        duration: 3000,
+      })
+    }
+  }
+
   return (
     <main>
       <div className="page-title-bar">
-        <i className="bi bi-headset" style={{ color: '#e63946', marginRight: 8 }} aria-hidden="true"></i>
+        <i className="bi bi-headset" style={{ color: '#39ff14', marginRight: 8 }} aria-hidden="true"></i>
         Customer Support
       </div>
 
-      <p style={{ padding: '10px 14px', fontSize: 13, color: '#888' }}>
+      <p style={{ padding: '10px 14px', fontSize: 13, color: '#666' }}>
         We are here to help 24/7. Choose your preferred contact method below.
       </p>
 
@@ -57,17 +72,37 @@ export default function Support() {
         <div
           key={opt.id}
           className="support-option"
-          onClick={opt.action}
+          onClick={() => handleClick(opt)}
           role="button"
           tabIndex={0}
           aria-label={opt.title}
-          onKeyDown={e => e.key === 'Enter' && opt.action()}
+          onKeyDown={e => e.key === 'Enter' && handleClick(opt)}
+          style={{ opacity: opt.available ? 1 : 0.6 }}
         >
-          <div className="support-option-icon" style={{ background: `linear-gradient(135deg, ${opt.color}99, ${opt.color})` }}>
+          <div
+            className="support-option-icon"
+            style={{ background: `linear-gradient(135deg, ${opt.color}80, ${opt.color})` }}
+          >
             <i className={`bi ${opt.icon}`} aria-hidden="true"></i>
           </div>
           <div className="support-option-text">
-            <strong>{opt.title}</strong>
+            <strong>
+              {opt.title}
+              {!opt.available && (
+                <span style={{
+                  marginLeft: 8,
+                  fontSize: 10,
+                  background: '#39ff1420',
+                  color: '#39ff14',
+                  border: '1px solid #39ff1440',
+                  padding: '1px 7px',
+                  borderRadius: 8,
+                  fontWeight: 600,
+                }}>
+                  Soon
+                </span>
+              )}
+            </strong>
             <span>{opt.desc}</span>
           </div>
           <i className="bi bi-chevron-right arrow" aria-hidden="true"></i>

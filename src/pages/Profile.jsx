@@ -1,19 +1,30 @@
 import { useNavigate } from 'react-router-dom'
+import toast from 'react-hot-toast'
 
 const menuItems = [
-  { icon: 'bi-wallet2',          label: 'My Wallet',         path: null },
-  { icon: 'bi-clock-history',    label: 'Betting History',   path: null },
-  { icon: 'bi-arrow-down-circle-fill', label: 'Deposit',     path: null },
-  { icon: 'bi-arrow-up-circle-fill',   label: 'Withdraw',    path: null },
-  { icon: 'bi-people-fill',      label: 'Referral Program',  path: null },
-  { icon: 'bi-shield-lock-fill', label: 'Security',          path: null },
-  { icon: 'bi-translate',        label: 'Language',          path: null },
-  { icon: 'bi-bell-fill',        label: 'Notifications',     path: null },
-  { icon: 'bi-box-arrow-right',  label: 'Logout',            path: null, danger: true },
+  { icon: 'bi-wallet2',               label: 'My Wallet',        path: null },
+  { icon: 'bi-clock-history',         label: 'Betting History',  path: null },
+  { icon: 'bi-arrow-down-circle-fill',label: 'Deposit',          path: null },
+  { icon: 'bi-arrow-up-circle-fill',  label: 'Withdraw',         path: null },
+  { icon: 'bi-people-fill',           label: 'Referral Program', path: null },
+  { icon: 'bi-shield-lock-fill',      label: 'Security',         path: null },
+  { icon: 'bi-translate',             label: 'Language',         path: null },
+  { icon: 'bi-bell-fill',             label: 'Notifications',    path: null },
+  { icon: 'bi-box-arrow-right',       label: 'Logout',           path: null, danger: true },
 ]
 
 export default function Profile() {
   const navigate = useNavigate()
+
+  const handleMenuClick = (item) => {
+    if (item.path) {
+      navigate(item.path)
+    } else {
+      toast.error(`"${item.label}" is under development. Coming soon!`, {
+        duration: 3000,
+      })
+    }
+  }
 
   return (
     <main>
@@ -52,15 +63,15 @@ export default function Profile() {
             role="button"
             tabIndex={0}
             aria-label={item.label}
-            onKeyDown={e => e.key === 'Enter' && item.path && navigate(item.path)}
-            onClick={() => item.path && navigate(item.path)}
+            onClick={() => handleMenuClick(item)}
+            onKeyDown={e => e.key === 'Enter' && handleMenuClick(item)}
           >
             <i
               className={`bi ${item.icon}`}
-              style={{ color: item.danger ? '#e63946' : '#e63946', fontSize: 20, width: 24 }}
+              style={{ color: '#39ff14', fontSize: 20, width: 24 }}
               aria-hidden="true"
             ></i>
-            <span style={{ color: item.danger ? '#e63946' : '#ddd' }}>{item.label}</span>
+            <span style={{ color: item.danger ? '#ff4444' : '#ccc' }}>{item.label}</span>
             <i className="bi bi-chevron-right arrow" aria-hidden="true"></i>
           </div>
         ))}
