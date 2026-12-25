@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import banner1 from '../assets/1.png'
 import banner2 from '../assets/2.png'
 import banner3 from '../assets/3.png'
@@ -11,21 +11,42 @@ const slides = [
 
 export default function Banner() {
   const [active, setActive] = useState(0)
+  const startX = useRef(null)
 
   useEffect(() => {
-    const t = setInterval(() => setActive(a => (a + 1) % slides.length), 3500)
+    const t = setInterval(() => setActive(a => (a + 1) % slides.length), 4000)
     return () => clearInterval(t)
   }, [])
 
+  // swipe support
+  const onTouchStart = e => { startX.current = e.touches[0].clientX }
+  const onTouchEnd = e => {
+    if (startX.current === null) return
+    const diff = startX.current - e.changedTouches[0].clientX
+    if (Math.abs(diff) > 40) {
+      setActive(a => diff > 0 ? (a + 1) % slides.length : (a - 1 + slides.length) % slides.length)
+    }
+    startX.current = null
+  }
+
   return (
-    <section className="banner-section" aria-label="Promotional banners">
-      <div className="banner-slide-img">
-        <img
-          src={slides[active].img}
-          alt={slides[active].alt}
-          className="banner-img"
-        />
+    <section
+      className="banner-section"
+      aria-label="Promotional banners"
+      onTouchStart={onTouchStart}
+      onTouchEnd={onTouchEnd}
+    >
+      <div className="banner-track">
+        {slides.map((slide, i) => (
+          <img
+            key={i}
+            src={slide.img}
+            alt={slide.alt}
+            className={`banner-img${i === active ? ' banner-img--active' : ''}`}
+          />
+        ))}
       </div>
+
       <div className="banner-dots" role="tablist" aria-label="Banner navigation">
         {slides.map((_, i) => (
           <span

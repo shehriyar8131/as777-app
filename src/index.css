@@ -180,19 +180,32 @@ body {
 .banner-section {
   position: relative;
   overflow: hidden;
-}
-
-.banner-slide-img {
-  width: 100%;
   line-height: 0;
 }
 
+.banner-track {
+  position: relative;
+  width: 100%;
+}
+
 .banner-img {
+  position: absolute;
+  top: 0;
+  left: 0;
   width: 100%;
   height: auto;
   display: block;
   object-fit: cover;
-  max-height: 200px;
+  opacity: 0;
+  transition: opacity 0.8s ease-in-out;
+  pointer-events: none;
+}
+
+/* active slide — visible + takes up space */
+.banner-img--active {
+  position: relative;
+  opacity: 1;
+  pointer-events: auto;
 }
 
 .banner-dots {
