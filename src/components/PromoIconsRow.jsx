@@ -24,7 +24,7 @@ export default function PromoIconsRow() {
           onKeyDown={e => e.key === 'Enter' && handleClick()}
         >
           <div className="promo-icon-circle" style={{ borderColor: p.color }}>
-            <i className={`bi ${p.icon}`} style={{ color: p.color }}></i>
+            <i className={`bi ${p.icon}`} style={{ color: p.color, fontSize: 22 }}></i>
           </div>
           <span className="promo-icon-label">
             {p.label.split('\n').map((line, j) => (

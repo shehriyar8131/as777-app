@@ -10,6 +10,7 @@ const categories = [
   { id: 'blockchain', img: imgBlockchain, label: 'Blockchain' },
   { id: 'slot',       img: imgSlot,       label: 'Slot' },
   { id: 'cards',      img: imgCards,      label: 'Cards' },
+  { id: 'fishing',    img: null,          label: 'Fishing' },
   { id: 'sports',     img: imgSports,     label: 'Sports' },
   { id: 'live',       img: imgLive,       label: 'Live' },
 ]
@@ -27,7 +28,10 @@ export default function CategoryNav({ active, onChange }) {
           title={cat.label}
         >
           <div className="cat-icon">
-            <img src={cat.img} alt={cat.label} className="cat-icon-img" />
+            {cat.img
+              ? <img src={cat.img} alt={cat.label} className="cat-icon-img" />
+              : <i className="bi bi-water" style={{ fontSize: 20, color: active === cat.id ? '#000' : '#39ff14' }} aria-hidden="true"></i>
+            }
           </div>
           <span className="cat-label">{cat.label}</span>
         </button>

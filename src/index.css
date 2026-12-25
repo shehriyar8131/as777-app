@@ -233,10 +233,12 @@ body {
 /* ── Promo Icons Row ── */
 .promo-icons-row {
   display: flex;
-  justify-content: space-between;
-  padding: 12px 14px;
+  justify-content: space-around;
+  align-items: flex-start;
+  padding: 14px 20px;
   background: #0a0a0a;
   scrollbar-width: none;
+  border-bottom: 1px solid #39ff1415;
 }
 .promo-icons-row::-webkit-scrollbar { display: none; }
 
@@ -473,9 +475,9 @@ body {
 /* ── Game Grid ── */
 .games-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  padding: 0 10px 10px;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  padding: 0 12px 12px;
 }
 
 .game-card {
