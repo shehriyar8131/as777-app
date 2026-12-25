@@ -24,8 +24,6 @@ export default function TopNav() {
       />
 
       <div className="nav-right">
-        <span className="online-badge" title="Active players online">20-999</span>
-
         <a
           href="/login"
           className="btn-login"
