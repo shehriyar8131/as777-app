@@ -64,30 +64,18 @@ export default function Footer() {
       <div className="footer-section">
         <div className="footer-section-title">Official Channel</div>
         <div className="footer-icons-row">
-          <div
-            className="footer-social-icon footer-social-icon--sm"
-            onClick={soon}
-            role="button"
-            aria-label="WhatsApp official channel"
-          >
-            <img src={imgWhatsApp} alt="WhatsApp channel" />
-          </div>
-          <div
-            className="footer-social-icon footer-social-icon--sm"
-            onClick={soon}
-            role="button"
-            aria-label="Facebook official channel"
-          >
-            <img src={imgFacebook} alt="Facebook channel" />
-          </div>
-          <div
-            className="footer-social-icon footer-social-icon--sm"
-            onClick={soon}
-            role="button"
-            aria-label="Telegram official channel"
-          >
-            <img src={imgTelegram} alt="Telegram channel" />
-          </div>
+          <a onClick={soon} className="footer-channel-icon" role="button" aria-label="WhatsApp channel" title="WhatsApp">
+            <i className="bi bi-whatsapp"></i>
+          </a>
+          <a onClick={soon} className="footer-channel-icon" role="button" aria-label="Facebook channel" title="Facebook">
+            <i className="bi bi-facebook"></i>
+          </a>
+          <a onClick={soon} className="footer-channel-icon" role="button" aria-label="Telegram channel" title="Telegram">
+            <i className="bi bi-telegram"></i>
+          </a>
+          <a onClick={soon} className="footer-channel-icon" role="button" aria-label="Twitter / X channel" title="X (Twitter)">
+            <i className="bi bi-twitter-x"></i>
+          </a>
         </div>
       </div>
 
