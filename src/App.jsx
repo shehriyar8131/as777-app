@@ -2,6 +2,7 @@ import { Routes, Route } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 import DownloadBanner from './components/DownloadBanner'
 import TopNav from './components/TopNav'
+import Footer from './components/Footer'
 import BottomNav from './components/BottomNav'
 import Home from './pages/Home'
 import Promo from './pages/Promo'
@@ -46,6 +47,7 @@ export default function App() {
         <Route path="/profile"  element={<Profile />} />
       </Routes>
 
+      <Footer />
       <BottomNav />
     </div>
   )

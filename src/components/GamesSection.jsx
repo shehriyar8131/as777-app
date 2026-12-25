@@ -1,53 +1,87 @@
 import { useState, useEffect, useRef } from 'react'
 import MaintenanceModal from './MaintenanceModal'
 
-import imgAviator   from '../assets/aviator.jpg'
-import imgSpribe    from '../assets/spribe-aviator.jpg'
-import imgWgAviator from '../assets/wg-aviator.jpg'
-import imgChicken   from '../assets/chickenroad.jpg'
-import imgWgSlot    from '../assets/wgslot.jpg'
-import img9Wickets  from '../assets/9wickets.jpg'
+// ── Hot ──
+import imgWildBounty from '../assets/wildbountyshutdown.jpg'
+import imgGaruda500  from '../assets/fortunegaruda1000.jpg'
+import imgGaruda1000  from '../assets/fortunegaroda5000.jpg'
+import imgAviator     from '../assets/aviator.jpg'
+import imgChicken     from '../assets/chickenroad.jpg'
+import img9Wickets    from '../assets/9wickets.jpg'
+
+// ── Blockchain / Mini Games ──
+import imgMini1   from '../assets/minigaes1.jpg'
+import imgMini2   from '../assets/minigamespribe.jpg'
+import imgMini3   from '../assets/wgminigames.jpg'
+import imgMini4   from '../assets/minigaes-2.jpg'
+import imgMini5   from '../assets/minigames2j.jpg'
+import imgMini6   from '../assets/minigames.jpg'
+
+// ── Slot ──
+import imgJilliSlot  from '../assets/jilli.jpg'
+import imgPgSlot     from '../assets/pgslot.jpg'
+import imgWgSlot     from '../assets/wgslot.jpg'
+import imgFunTaSlot  from '../assets/jdbfuntoshot.jpg'
+import imgFcSlot     from '../assets/fcslot.jpg'
+import imgPPSlot     from '../assets/pp slot.jpg'
+
+// ── Cards ──
+import imgJilliCards from '../assets/jillicards.jpg'
+import imgWgCards     from '../assets/wgcards.jpg'
+import imgKingMidas   from '../assets/kingmidas.jpg'
+
+// ── Fishing ──
+import imgJilliFishing from '../assets/jillifihing.jpg'
+import imgWgFishing     from '../assets/wgfishing.jpg'
+import imgYgrFishing    from '../assets/ygrfishing.jpg'
+
+// ── Live ──
+import imgEvoLive  from '../assets/evolive.jpg'
+import imgPpLive   from '../assets/pplive.jpg'
+import imgSexyLive from '../assets/sexylive.jpg'
+
+// ── Sports ──
+import imgSabaSports from '../assets/sabasports.jpg'
+import imgWgSports    from '../assets/wgspoorts.jpg'
 
 const allGames = [
   // Hot
-  { id: 1,  name: 'Aviator',         provider: 'HOT',   badge: 'hot', cat: 'hot',        img: imgAviator },
-  { id: 2,  name: 'Aviator',         provider: 'WG',    badge: 'hot', cat: 'hot',        img: imgWgAviator },
-  { id: 3,  name: 'Aviator',         provider: 'SPRIBE',badge: 'hot', cat: 'hot',        img: imgSpribe },
-  { id: 4,  name: 'Chicken Road 2',  provider: 'iN',    badge: 'hot', cat: 'hot',        img: imgChicken },
-  { id: 5,  name: 'WG Slot',         provider: 'WG',    badge: null,  cat: 'hot',        img: imgWgSlot },
-  { id: 6,  name: '9Wickets Sports', provider: '9W',    badge: null,  cat: 'hot',        img: img9Wickets },
+  { id: 1,  name: 'Wild Bounty Showdown', provider: 'WG',    badge: 'hot', cat: 'hot',        img: imgWildBounty },
+  { id: 2,  name: 'Fortune Garuda 500',   provider: 'JILI',  badge: 'hot', cat: 'hot',        img: imgGaruda500 },
+  { id: 3,  name: 'Fortune Garuda 1000',  provider: 'JILI',  badge: 'hot', cat: 'hot',        img: imgGaruda1000 },
+  { id: 4,  name: 'Aviator',              provider: 'HOT',   badge: 'hot', cat: 'hot',        img: imgAviator },
+  { id: 5,  name: 'Chicken Road 2',       provider: 'iN',    badge: 'hot', cat: 'hot',        img: imgChicken },
+  { id: 6,  name: '9Wickets Sports',      provider: '9W',    badge: null,  cat: 'hot',        img: img9Wickets },
+  // Blockchain / Mini Games
+  { id: 7,  name: 'Mini Games', provider: '2J',     badge: 'hot', cat: 'blockchain', img: imgMini1 },
+  { id: 8,  name: 'Mini Games', provider: 'SPRIBE', badge: 'hot', cat: 'blockchain', img: imgMini2 },
+  { id: 9,  name: 'Mini Games', provider: 'WG',     badge: null,  cat: 'blockchain', img: imgMini3 },
+  { id: 10, name: 'Mini Games', provider: 'iN',     badge: null,  cat: 'blockchain', img: imgMini4 },
+  { id: 11, name: 'Mini Games', provider: 'JILI',   badge: null,  cat: 'blockchain', img: imgMini5 },
+  { id: 12, name: 'Mini Games', provider: 'MG',     badge: null,  cat: 'blockchain', img: imgMini6 },
   // Slot
-  { id: 7,  name: 'WG Slot',         provider: 'WG',    badge: 'hot', cat: 'slot',       img: imgWgSlot },
-  { id: 8,  name: 'Chicken Road 2',  provider: 'iN',    badge: null,  cat: 'slot',       img: imgChicken },
-  { id: 9,  name: 'Aviator',         provider: 'HOT',   badge: 'hot', cat: 'slot',       img: imgAviator },
-  { id: 10, name: 'WG Aviator',      provider: 'WG',    badge: null,  cat: 'slot',       img: imgWgAviator },
-  { id: 11, name: 'Aviator',         provider: 'SPRIBE',badge: null,  cat: 'slot',       img: imgSpribe },
-  { id: 12, name: '9Wickets Sports', provider: '9W',    badge: null,  cat: 'slot',       img: img9Wickets },
+  { id: 13, name: 'JILI Slot',  provider: 'JILI', badge: 'hot', cat: 'slot', img: imgJilliSlot },
+  { id: 14, name: 'PG Slot',    provider: 'PG',   badge: 'hot', cat: 'slot', img: imgPgSlot },
+  { id: 15, name: 'WG Slot',    provider: 'WG',   badge: null,  cat: 'slot', img: imgWgSlot },
+  { id: 16, name: 'FunTa Slot', provider: 'JDB',  badge: null,  cat: 'slot', img: imgFunTaSlot },
+  { id: 17, name: 'FC Slot',    provider: 'FC',   badge: null,  cat: 'slot', img: imgFcSlot },
+  { id: 18, name: 'PP Slot',    provider: 'PP',   badge: null,  cat: 'slot', img: imgPPSlot },
   // Cards
-  { id: 13, name: 'Aviator',         provider: 'SPRIBE',badge: null,  cat: 'cards',      img: imgSpribe },
-  { id: 14, name: 'WG Aviator',      provider: 'WG',    badge: 'hot', cat: 'cards',      img: imgWgAviator },
-  { id: 15, name: 'WG Slot',         provider: 'WG',    badge: null,  cat: 'cards',      img: imgWgSlot },
-  { id: 16, name: 'Chicken Road 2',  provider: 'iN',    badge: 'hot', cat: 'cards',      img: imgChicken },
+  { id: 19, name: 'JILI Cards',      provider: 'JILI', badge: 'hot', cat: 'cards', img: imgJilliCards },
+  { id: 20, name: 'WG Cards',        provider: 'WG',   badge: null,  cat: 'cards', img: imgWgCards },
+  { id: 21, name: 'KingMidas Cards', provider: 'KM',   badge: null,  cat: 'cards', img: imgKingMidas },
   // Fishing
-  { id: 17, name: 'Fish Hunter',     provider: 'JDB',   badge: 'hot', cat: 'fishing',    img: imgWgSlot },
-  { id: 18, name: 'Ocean King',      provider: 'FA',    badge: null,  cat: 'fishing',    img: imgAviator },
-  { id: 19, name: 'Dragon Fish',     provider: 'KM',    badge: 'hot', cat: 'fishing',    img: imgChicken },
-  { id: 20, name: 'Deep Sea',        provider: 'WG',    badge: null,  cat: 'fishing',    img: imgWgAviator },
-  // Sports
-  { id: 21, name: '9Wickets Sports', provider: '9W',    badge: 'hot', cat: 'sports',     img: img9Wickets },
-  { id: 22, name: 'Chicken Road 2',  provider: 'iN',    badge: null,  cat: 'sports',     img: imgChicken },
-  { id: 23, name: 'Aviator',         provider: 'WG',    badge: null,  cat: 'sports',     img: imgWgAviator },
-  { id: 24, name: 'WG Slot',         provider: 'WG',    badge: 'hot', cat: 'sports',     img: imgWgSlot },
-  // Blockchain
-  { id: 25, name: 'Aviator',         provider: 'SPRIBE',badge: 'hot', cat: 'blockchain', img: imgSpribe },
-  { id: 26, name: 'WG Slot',         provider: 'WG',    badge: null,  cat: 'blockchain', img: imgWgSlot },
-  { id: 27, name: '9Wickets Sports', provider: '9W',    badge: null,  cat: 'blockchain', img: img9Wickets },
-  { id: 28, name: 'Chicken Road 2',  provider: 'iN',    badge: 'hot', cat: 'blockchain', img: imgChicken },
+  { id: 22, name: 'JILI Fishing', provider: 'JILI', badge: 'hot', cat: 'fishing', img: imgJilliFishing },
+  { id: 23, name: 'WG Fishing',   provider: 'WG',  badge: null,  cat: 'fishing', img: imgWgFishing },
+  { id: 24, name: 'YGR Fishing',  provider: 'YGR', badge: null,  cat: 'fishing', img: imgYgrFishing },
   // Live
-  { id: 29, name: 'Aviator',         provider: 'HOT',   badge: 'hot', cat: 'live',       img: imgAviator },
-  { id: 30, name: 'WG Aviator',      provider: 'WG',    badge: null,  cat: 'live',       img: imgWgAviator },
-  { id: 31, name: 'Chicken Road 2',  provider: 'iN',    badge: null,  cat: 'live',       img: imgChicken },
-  { id: 32, name: 'WG Slot',         provider: 'WG',    badge: 'hot', cat: 'live',       img: imgWgSlot },
+  { id: 25, name: 'EVO Live',  provider: 'EVO',  badge: null,  cat: 'live', img: imgEvoLive },
+  { id: 26, name: 'PP Live',   provider: 'PP',   badge: 'hot', cat: 'live', img: imgPpLive },
+  { id: 27, name: 'Sexy Live', provider: 'SEXY', badge: 'hot', cat: 'live', img: imgSexyLive },
+  // Sports
+  { id: 28, name: '9Wickets Sports', provider: '9W',   badge: null,  cat: 'sports', img: img9Wickets },
+  { id: 29, name: 'SABA Sports',     provider: 'SABA', badge: 'hot', cat: 'sports', img: imgSabaSports },
+  { id: 30, name: 'WG Sports',       provider: 'WG',   badge: null,  cat: 'sports', img: imgWgSports },
 ]
 
 const PAGE = 6
@@ -89,15 +123,18 @@ export default function GamesSection({ activeCategory }) {
   useEffect(() => { setPage(0) }, [activeCategory])
 
   const games      = allGames.filter(g => g.cat === activeCategory)
-  const totalPages = Math.ceil(games.length / PAGE)
+  const totalPages = Math.max(1, Math.ceil(games.length / PAGE))
   const visible    = games.slice(page * PAGE, page * PAGE + PAGE)
 
   const goTo = p => {
-    setPage(p)
+    setPage(Math.min(Math.max(0, p), totalPages - 1))
     gridRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
   }
 
-  const label = activeCategory.charAt(0).toUpperCase() + activeCategory.slice(1)
+  const label =
+    activeCategory === 'blockchain'
+      ? 'Blockchain'
+      : activeCategory.charAt(0).toUpperCase() + activeCategory.slice(1)
 
   return (
     <section aria-label={`${label} games`}>
@@ -109,7 +146,7 @@ export default function GamesSection({ activeCategory }) {
         <div className="section-nav">
           <button
             className="nav-btn"
-            onClick={() => goTo(Math.max(0, page - 1))}
+            onClick={() => goTo(page - 1)}
             disabled={page === 0}
             aria-label="Previous"
             title="Previous"
@@ -119,7 +156,7 @@ export default function GamesSection({ activeCategory }) {
           <span className="page-indicator">{page + 1}/{totalPages}</span>
           <button
             className="nav-btn"
-            onClick={() => goTo(Math.min(totalPages - 1, page + 1))}
+            onClick={() => goTo(page + 1)}
             disabled={page >= totalPages - 1}
             aria-label="Next"
             title="Next"

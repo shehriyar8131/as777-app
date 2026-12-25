@@ -1125,3 +1125,130 @@ body {
   box-shadow: 0 0 15px #39ff1450;
 }
 .modal-close-btn:hover { opacity: 0.88; }
+
+/* ── Footer ── */
+.footer {
+  background: #000;
+  border-top: 1px solid #39ff1420;
+  padding: 20px 16px 10px;
+  margin-top: 10px;
+}
+
+.footer-links {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #39ff1415;
+}
+
+.footer-col-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: #39ff14;
+  margin-bottom: 8px;
+}
+
+.footer-col a {
+  display: block;
+  font-size: 11px;
+  color: #666;
+  margin-bottom: 5px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.footer-col a:hover { color: #39ff14; }
+
+.footer-section {
+  padding: 12px 0;
+  border-bottom: 1px solid #39ff1415;
+}
+
+.footer-section-title {
+  font-size: 11px;
+  color: #555;
+  margin-bottom: 10px;
+}
+
+.footer-icons-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.footer-social-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+.footer-social-icon:hover { transform: scale(1.1); }
+.footer-social-icon img { width: 100%; height: 100%; object-fit: cover; }
+
+.footer-social-icon--sm {
+  width: 26px;
+  height: 26px;
+}
+
+.footer-license {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0;
+  border-bottom: 1px solid #39ff1415;
+}
+
+.footer-license-title {
+  font-size: 11px;
+  color: #555;
+}
+
+.footer-license-img {
+  height: 36px;
+  object-fit: contain;
+}
+
+.footer-about {
+  padding: 12px 0;
+  font-size: 11px;
+  color: #444;
+  line-height: 1.6;
+  text-align: center;
+  border-bottom: 1px solid #39ff1415;
+}
+
+.footer-about span {
+  color: #39ff14;
+  font-weight: 700;
+}
+
+.footer-copyright {
+  padding: 10px 0 4px;
+  font-size: 10px;
+  color: #333;
+  text-align: center;
+}
+
+.scroll-top-btn {
+  position: fixed;
+  bottom: 80px;
+  right: 14px;
+  width: 36px;
+  height: 36px;
+  background: linear-gradient(135deg, #39ff14, #1a7a00);
+  border: none;
+  border-radius: 50%;
+  color: #000;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 180;
+  box-shadow: 0 0 12px #39ff1460;
+  transition: opacity 0.2s;
+}
+.scroll-top-btn:hover { opacity: 0.85; }
