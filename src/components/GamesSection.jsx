@@ -50,7 +50,7 @@ const allGames = [
   { id: 32, name: 'WG Slot',         provider: 'WG',    badge: 'hot', cat: 'live',       img: imgWgSlot },
 ]
 
-const PAGE = 4
+const PAGE = 6
 
 function GameCard({ game, onClick }) {
   const [fav, setFav] = useState(false)

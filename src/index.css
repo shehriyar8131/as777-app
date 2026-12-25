@@ -321,9 +321,9 @@ body {
 .category-nav {
   display: flex;
   overflow-x: auto;
-  padding: 10px 10px;
+  padding: 10px 14px;
   background: #000;
-  gap: 6px;
+  gap: 14px;
   scrollbar-width: none;
   border-bottom: 1px solid #39ff1420;
 }
@@ -475,9 +475,9 @@ body {
 /* ── Game Grid ── */
 .games-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
-  padding: 0 12px 12px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 0 10px 10px;
 }
 
 .game-card {
