@@ -1,6 +1,7 @@
 import { Routes, Route } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 import DownloadBanner from './components/DownloadBanner'
+import InstallBanner from './components/InstallBanner'
 import TopNav from './components/TopNav'
 import BottomNav from './components/BottomNav'
 import Home from './pages/Home'
@@ -13,7 +14,6 @@ import Profile from './pages/Profile'
 export default function App() {
   return (
     <div className="app-shell">
-      {/* Global toast notifications */}
       <Toaster
         position="top-center"
         toastOptions={{
@@ -28,14 +28,13 @@ export default function App() {
             boxShadow: '0 0 20px #39ff1420',
             maxWidth: '340px',
           },
-          success: {
-            iconTheme: { primary: '#39ff14', secondary: '#000' },
-          },
-          error: {
-            iconTheme: { primary: '#ff4444', secondary: '#fff' },
-          },
+          success: { iconTheme: { primary: '#39ff14', secondary: '#000' } },
+          error:   { iconTheme: { primary: '#ff4444', secondary: '#fff' } },
         }}
       />
+
+      {/* PWA install prompt — shows automatically when browser fires beforeinstallprompt */}
+      <InstallBanner />
 
       <div className="sticky-header">
         <DownloadBanner />

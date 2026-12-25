@@ -1,22 +1,12 @@
 import { useState, useEffect } from 'react'
-import logo from '../assets/logo.png'
+import banner1 from '../assets/1.png'
+import banner2 from '../assets/2.png'
+import banner3 from '../assets/3.png'
 
 const slides = [
-  {
-    headline: 'Invite a Friend',
-    sub: 'Earn Rs600',
-    bg: 'linear-gradient(135deg, #000 0%, #0a1a0a 60%, #000 100%)',
-  },
-  {
-    headline: 'Welcome Bonus',
-    sub: 'Up to Rs1000',
-    bg: 'linear-gradient(135deg, #000 0%, #0d1f0d 60%, #000 100%)',
-  },
-  {
-    headline: 'Daily Reward',
-    sub: 'Claim Rs200',
-    bg: 'linear-gradient(135deg, #000 0%, #071407 60%, #000 100%)',
-  },
+  { img: banner1, alt: 'Invite a Friend – Earn Rs600' },
+  { img: banner2, alt: 'Redeem Code Money – Rs99,999' },
+  { img: banner3, alt: 'AS777 – Redeem Code Money Rs99,999' },
 ]
 
 export default function Banner() {
@@ -27,16 +17,14 @@ export default function Banner() {
     return () => clearInterval(t)
   }, [])
 
-  const slide = slides[active]
-
   return (
     <section className="banner-section" aria-label="Promotional banners">
-      <div className="banner-slide" style={{ background: slide.bg }}>
-        <div className="banner-text">
-          <img src={logo} alt="AS777" className="banner-logo" />
-          <h2>{slide.headline}</h2>
-          <p>{slide.sub}</p>
-        </div>
+      <div className="banner-slide-img">
+        <img
+          src={slides[active].img}
+          alt={slides[active].alt}
+          className="banner-img"
+        />
       </div>
       <div className="banner-dots" role="tablist" aria-label="Banner navigation">
         {slides.map((_, i) => (

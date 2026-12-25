@@ -40,6 +40,7 @@ function GameCard({ game, onClick }) {
       role="button"
       tabIndex={0}
       aria-label={`Play ${game.name}`}
+      title={`${game.name} – Under Maintenance`}
       onClick={onClick}
       onKeyDown={e => e.key === 'Enter' && onClick()}
     >

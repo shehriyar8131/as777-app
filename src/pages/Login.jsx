@@ -57,7 +57,8 @@ export default function Login() {
         </div>
 
         <div style={{ textAlign: 'right', marginBottom: 8 }}>
-          <a style={{ color: '#e63946', fontSize: 13, cursor: 'pointer', textDecoration: 'none' }}>
+          <a style={{ color: '#39ff14', fontSize: 13, cursor: 'pointer', textDecoration: 'none' }}
+             title="Reset your password">
             Forgot Password?
           </a>
         </div>
