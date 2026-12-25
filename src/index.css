@@ -21,6 +21,62 @@ body {
   padding-bottom: 70px;
 }
 
+/* ── Download Banner ── */
+.download-banner {
+  background: linear-gradient(90deg, #0d0d1a 0%, #1a1a3e 50%, #0d0d1a 100%);
+  border-bottom: 1px solid #e6394630;
+  padding: 7px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.download-banner-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.download-banner-logo {
+  height: 34px;
+  object-fit: contain;
+}
+
+.download-banner-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+}
+
+.download-banner-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.download-banner-sub {
+  font-size: 10px;
+  color: #888;
+}
+
+.download-banner-btn {
+  background: linear-gradient(135deg, #e63946, #c1121f);
+  border: none;
+  color: #fff;
+  padding: 7px 16px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: opacity 0.2s;
+  white-space: nowrap;
+}
+.download-banner-btn:hover { opacity: 0.85; }
+.download-banner-btn i { font-size: 14px; }
+
 /* ── Top Navbar ── */
 .top-nav {
   background: #0d0d1a;
