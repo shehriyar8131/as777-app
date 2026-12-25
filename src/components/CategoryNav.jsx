@@ -17,13 +17,20 @@ const categories = [
 ]
 
 export default function CategoryNav({ active, onChange }) {
+  const handleClick = (id) => {
+    onChange(id)
+    // scroll to that section
+    const el = document.getElementById(`cat-${id}`)
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+
   return (
     <nav className="category-nav" aria-label="Game categories">
       {categories.map(cat => (
         <button
           key={cat.id}
           className={`cat-item${active === cat.id ? ' active' : ''}`}
-          onClick={() => onChange(cat.id)}
+          onClick={() => handleClick(cat.id)}
           aria-pressed={active === cat.id}
           aria-label={cat.label}
           title={cat.label}
