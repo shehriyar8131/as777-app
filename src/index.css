@@ -77,6 +77,14 @@ body {
 .download-banner-btn:hover { opacity: 0.85; }
 .download-banner-btn i { font-size: 14px; }
 
+/* ── Sticky Header wrapper ── */
+.sticky-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: #0d0d1a;
+}
+
 /* ── Top Navbar ── */
 .top-nav {
   background: #0d0d1a;
@@ -84,9 +92,6 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  position: sticky;
-  top: 0;
-  z-index: 100;
   border-bottom: 1px solid #2a2a4a;
 }
 
@@ -773,3 +778,84 @@ body {
 ::-webkit-scrollbar { width: 4px; height: 4px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: #3a3a6a; border-radius: 4px; }
+
+/* ── Maintenance Modal ── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+  padding: 20px;
+  animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.modal-box {
+  background: linear-gradient(160deg, #1a1a3e, #0d0d2b);
+  border: 1px solid #3a3a6a;
+  border-radius: 20px;
+  padding: 32px 24px 28px;
+  text-align: center;
+  max-width: 320px;
+  width: 100%;
+  animation: slideUp 0.25s ease;
+}
+
+@keyframes slideUp {
+  from { transform: translateY(40px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+.modal-icon {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #e6394620, #e6394640);
+  border: 2px solid #e6394660;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 18px;
+  font-size: 32px;
+  color: #e63946;
+}
+
+.modal-title {
+  font-size: 20px;
+  font-weight: 800;
+  color: #fff;
+  margin-bottom: 10px;
+}
+
+.modal-desc {
+  font-size: 13px;
+  color: #999;
+  line-height: 1.6;
+  margin-bottom: 24px;
+}
+
+.modal-desc span {
+  color: #ffd700;
+  font-weight: 600;
+}
+
+.modal-close-btn {
+  background: linear-gradient(135deg, #e63946, #c1121f);
+  border: none;
+  color: #fff;
+  padding: 11px 36px;
+  border-radius: 25px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.2s;
+  width: 100%;
+}
+.modal-close-btn:hover { opacity: 0.88; }
