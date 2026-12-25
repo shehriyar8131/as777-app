@@ -5,17 +5,17 @@ const slides = [
   {
     headline: 'Invite a Friend',
     sub: 'Earn Rs600',
-    bg: 'linear-gradient(135deg, #0d0d2b 0%, #1a1a4e 60%, #0d0d2b 100%)',
+    bg: 'linear-gradient(135deg, #000 0%, #0a1a0a 60%, #000 100%)',
   },
   {
     headline: 'Welcome Bonus',
     sub: 'Up to Rs1000',
-    bg: 'linear-gradient(135deg, #1a0d2b 0%, #3a1a4e 60%, #1a0d2b 100%)',
+    bg: 'linear-gradient(135deg, #000 0%, #0d1f0d 60%, #000 100%)',
   },
   {
     headline: 'Daily Reward',
     sub: 'Claim Rs200',
-    bg: 'linear-gradient(135deg, #0d1a2b 0%, #1a3a4e 60%, #0d1a2b 100%)',
+    bg: 'linear-gradient(135deg, #000 0%, #071407 60%, #000 100%)',
   },
 ]
 
