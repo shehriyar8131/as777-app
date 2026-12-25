@@ -1,11 +1,17 @@
+import imgHot        from '../assets/hot.jpg'
+import imgBlockchain from '../assets/blockchain.jpg'
+import imgSlot       from '../assets/slot.jpg'
+import imgCards      from '../assets/cards.jpg'
+import imgSports     from '../assets/sports.jpg'
+import imgLive       from '../assets/live.jpg'
+
 const categories = [
-  { id: 'hot',        icon: 'bi-fire',              label: 'Hot' },
-  { id: 'blockchain', icon: 'bi-boxes',             label: 'Blockchain' },
-  { id: 'slot',       icon: 'bi-controller',        label: 'Slot' },
-  { id: 'cards',      icon: 'bi-suit-spade-fill',   label: 'Cards' },
-  { id: 'fishing',    icon: 'bi-water',             label: 'Fishing' },
-  { id: 'sports',     icon: 'bi-trophy-fill',       label: 'Sports' },
-  { id: 'live',       icon: 'bi-camera-video-fill', label: 'Live' },
+  { id: 'hot',        img: imgHot,        label: 'Hot' },
+  { id: 'blockchain', img: imgBlockchain, label: 'Blockchain' },
+  { id: 'slot',       img: imgSlot,       label: 'Slot' },
+  { id: 'cards',      img: imgCards,      label: 'Cards' },
+  { id: 'sports',     img: imgSports,     label: 'Sports' },
+  { id: 'live',       img: imgLive,       label: 'Live' },
 ]
 
 export default function CategoryNav({ active, onChange }) {
@@ -18,10 +24,10 @@ export default function CategoryNav({ active, onChange }) {
           onClick={() => onChange(cat.id)}
           aria-pressed={active === cat.id}
           aria-label={cat.label}
-          style={{ background: 'transparent', border: 'none' }}
+          title={cat.label}
         >
           <div className="cat-icon">
-            <i className={`bi ${cat.icon}`} aria-hidden="true"></i>
+            <img src={cat.img} alt={cat.label} className="cat-icon-img" />
           </div>
           <span className="cat-label">{cat.label}</span>
         </button>
