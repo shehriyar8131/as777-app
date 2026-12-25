@@ -219,8 +219,7 @@ body {
 /* ── Promo Icons Row ── */
 .promo-icons-row {
   display: flex;
-  gap: 10px;
-  overflow-x: auto;
+  justify-content: space-between;
   padding: 12px 14px;
   background: #0a0a0a;
   scrollbar-width: none;
