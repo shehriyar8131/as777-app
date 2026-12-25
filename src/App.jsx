@@ -1,7 +1,6 @@
 import { Routes, Route } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 import DownloadBanner from './components/DownloadBanner'
-import InstallBanner from './components/InstallBanner'
 import TopNav from './components/TopNav'
 import BottomNav from './components/BottomNav'
 import Home from './pages/Home'
@@ -32,9 +31,6 @@ export default function App() {
           error:   { iconTheme: { primary: '#ff4444', secondary: '#fff' } },
         }}
       />
-
-      {/* PWA install prompt — shows automatically when browser fires beforeinstallprompt */}
-      <InstallBanner />
 
       <div className="sticky-header">
         <DownloadBanner />
