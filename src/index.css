@@ -722,79 +722,183 @@ body {
 }
 
 /* ── Profile Page ── */
-.profile-header {
-  background: linear-gradient(160deg, #0a0a0a, #0d1a0d);
-  padding: 24px 20px 20px;
-  text-align: center;
-  border-bottom: 1px solid #39ff1420;
+.profile-page {
+  background: #0a0a0a;
+  min-height: calc(100vh - 130px);
 }
 
-.profile-avatar {
-  width: 72px;
-  height: 72px;
+.profile-top {
+  background: linear-gradient(160deg, #111 0%, #1a1a1a 100%);
+  border-bottom: 1px solid #222;
+  padding: 14px 14px 0;
+}
+
+.profile-top-inner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  position: relative;
+  padding-bottom: 14px;
+}
+
+.profile-avatar-wrap { flex-shrink: 0; }
+
+.profile-avatar-circle {
+  width: 52px;
+  height: 52px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #1a7a00, #39ff14);
+  background: #2a2a2a;
+  border: 2px solid #333;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 32px;
-  color: #000;
-  margin: 0 auto 12px;
-  border: 3px solid #39ff14;
-  box-shadow: 0 0 20px #39ff1460;
-}
-
-.profile-name {
-  font-size: 18px;
-  font-weight: 700;
-}
-
-.profile-id {
-  font-size: 12px;
+  font-size: 26px;
   color: #666;
-  margin-top: 4px;
 }
 
-.profile-balance {
-  display: inline-block;
-  background: #39ff1415;
-  border: 1px solid #39ff1450;
-  padding: 4px 16px;
-  border-radius: 20px;
-  font-size: 14px;
+.profile-guest-text {
+  font-size: 13px;
+  color: #888;
+  flex: 1;
+  min-width: 120px;
+}
+
+.profile-link {
+  color: #fff;
   font-weight: 700;
-  color: #39ff14;
-  margin-top: 10px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.profile-top-btns {
+  display: flex;
+  gap: 8px;
+}
+
+.profile-top-btns .btn-login {
+  padding: 5px 14px;
+  font-size: 12px;
+  border-color: #555;
+  color: #fff;
+}
+
+.profile-top-btns .btn-register {
+  padding: 5px 14px;
+  font-size: 12px;
+  background: #2a2a2a;
+  color: #fff;
+  box-shadow: none;
+}
+
+.profile-online-badge {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+
+/* Withdraw / Deposit row */
+.profile-actions-row {
+  display: flex;
+  border-top: 1px solid #1f1f1f;
+  margin: 0 -14px;
+}
+
+.profile-action-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 14px 10px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  border-right: 1px solid #1f1f1f;
+  transition: background 0.2s;
+}
+.profile-action-btn:last-child { border-right: none; }
+.profile-action-btn:hover { background: #39ff1408; }
+
+.profile-action-icon {
+  position: relative;
+  font-size: 26px;
+  color: #fff;
+  line-height: 1;
+}
+
+.profile-action-badge {
+  position: absolute;
+  top: -6px;
+  right: -16px;
+  background: #e63946;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+
+/* Menu groups */
+.profile-menu-group {
+  background: #111;
+  border-top: 1px solid #1f1f1f;
+  border-bottom: 1px solid #1f1f1f;
 }
 
 .profile-menu-item {
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 14px 18px;
-  border-bottom: 1px solid #111;
+  padding: 14px 16px;
+  border-bottom: 1px solid #1a1a1a;
   cursor: pointer;
   transition: background 0.15s;
 }
-.profile-menu-item:hover {
-  background: #39ff1408;
-}
+.profile-menu-item:last-child { border-bottom: none; }
+.profile-menu-item:hover { background: #39ff1406; }
 
-.profile-menu-item i {
+.pmi-icon {
   font-size: 20px;
-  color: #39ff14;
+  color: #fff;
   width: 24px;
+  flex-shrink: 0;
 }
 
-.profile-menu-item span {
-  font-size: 14px;
-  color: #ccc;
+.pmi-text {
   flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
-.profile-menu-item .arrow {
-  color: #333;
+.pmi-label {
   font-size: 14px;
+  color: #ddd;
+  font-weight: 500;
+}
+
+.pmi-sub {
+  font-size: 11px;
+  color: #666;
+}
+
+.pmi-sub-right {
+  font-size: 12px;
+  color: #666;
+  margin-right: 4px;
+  white-space: nowrap;
+}
+
+.pmi-arrow {
+  color: #444;
+  font-size: 13px;
+  flex-shrink: 0;
 }
 
 /* ── Register / Login Page ── */
