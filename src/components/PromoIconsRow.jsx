@@ -9,18 +9,8 @@ const promos = [
 ]
 
 export default function PromoIconsRow() {
-  const handleClick = (label) => {
-    toast('Under maintenance — coming soon!', {
-      icon: '🔧',
-      style: {
-        background: '#0d0d0d',
-        color: '#fff',
-        border: '1px solid #39ff1440',
-        borderRadius: '12px',
-        fontSize: '13px',
-        fontWeight: '600',
-      },
-    })
+  const handleClick = () => {
+    toast.error('Under maintenance — coming soon!')
   }
 
   return (
@@ -32,8 +22,8 @@ export default function PromoIconsRow() {
           role="button"
           tabIndex={0}
           aria-label={p.label.replace('\n', ' ')}
-          onClick={() => handleClick(p.label)}
-          onKeyDown={e => e.key === 'Enter' && handleClick(p.label)}
+          onClick={handleClick}
+          onKeyDown={e => e.key === 'Enter' && handleClick()}
         >
           <div className="promo-icon-circle" style={{ borderColor: p.color }}>
             <i className={`bi ${p.icon}`} style={{ color: p.color }}></i>

@@ -3,9 +3,7 @@ import logo from '../assets/logo.png'
 
 export default function DownloadBanner() {
   const handleDownload = () => {
-    toast.error('APK download coming soon — under development!', {
-      icon: <i className="bi bi-tools" style={{ color: '#39ff14' }}></i>,
-    })
+    toast.error('APK download coming soon — under development!')
   }
 
   return (
