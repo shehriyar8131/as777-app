@@ -1,11 +1,9 @@
 import toast from 'react-hot-toast'
 
 const promos = [
-  { icon: 'bi-trophy-fill',    label: 'App Reward\nRs789',  color: '#39ff14' },
-  { icon: 'bi-download',       label: 'Download App\nRs500', color: '#39ff14' },
-  { icon: 'bi-currency-rupee', label: 'App Reward\nRs789',  color: '#39ff14' },
-  { icon: 'bi-cloud-download', label: 'Download IO\nRs777', color: '#39ff14' },
-  { icon: 'bi-gift-fill',      label: 'Daily Bonus\nRs999', color: '#39ff14' },
+  { icon: 'bi-android2',       label: 'Download APK\nRs500',  color: '#39ff14' },
+  { icon: 'bi-currency-rupee', label: 'App Reward\nRs789',    color: '#39ff14' },
+  { icon: 'bi-gift-fill',      label: 'Daily Bonus\nPKR 999', color: '#39ff14' },
 ]
 
 export default function PromoIconsRow() {
