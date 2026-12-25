@@ -129,8 +129,7 @@ function GameCard({ game, onClick }) {
     >
       <img src={game.img} alt={game.name} className="game-card-img" />
       <div className="game-card-gradient" />
-      {game.badge === 'hot' && <span className="game-badge-hot">HOT</span>}
-      <button
+      {game.badge === 'hot' && <span className="game-badge-hot">HOT</span>}      <button
         className="game-badge-fav"
         onClick={e => { e.stopPropagation(); setFav(f => !f) }}
         aria-label={fav ? 'Remove from favourites' : 'Add to favourites'}
@@ -138,7 +137,6 @@ function GameCard({ game, onClick }) {
         <i className={`bi ${fav ? 'bi-star-fill' : 'bi-star'}`} style={{ color: '#ffd700', fontSize: 13 }} />
       </button>
       <span className="provider-tag">{game.provider}</span>
-      <div className="game-card-name">{game.name}</div>
     </div>
   )
 }
