@@ -11,6 +11,7 @@ import Support from './pages/Support'
 import Profile from './pages/Profile'
 import Login from './pages/Login'
 import Register from './pages/Register'
+import Deposit from './pages/Deposit'
 import NotFound from './pages/NotFound'
 
 export default function App() {
@@ -50,6 +51,7 @@ export default function App() {
         <Route path="/User/Profile"   element={<Profile />} />
         <Route path="/User/Login"     element={<Login />} />
         <Route path="/User/Register"  element={<Register />} />
+        <Route path="/User/Deposit"   element={<Deposit />} />
         <Route path="*"               element={<NotFound />} />
       </Routes>
 

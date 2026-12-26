@@ -3223,3 +3223,404 @@ body {
   filter: drop-shadow(0 0 8px #39ff14);
   z-index: 2;
 }
+
+/* --------------------------------------
+   DEPOSIT PAGE
+-------------------------------------- */
+.deposit-page {
+  min-height: 100vh;
+  background: #000;
+  padding-bottom: 80px;
+}
+
+/* -- Top Bar -- */
+.dep-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  background: #0d0d0d;
+  border-bottom: 1px solid #1a1a1a;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.dep-back-btn {
+  background: none;
+  border: none;
+  color: #fff;
+  font-size: 18px;
+  cursor: pointer;
+  padding: 4px 8px 4px 0;
+}
+.dep-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: #fff;
+  flex: 1;
+  text-align: center;
+}
+.dep-topbar-icons {
+  display: flex;
+  gap: 14px;
+  font-size: 18px;
+  color: #aaa;
+}
+
+/* -- Balance Row -- */
+.dep-balance-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px;
+  font-size: 13px;
+  color: #ccc;
+  background: #0d0d0d;
+  border-bottom: 1px solid #1a1a1a;
+}
+.dep-balance-label { color: #888; }
+.dep-balance-val { font-weight: 700; color: #39ff14; font-size: 15px; }
+.dep-refresh-btn {
+  background: none;
+  border: none;
+  color: #39ff14;
+  cursor: pointer;
+  font-size: 15px;
+  margin-left: 2px;
+}
+
+/* -- Tabs -- */
+.dep-tabs {
+  display: flex;
+  background: #0d0d0d;
+  border-bottom: 2px solid #1a1a1a;
+  padding: 0 14px;
+  gap: 4px;
+}
+.dep-tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 12px 16px;
+  background: none;
+  border: none;
+  color: #888;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+  transition: color 0.2s;
+}
+.dep-tab.active {
+  color: #39ff14;
+  border-bottom-color: #39ff14;
+}
+.dep-tab-badge {
+  font-size: 9px;
+  font-weight: 700;
+  background: #e63946;
+  color: #fff;
+  border-radius: 6px;
+  padding: 1px 4px;
+  margin-left: 2px;
+}
+.dep-tab-badge--gold { background: #c8a200; }
+.dep-crypto-icon { font-size: 14px; font-weight: 900; color: #f7931a; }
+
+/* -- Section Label -- */
+.dep-section-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #aaa;
+  padding: 12px 14px 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* -- Payment Methods Grid -- */
+.dep-methods-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 0 14px;
+}
+.dep-method-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  background: #111;
+  border: 1.5px solid #222;
+  border-radius: 10px;
+  color: #ccc;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.dep-method-btn.active {
+  border-color: #39ff14;
+  background: #0a1a0a;
+  color: #39ff14;
+  box-shadow: 0 0 10px #39ff1420;
+}
+.dep-method-icon { font-size: 18px; }
+.dep-method-badge {
+  position: absolute;
+  top: -6px;
+  left: 10px;
+  font-size: 9px;
+  font-weight: 700;
+  background: #e63946;
+  color: #fff;
+  border-radius: 6px;
+  padding: 1px 5px;
+}
+
+/* -- Sub Methods -- */
+.dep-sub-methods {
+  display: flex;
+  gap: 8px;
+  padding: 10px 14px;
+  overflow-x: auto;
+}
+.dep-sub-btn {
+  position: relative;
+  flex-shrink: 0;
+  min-width: 110px;
+  padding: 10px 10px 8px;
+  background: #111;
+  border: 1.5px solid #222;
+  border-radius: 10px;
+  color: #aaa;
+  font-size: 11px;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.2s;
+}
+.dep-sub-btn.active {
+  border-color: #39ff14;
+  background: #0a1a0a;
+  color: #fff;
+}
+.dep-hot-badge {
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 9px;
+  font-weight: 800;
+  background: linear-gradient(90deg, #ff4444, #ff8800);
+  color: #fff;
+  border-radius: 6px;
+  padding: 1px 6px;
+  letter-spacing: 0.5px;
+}
+.dep-sub-label { font-weight: 600; color: #ccc; margin-bottom: 3px; }
+.dep-sub-range { font-size: 10px; color: #666; }
+
+/* -- Marquee/Info Box -- */
+.dep-marquee-box {
+  display: flex;
+  align-items: center;
+  margin: 0 14px 8px;
+  padding: 10px 12px;
+  background: #0d1a00;
+  border: 1px solid #39ff1430;
+  border-radius: 8px;
+  font-size: 12px;
+  color: #39ff14;
+  overflow: hidden;
+}
+.dep-marquee-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 600;
+}
+
+/* -- Amount Input -- */
+.dep-input-wrap {
+  display: flex;
+  align-items: center;
+  margin: 0 14px 10px;
+  background: #0d0d0d;
+  border: 1.5px solid #39ff1450;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.dep-input-prefix {
+  padding: 0 12px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #39ff14;
+  border-right: 1px solid #39ff1430;
+  white-space: nowrap;
+}
+.dep-amount-input {
+  flex: 1;
+  background: none;
+  border: none;
+  outline: none;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 13px 12px;
+}
+.dep-amount-input::placeholder { color: #444; }
+.dep-amount-input::-webkit-outer-spin-button,
+.dep-amount-input::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+/* -- Quick Amount Grid -- */
+.dep-quick-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  padding: 0 14px 10px;
+}
+.dep-quick-btn {
+  padding: 10px 4px 8px;
+  background: #111;
+  border: 1.5px solid #222;
+  border-radius: 10px;
+  color: #ccc;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.2s;
+}
+.dep-quick-btn.active {
+  border-color: #39ff14;
+  background: #0a1a0a;
+  box-shadow: 0 0 8px #39ff1420;
+}
+.dep-quick-val {
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 3px;
+}
+.dep-quick-bonus {
+  font-size: 10px;
+  color: #39ff14;
+  font-weight: 600;
+}
+
+/* -- Promo Row -- */
+.dep-promo-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 14px 0;
+  padding: 10px 0 6px;
+  border-top: 1px solid #1a1a1a;
+}
+.dep-promo-toggle {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: #0a1a0a;
+  border: 1px solid #39ff1440;
+  border-radius: 8px;
+  color: #39ff14;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 7px 14px;
+  cursor: pointer;
+}
+.dep-promo-timer {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: #111;
+  border: 1px solid #39ff1430;
+  border-radius: 8px;
+  padding: 6px 10px;
+}
+.dep-timer-val {
+  font-size: 12px;
+  font-weight: 700;
+  color: #39ff14;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 1px;
+}
+
+/* -- Event Notice -- */
+.dep-event-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 14px 14px;
+  padding: 10px 12px;
+  background: #0d0d0d;
+  border: 1px solid #333;
+  border-radius: 10px;
+  font-size: 12px;
+  color: #aaa;
+  cursor: pointer;
+}
+.dep-event-row i:last-child { margin-left: auto; color: #666; }
+
+/* -- Deposit Now Button -- */
+.dep-now-btn {
+  display: block;
+  width: calc(100% - 28px);
+  margin: 0 14px;
+  padding: 15px;
+  background: #222;
+  border: none;
+  border-radius: 12px;
+  color: #666;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 0.5px;
+}
+.dep-now-btn.active {
+  background: linear-gradient(135deg, #39ff14, #1a7a00);
+  color: #000;
+  box-shadow: 0 0 20px #39ff1440;
+  cursor: pointer;
+}
+.dep-now-btn.active:hover { opacity: 0.9; }
+
+/* -- Crypto Empty -- */
+.dep-crypto-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 60px 20px;
+  color: #666;
+  text-align: center;
+}
+.dep-crypto-icon-big {
+  font-size: 60px;
+  color: #f7931a;
+  opacity: 0.6;
+}
+.dep-crypto-empty p {
+  font-size: 16px;
+  font-weight: 700;
+  color: #aaa;
+}
+.dep-crypto-empty span {
+  font-size: 12px;
+  color: #666;
+}
+.dep-support-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 24px;
+  background: #25d366;
+  color: #fff;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  margin-top: 8px;
+}
