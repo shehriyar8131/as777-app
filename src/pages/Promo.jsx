@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import toast from 'react-hot-toast'
 import { APK_URL, WHATSAPP_URL } from '../config'
 
@@ -53,6 +53,8 @@ import pic6 from '../assets/promopic6.png'
 import pic7 from '../assets/promopic7.png'
 import pic8 from '../assets/promopic8.png'
 import pic9 from '../assets/promopic9.png'
+import picFb from '../assets/facebook.jpg'
+import picWa from '../assets/whatsapp.jpg'
 
 // ── Top tabs
 const TOP_TABS = ['Event', 'Unclaimed', 'Mission', 'VIP', 'History']
@@ -78,6 +80,8 @@ const ALL_PROMOS = [
   { id: 8,  img: pic7,  cat: 'all',       action: 'whatsapp',  title: 'Referral Rewards',   highlight: 'Rewards', sub: 'Invite a friend and receive', amount: 'Rs 2000' },
   { id: 9,  img: pic8,  cat: 'all',       action: 'whatsapp',  title: 'Invitation Bonus',   highlight: 'Bonus',  sub: 'Up to 3.0% commission\nreward per day',          amount: '' },
   { id: 10, img: pic9,  cat: 'all',       action: 'whatsapp',  title: 'Invitation Bonus',   highlight: 'Bonus',  sub: 'Invite friends earn',   amount: 'Rs 200 every day' },
+  { id: 11, img: picFb, cat: 'connect',   action: 'whatsapp',  title: 'Facebook',           highlight: 'Facebook', sub: 'Follow us on Facebook\nGet latest updates',    amount: '' },
+  { id: 12, img: picWa, cat: 'connect',   action: 'whatsapp',  title: 'WhatsApp',           highlight: 'WhatsApp', sub: 'Join our WhatsApp\nfor support & bonuses',     amount: '' },
 ]
 
 // ── Mission tasks
@@ -93,12 +97,17 @@ export default function Promo() {
   const [redeemCode, setRedeemCode] = useState('')
   const [missionTab, setMissionTab] = useState('Newplayer')
   const [vipLevel, setVipLevel]     = useState(() => parseInt(sessionStorage.getItem('vipLevel') || '15', 10))
+  const [refreshKey, setRefreshKey] = useState(0)
 
   // persist tab & vipLevel across refresh
   const changeTab = (t) => { sessionStorage.setItem('promoTab', t); setTopTab(t) }
   const changeVip = (v) => { sessionStorage.setItem('vipLevel', v); setVipLevel(v) }
 
-  const filtered = ALL_PROMOS.filter(p => sidecat === 'all' || p.cat === sidecat)
+  const shuffle = (arr) => [...arr].sort(() => Math.random() - 0.5)
+  const filtered = useMemo(
+    () => shuffle(ALL_PROMOS.filter(p => sidecat === 'all' || p.cat === sidecat)),
+    [sidecat, refreshKey]
+  )
 
   const handleRedeem = () => {
     toast.error('Under maintenance. Please check back later!', { duration: 3000 })
@@ -142,7 +151,7 @@ export default function Promo() {
               <i className="bi bi-clock-history pv2-side-icon"></i>
               <span className="pv2-side-label">History</span>
             </button>
-            <button className="pv2-side-btn" onClick={() => toast.error('Under maintenance!')}>
+            <button className="pv2-side-btn" onClick={() => setRefreshKey(k => k + 1)}>
               <i className="bi bi-arrow-clockwise pv2-side-icon"></i>
               <span className="pv2-side-label">Refresh</span>
             </button>
