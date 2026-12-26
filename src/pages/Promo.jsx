@@ -2,6 +2,46 @@ import { useState } from 'react'
 import toast from 'react-hot-toast'
 import { APK_URL, WHATSAPP_URL } from '../config'
 
+// ── VIP badge images (vip-0.png … vip-15.png)
+import vip0  from '../assets/vip-0.png'
+import vip1  from '../assets/vip-1.png'
+import vip2  from '../assets/vip-2.png'
+import vip3  from '../assets/vip-3.png'
+import vip4  from '../assets/vip-4.png'
+import vip5  from '../assets/vip-5.png'
+import vip6  from '../assets/vip-6.png'
+import vip7  from '../assets/vip-7.png'
+import vip8  from '../assets/vip-8.png'
+import vip9  from '../assets/vip-9.png'
+import vip10 from '../assets/vip-10.png'
+import vip11 from '../assets/vip-11.png'
+import vip12 from '../assets/vip-12.png'
+import vip13 from '../assets/vip-13.png'
+import vip14 from '../assets/vip-14.png'
+import vip15 from '../assets/vip-15.png'
+
+const VIP_IMGS = [vip0,vip1,vip2,vip3,vip4,vip5,vip6,vip7,vip8,vip9,vip10,vip11,vip12,vip13,vip14,vip15]
+
+// VIP data: deposit req to reach, bet req to reach, daily/weekly/monthly salary, next-level bonus
+const VIP_DATA = [
+  { level:0,  deposit:0,          bet:0,           daily:0,       weekly:0,        monthly:0,        bonus:0          },
+  { level:1,  deposit:500,        bet:1000,        daily:19,      weekly:99,       monthly:199,      bonus:999        },
+  { level:2,  deposit:2000,       bet:5000,        daily:49,      weekly:299,      monthly:599,      bonus:2999       },
+  { level:3,  deposit:5000,       bet:15000,       daily:99,      weekly:699,      monthly:1399,     bonus:5999       },
+  { level:4,  deposit:10000,      bet:30000,       daily:199,     weekly:1399,     monthly:2799,     bonus:9999       },
+  { level:5,  deposit:30000,      bet:100000,      daily:499,     weekly:3499,     monthly:6999,     bonus:19999      },
+  { level:6,  deposit:70000,      bet:250000,      daily:999,     weekly:6999,     monthly:13999,    bonus:39999      },
+  { level:7,  deposit:150000,     bet:500000,      daily:1999,    weekly:13999,    monthly:27999,    bonus:79999      },
+  { level:8,  deposit:300000,     bet:1000000,     daily:3999,    weekly:27999,    monthly:55999,    bonus:149999     },
+  { level:9,  deposit:700000,     bet:2500000,     daily:7999,    weekly:55999,    monthly:111999,   bonus:299999     },
+  { level:10, deposit:1500000,    bet:5000000,     daily:9999,    weekly:69999,    monthly:139999,   bonus:499999     },
+  { level:11, deposit:3000000,    bet:10000000,    daily:11999,   weekly:83999,    monthly:167999,   bonus:599999     },
+  { level:12, deposit:5000000,    bet:20000000,    daily:13999,   weekly:97999,    monthly:195999,   bonus:699999     },
+  { level:13, deposit:10000000,   bet:50000000,    daily:15999,   weekly:111999,   monthly:223999,   bonus:799999     },
+  { level:14, deposit:30000000,   bet:100000000,   daily:17999,   weekly:125999,   monthly:251999,   bonus:899999     },
+  { level:15, deposit:100000000,  bet:500000000,   daily:19999,   weekly:199999,   monthly:299999,   bonus:999999     },
+]
+
 // Promo banner images (promopic.png to promopic9.png)
 import pic0 from '../assets/promopic.png'
 import pic1 from '../assets/promopic1.png'
@@ -48,11 +88,12 @@ const MISSIONS = [
 ]
 
 export default function Promo() {
-  const [topTab, setTopTab]       = useState('Event')
-  const [sidecat, setSidecat]     = useState('all')
-  const [modal, setModal]         = useState(null)   // promo obj or null
+  const [topTab, setTopTab]         = useState('Event')
+  const [sidecat, setSidecat]       = useState('all')
+  const [modal, setModal]           = useState(null)
   const [redeemCode, setRedeemCode] = useState('')
   const [missionTab, setMissionTab] = useState('Newplayer')
+  const [vipLevel, setVipLevel]     = useState(15)
 
   const filtered = ALL_PROMOS.filter(p => sidecat === 'all' || p.cat === sidecat)
 
@@ -219,14 +260,167 @@ export default function Promo() {
       )}
 
       {/* ══ VIP TAB ══ */}
-      {topTab === 'VIP' && (
-        <div className="pv2-empty-state">
-          <div className="pv2-empty-box-icon">
-            <i className="bi bi-crown-fill" style={{ color: '#39ff14', fontSize: 44 }}></i>
+      {topTab === 'VIP' && (() => {
+        const cur  = VIP_DATA[vipLevel]
+        const next = VIP_DATA[Math.min(vipLevel + 1, 15)]
+        const fmt  = n => n.toLocaleString()
+        return (
+          <div className="vip-tab">
+
+            {/* ── Level selector row ── */}
+            <div className="vip-level-scroll">
+              {VIP_DATA.map(v => (
+                <button
+                  key={v.level}
+                  className={`vip-level-btn${vipLevel === v.level ? ' active' : ''}`}
+                  onClick={() => setVipLevel(v.level)}
+                >
+                  VIP{v.level}
+                </button>
+              ))}
+            </div>
+
+            {/* ── Banner card ── */}
+            <div className="vip-banner-card">
+              {vipLevel < 15 && (
+                <div className="vip-banner-lock">
+                  <i className="bi bi-lock-fill"></i> To be unlocked
+                </div>
+              )}
+              <div className="vip-banner-inner">
+                <div className="vip-banner-left">
+                  <div className="vip-banner-title">VIP {vipLevel}</div>
+                  {vipLevel < 15 && (
+                    <div className="vip-banner-next">VIP {vipLevel + 1}</div>
+                  )}
+                  <div className="vip-banner-req">
+                    {vipLevel < 15
+                      ? `Deposit ${fmt(next.deposit)} and bet ${fmt(next.bet)}\nafter level up`
+                      : 'Maximum VIP level reached'}
+                  </div>
+                </div>
+                <div className="vip-banner-badge">
+                  <img src={VIP_IMGS[vipLevel]} alt={`VIP ${vipLevel}`} />
+                </div>
+              </div>
+
+              {/* prev / next arrows */}
+              {vipLevel > 0 && (
+                <button className="vip-arrow vip-arrow-left" onClick={() => setVipLevel(v => v - 1)}>
+                  <i className="bi bi-chevron-left"></i>
+                </button>
+              )}
+              {vipLevel < 15 && (
+                <button className="vip-arrow vip-arrow-right" onClick={() => setVipLevel(v => v + 1)}>
+                  <i className="bi bi-chevron-right"></i>
+                </button>
+              )}
+            </div>
+
+            {/* ── Benefits info bar ── */}
+            <div className="vip-benefits-bar">
+              <span className="vip-benefits-text">
+                Level up to V{vipLevel} to enjoy the following benefits
+              </span>
+              <span className="vip-benefits-link" onClick={() => toast.error('Under maintenance!')}>
+                All privileges &gt;
+              </span>
+            </div>
+            <div className="vip-benefits-icons">
+              {[
+                { icon: 'bi-calendar-event', label: 'Daily salary' },
+                { icon: 'bi-calendar-week',  label: 'Weekly salary' },
+                { icon: 'bi-calendar-month', label: 'Monthly salary' },
+                { icon: 'bi-trophy-fill',    label: 'Next level bonus' },
+                { icon: 'bi-gem',            label: 'VIP Privilege' },
+              ].map((b, i) => (
+                <div key={i} className="vip-benefit-item">
+                  <div className="vip-benefit-icon-box">
+                    <i className={`bi ${b.icon}`}></i>
+                  </div>
+                  <span>{b.label}</span>
+                </div>
+              ))}
+            </div>
+
+            {/* ── Reward table ── */}
+            <div className="vip-reward-section">
+              <div className="vip-section-title">
+                V{vipLevel} reward <i className="bi bi-question-circle" style={{fontSize:13, color:'#666', cursor:'pointer'}} onClick={() => toast.error('Under maintenance!')}></i>
+              </div>
+              {[
+                { icon: 'bi-calendar-event', label: 'Daily salary',    sub: `Daily deposit  ${fmt(cur.deposit)}`,                        val: cur.daily   },
+                { icon: 'bi-calendar-week',  label: 'Weekly salary',   sub: null,                                                         val: cur.weekly  },
+                { icon: 'bi-calendar-month', label: 'Monthly salary',  sub: null,                                                         val: cur.monthly },
+                { icon: 'bi-trophy-fill',    label: 'Next level bonus',sub: vipLevel < 15 ? `Deposit ${fmt(next.deposit)} and bet ${fmt(next.bet)}\nafter level up` : null, val: cur.bonus },
+              ].map((row, i) => (
+                <div key={i} className="vip-reward-row">
+                  <div className="vip-reward-left">
+                    <div className="vip-reward-icon-box">
+                      <i className={`bi ${row.icon}`}></i>
+                    </div>
+                    <div>
+                      <div className="vip-reward-label">{row.label} <span className="vip-reward-val">+{fmt(row.val)}.00</span></div>
+                      {row.sub && <div className="vip-reward-sub">{row.sub}</div>}
+                    </div>
+                  </div>
+                  <button className="vip-deposit-btn" onClick={() => toast.error('Under maintenance!')}>Deposit</button>
+                </div>
+              ))}
+            </div>
+
+            {/* ── Benefits comparison ── */}
+            <div className="vip-compare-section">
+              <div className="vip-section-title">Benefits comparison</div>
+              <div className="vip-compare-row">
+                {/* prev arrow */}
+                {vipLevel > 0 && (
+                  <button className="vip-compare-arrow" onClick={() => setVipLevel(v => v - 1)}>
+                    <i className="bi bi-chevron-left"></i>
+                  </button>
+                )}
+
+                {/* current VIP card */}
+                <div className="vip-compare-card">
+                  <div className="vip-compare-card-head">
+                    <img src={VIP_IMGS[vipLevel]} alt={`VIP ${vipLevel}`} className="vip-compare-badge" />
+                    <span>VIP{vipLevel}</span>
+                  </div>
+                  <div className="vip-compare-item"><span>Daily salary</span><span>{fmt(cur.daily)}.00</span></div>
+                  <div className="vip-compare-item"><span>Weekly salary</span><span>{fmt(cur.weekly)}.00</span></div>
+                  <div className="vip-compare-item"><span>Monthly salary</span><span>{fmt(cur.monthly)}.00</span></div>
+                  <div className="vip-compare-item"><span>Next level bonus</span><span>{fmt(cur.bonus)}.00</span></div>
+                </div>
+
+                {/* next VIP card (highlighted) */}
+                {vipLevel < 15 && (
+                  <div className="vip-compare-card vip-compare-card--next">
+                    <div className="vip-compare-upgrade-arrow">
+                      <i className="bi bi-arrow-up-circle-fill"></i>
+                    </div>
+                    <div className="vip-compare-card-head">
+                      <img src={VIP_IMGS[vipLevel + 1]} alt={`VIP ${vipLevel + 1}`} className="vip-compare-badge" />
+                      <span>VIP{vipLevel + 1}</span>
+                    </div>
+                    <div className="vip-compare-item highlight"><span>Daily salary</span><span>{fmt(next.daily)}.00</span></div>
+                    <div className="vip-compare-item highlight"><span>Weekly salary</span><span>{fmt(next.weekly)}.00</span></div>
+                    <div className="vip-compare-item highlight"><span>Monthly salary</span><span>{fmt(next.monthly)}.00</span></div>
+                    <div className="vip-compare-item highlight"><span>Next level bonus</span><span>{fmt(next.bonus)}.00</span></div>
+                  </div>
+                )}
+
+                {/* next arrow */}
+                {vipLevel < 15 && (
+                  <button className="vip-compare-arrow" onClick={() => setVipLevel(v => v + 1)}>
+                    <i className="bi bi-chevron-right"></i>
+                  </button>
+                )}
+              </div>
+            </div>
+
           </div>
-          <p className="pv2-empty-text">VIP promotions coming soon</p>
-        </div>
-      )}
+        )
+      })()}
 
       {/* ══ HISTORY TAB ══ */}
       {topTab === 'History' && (
