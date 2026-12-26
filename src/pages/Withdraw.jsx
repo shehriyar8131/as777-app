@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
 
@@ -12,6 +12,14 @@ export default function Withdraw() {
   const [showCon, setShowCon] = useState(false)
   const pinRefs = useRef([])
   const conRefs = useRef([])
+
+  useEffect(() => {
+    toast('For the safety of your funds, you need to set a withdrawal password first!', {
+      icon: '⚠️',
+      duration: 3000,
+      style: { background: '#1a1a1a', color: '#fff', border: '1px solid #ffa50060', fontSize: '12px' }
+    })
+  }, [])
 
   const handleInput = (arr, setArr, refs, idx, val) => {
     if (!/^\d*$/.test(val)) return
