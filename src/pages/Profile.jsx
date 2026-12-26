@@ -91,7 +91,7 @@ export default function Profile() {
 
         {/* Withdraw / Deposit */}
         <div className="pf-actions">
-          <button className="pf-action-item" onClick={() => soon('Withdraw')}>
+          <button className="pf-action-item" onClick={() => navigate('/User/Withdraw')}>
             <div className="pf-action-icon-wrap pf-withdraw">
               <i className="bi bi-box-arrow-up"></i>
             </div>
