@@ -308,17 +308,7 @@ export default function Promo() {
                 </div>
               </div>
 
-              {/* prev / next arrows */}
-              {vipLevel > 0 && (
-                <button className="vip-arrow vip-arrow-left" onClick={() => changeVip(vipLevel - 1)}>
-                  <i className="bi bi-chevron-left"></i>
-                </button>
-              )}
-              {vipLevel < 15 && (
-                <button className="vip-arrow vip-arrow-right" onClick={() => changeVip(vipLevel + 1)}>
-                  <i className="bi bi-chevron-right"></i>
-                </button>
-              )}
+
             </div>
 
             {/* ── Benefits info bar ── */}
@@ -377,12 +367,7 @@ export default function Promo() {
             <div className="vip-compare-section">
               <div className="vip-section-title">Benefits comparison</div>
               <div className="vip-compare-row">
-                {/* prev arrow */}
-                {vipLevel > 0 && (
-                  <button className="vip-compare-arrow" onClick={() => changeVip(vipLevel - 1)}>
-                    <i className="bi bi-chevron-left"></i>
-                  </button>
-                )}
+
 
                 {/* current VIP card */}
                 <div className="vip-compare-card">
@@ -399,10 +384,7 @@ export default function Promo() {
                 {/* next VIP card (highlighted) */}
                 {vipLevel < 15 && (
                   <div className="vip-compare-card vip-compare-card--next">
-                    <div className="vip-compare-upgrade-arrow">
-                      <i className="bi bi-arrow-up-circle-fill"></i>
-                    </div>
-                    <div className="vip-compare-card-head">
+                      <div className="vip-compare-card-head">
                       <img src={VIP_IMGS[vipLevel + 1]} alt={`VIP ${vipLevel + 1}`} className="vip-compare-badge" />
                       <span>VIP{vipLevel + 1}</span>
                     </div>
@@ -413,12 +395,7 @@ export default function Promo() {
                   </div>
                 )}
 
-                {/* next arrow */}
-                {vipLevel < 15 && (
-                  <button className="vip-compare-arrow" onClick={() => changeVip(vipLevel + 1)}>
-                    <i className="bi bi-chevron-right"></i>
-                  </button>
-                )}
+
               </div>
             </div>
 
