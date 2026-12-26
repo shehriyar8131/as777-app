@@ -2893,23 +2893,27 @@ body {
   white-space: nowrap;
 }
 .vip-level-btn.active {
-  background: linear-gradient(135deg, #c8a200, #7a5c00);
-  border-color: #c8a200;
-  color: #fff;
-  box-shadow: 0 0 8px #c8a20060;
+  background: linear-gradient(135deg, #39ff14, #1a7a00);
+  border-color: #39ff14;
+  color: #000;
+  font-weight: 700;
+  box-shadow: 0 0 10px #39ff1460;
 }
 
 /* -- Banner card -- */
 .vip-banner-card {
   margin: 12px;
   border-radius: 14px;
-  background: linear-gradient(135deg, #1a1a0a 0%, #0d1a00 50%, #1a2e00 100%);
-  border: 1.5px solid #39ff1430;
-  padding: 14px 50px 14px 16px;
+  background: linear-gradient(135deg, #0a0f0a 0%, #0d1a00 60%, #112200 100%);
+  border: 1.5px solid #39ff1440;
+  padding: 16px 16px 16px 16px;
   position: relative;
   overflow: hidden;
-  box-shadow: 0 0 24px #39ff1415;
-  min-height: 110px;
+  box-shadow: 0 0 28px #39ff1420;
+  min-height: 130px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 .vip-banner-card::before {
   content: '';
@@ -2932,7 +2936,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-right: 110px;
+  gap: 10px;
 }
 .vip-banner-left {
   display: flex;
@@ -2940,11 +2944,12 @@ body {
   gap: 4px;
 }
 .vip-banner-title {
-  font-size: 28px;
+  font-size: 32px;
   font-weight: 900;
   color: #fff;
   letter-spacing: 1px;
-  text-shadow: 0 0 20px #39ff1480;
+  text-shadow: 0 0 24px #39ff1499;
+  line-height: 1.1;
 }
 .vip-banner-next {
   font-size: 13px;
@@ -2959,23 +2964,20 @@ body {
   max-width: 200px;
 }
 .vip-banner-badge {
-  width: 100px;
-  height: 100px;
+  width: 120px;
+  height: 120px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  position: absolute;
-  right: 10px;
-  top: 50%;
-  transform: translateY(-50%);
 }
 .vip-banner-badge img {
-  width: 100%;
-  height: 100%;
+  width: 120px;
+  height: 120px;
   object-fit: contain;
   object-position: center;
-  filter: drop-shadow(0 0 12px #c8a20080);
+  filter: drop-shadow(0 0 16px #c8a200aa);
+  display: block;
 }
 .vip-arrow {
   position: absolute;
@@ -3044,14 +3046,14 @@ body {
 .vip-benefit-icon-box {
   width: 42px;
   height: 42px;
-  background: #1a1a1a;
-  border: 1.5px solid #2a2a2a;
+  background: #111;
+  border: 1.5px solid #39ff1430;
   border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 20px;
-  color: #c8a200;
+  color: #39ff14;
 }
 .vip-benefit-item span {
   font-size: 9px;
@@ -3096,14 +3098,14 @@ body {
 .vip-reward-icon-box {
   width: 36px;
   height: 36px;
-  background: #1a1a1a;
-  border: 1.5px solid #2a2a2a;
+  background: #111;
+  border: 1.5px solid #39ff1430;
   border-radius: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 17px;
-  color: #c8a200;
+  color: #39ff14;
   flex-shrink: 0;
 }
 .vip-reward-label {
@@ -3116,7 +3118,7 @@ body {
   flex-wrap: wrap;
 }
 .vip-reward-val {
-  color: #c8a200;
+  color: #39ff14;
   font-weight: 700;
   font-size: 13px;
 }
@@ -3128,9 +3130,9 @@ body {
   white-space: pre-line;
 }
 .vip-deposit-btn {
-  background: linear-gradient(135deg, #c8a200, #7a5c00);
+  background: linear-gradient(135deg, #39ff14, #1a7a00);
   border: none;
-  color: #fff;
+  color: #000;
   font-size: 12px;
   font-weight: 700;
   padding: 8px 16px;
@@ -3138,7 +3140,7 @@ body {
   cursor: pointer;
   flex-shrink: 0;
   transition: opacity 0.2s;
-  box-shadow: 0 2px 8px #c8a20040;
+  box-shadow: 0 2px 10px #39ff1440;
 }
 .vip-deposit-btn:hover { opacity: 0.85; }
 
@@ -3181,10 +3183,10 @@ body {
   min-width: 0;
 }
 .vip-compare-card--next {
-  background: linear-gradient(160deg, #1a1500 0%, #0d1a00 100%);
-  border-color: #c8a20060;
+  background: linear-gradient(160deg, #0a1a0a 0%, #0d2000 100%);
+  border-color: #39ff1450;
   position: relative;
-  box-shadow: 0 0 16px #c8a20020;
+  box-shadow: 0 0 16px #39ff1420;
 }
 .vip-compare-card-head {
   display: flex;
@@ -3211,13 +3213,13 @@ body {
 }
 .vip-compare-item:last-child { border-bottom: none; }
 .vip-compare-item span:last-child { color: #ccc; font-weight: 600; }
-.vip-compare-item.highlight span:last-child { color: #c8a200; font-weight: 700; }
+.vip-compare-item.highlight span:last-child { color: #39ff14; font-weight: 700; }
 .vip-compare-upgrade-arrow {
   position: absolute;
   bottom: 10px;
   left: -12px;
   font-size: 28px;
-  color: #c8a200;
-  filter: drop-shadow(0 0 8px #c8a200);
+  color: #39ff14;
+  filter: drop-shadow(0 0 8px #39ff14);
   z-index: 2;
 }

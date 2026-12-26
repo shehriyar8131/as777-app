@@ -13,8 +13,6 @@ const gamesLinks   = ['Hot', 'Blockchain', 'Slot', 'Cards', 'Fishing', 'Live', '
 const supportLinks = ['Online Support', 'Help Center', 'Reward Feedback']
 
 export default function Footer() {
-  const scrollTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
-
   return (
     <footer className="footer">
       <div className="footer-links">
@@ -89,15 +87,6 @@ export default function Footer() {
       <div className="footer-copyright">
         as777.art | @Copyright 2024 AS777
       </div>
-
-      <button
-        className="scroll-top-btn"
-        onClick={scrollTop}
-        aria-label="Scroll to top"
-        title="Scroll to top"
-      >
-        <i className="bi bi-chevron-up" aria-hidden="true" />
-      </button>
     </footer>
   )
 }

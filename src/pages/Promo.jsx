@@ -88,12 +88,16 @@ const MISSIONS = [
 ]
 
 export default function Promo() {
-  const [topTab, setTopTab]         = useState('Event')
+  const [topTab, setTopTab]         = useState(() => sessionStorage.getItem('promoTab') || 'Event')
   const [sidecat, setSidecat]       = useState('all')
   const [modal, setModal]           = useState(null)
   const [redeemCode, setRedeemCode] = useState('')
   const [missionTab, setMissionTab] = useState('Newplayer')
-  const [vipLevel, setVipLevel]     = useState(15)
+  const [vipLevel, setVipLevel]     = useState(() => parseInt(sessionStorage.getItem('vipLevel') || '15', 10))
+
+  // persist tab & vipLevel across refresh
+  const changeTab = (t) => { sessionStorage.setItem('promoTab', t); setTopTab(t) }
+  const changeVip = (v) => { sessionStorage.setItem('vipLevel', v); setVipLevel(v) }
 
   const filtered = ALL_PROMOS.filter(p => sidecat === 'all' || p.cat === sidecat)
 
@@ -112,7 +116,7 @@ export default function Promo() {
           <button
             key={t}
             className={`pv2-top-tab${topTab === t ? ' active' : ''}`}
-            onClick={() => setTopTab(t)}
+            onClick={() => changeTab(t)}
           >
             {t}
           </button>
@@ -273,7 +277,7 @@ export default function Promo() {
                 <button
                   key={v.level}
                   className={`vip-level-btn${vipLevel === v.level ? ' active' : ''}`}
-                  onClick={() => setVipLevel(v.level)}
+                  onClick={() => changeVip(v.level)}
                 >
                   VIP{v.level}
                 </button>
@@ -306,12 +310,12 @@ export default function Promo() {
 
               {/* prev / next arrows */}
               {vipLevel > 0 && (
-                <button className="vip-arrow vip-arrow-left" onClick={() => setVipLevel(v => v - 1)}>
+                <button className="vip-arrow vip-arrow-left" onClick={() => changeVip(vipLevel - 1)}>
                   <i className="bi bi-chevron-left"></i>
                 </button>
               )}
               {vipLevel < 15 && (
-                <button className="vip-arrow vip-arrow-right" onClick={() => setVipLevel(v => v + 1)}>
+                <button className="vip-arrow vip-arrow-right" onClick={() => changeVip(vipLevel + 1)}>
                   <i className="bi bi-chevron-right"></i>
                 </button>
               )}
@@ -375,7 +379,7 @@ export default function Promo() {
               <div className="vip-compare-row">
                 {/* prev arrow */}
                 {vipLevel > 0 && (
-                  <button className="vip-compare-arrow" onClick={() => setVipLevel(v => v - 1)}>
+                  <button className="vip-compare-arrow" onClick={() => changeVip(vipLevel - 1)}>
                     <i className="bi bi-chevron-left"></i>
                   </button>
                 )}
@@ -411,7 +415,7 @@ export default function Promo() {
 
                 {/* next arrow */}
                 {vipLevel < 15 && (
-                  <button className="vip-compare-arrow" onClick={() => setVipLevel(v => v + 1)}>
+                  <button className="vip-compare-arrow" onClick={() => changeVip(vipLevel + 1)}>
                     <i className="bi bi-chevron-right"></i>
                   </button>
                 )}
