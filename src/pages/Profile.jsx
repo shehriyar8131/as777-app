@@ -3,63 +3,104 @@ import toast from 'react-hot-toast'
 
 const soon = (label) => toast.error(`"${label}" is under development. Coming soon!`)
 
+const menuGroup1 = [
+  { icon: 'bi-camera-reels-fill', label: 'My Records',         sub: 'Details, records, reports, recover balance', color: '#e63946' },
+  { icon: 'bi-credit-card-2-front-fill', label: 'Manage withdrawal', sub: null, color: '#e63946' },
+]
+
+const menuGroup2 = [
+  { icon: 'bi-person-plus-fill',    label: 'Invite',          right: 'Get Rs 600',            color: '#39ff14' },
+  { icon: 'bi-compass-fill',        label: 'Discover',        right: null,                    color: '#5bc8f5' },
+  { icon: 'bi-person-badge-fill',   label: 'Profile',         right: null,                    color: '#a78bfa' },
+  { icon: 'bi-shield-fill-check',   label: 'Security Center', right: null, gift: true,        color: '#ffd700' },
+  { icon: 'bi-search',              label: 'Find us',         right: 'Prevent it from opening', color: '#888' },
+  { icon: 'bi-globe2',              label: 'Language',        right: 'English',               color: '#5bc8f5' },
+  { icon: 'bi-question-circle-fill',label: 'FAQ',             right: null,                    color: '#888' },
+  { icon: 'bi-pencil-square',       label: 'Reward Feedback', right: null,                    color: '#ffa500' },
+  { icon: 'bi-tablet-fill',         label: 'Login device',    right: null,                    color: '#888' },
+  { icon: 'bi-moon-stars-fill',     label: 'Night mode',      right: null,                    color: '#a78bfa' },
+]
+
 export default function Profile() {
   const navigate = useNavigate()
 
   return (
     <main className="profile-page">
 
-      {/* ── Top Header ── */}
-      <div className="pf-header">
-        <button className="pf-back-btn" onClick={() => navigate(-1)} aria-label="Back">
-          <i className="bi bi-chevron-left"></i>
-        </button>
+      {/* ── Premium Header ── */}
+      <div className="pf-premium-header">
+        {/* Top bar */}
+        <div className="pf-top-bar">
+          <button className="pf-back-btn" onClick={() => navigate(-1)} aria-label="Back">
+            <i className="bi bi-chevron-left"></i>
+          </button>
+          <span className="pf-page-title">My Profile</span>
+          <span className="online-badge" style={{ fontSize: 10 }}>20-999</span>
+        </div>
 
-        <div className="pf-header-row">
-          {/* Avatar */}
-          <div className="pf-avatar">
+        {/* Avatar + info row */}
+        <div className="pf-identity-row">
+          <div className="pf-avatar-premium">
             <i className="bi bi-person-fill"></i>
+            <div className="pf-vip-crown">
+              <i className="bi bi-crown-fill"></i>
+            </div>
           </div>
 
-          {/* Guest text + buttons */}
-          <div className="pf-guest-info">
-            <p className="pf-guest-text">
-              Please first{' '}
-              <span className="pf-text-link" onClick={() => navigate('/login')}>Login</span>
-              {' '}Or{' '}
-              <span className="pf-text-link" onClick={() => navigate('/register')}>Register</span>
-            </p>
+          <div className="pf-identity-info">
+            <div className="pf-username">Guest User</div>
+            <div className="pf-vip-tag">
+              <i className="bi bi-gem"></i> VIP 0
+            </div>
+            <div className="pf-uid">UID: —</div>
           </div>
 
-          <div className="pf-auth-btns">
-            <button className="btn-login" onClick={() => navigate('/User/Login')}>
-              <i className="bi bi-box-arrow-in-right" aria-hidden="true"></i> Login
+          <div className="pf-identity-btns">
+            <button className="pf-login-btn" onClick={() => navigate('/User/Login')}>
+              <i className="bi bi-box-arrow-in-right"></i> Login
             </button>
-            <button className="btn-register" onClick={() => navigate('/User/Register')}>
-              <i className="bi bi-person-plus-fill" aria-hidden="true"></i> Register
+            <button className="pf-register-btn" onClick={() => navigate('/User/Register')}>
+              <i className="bi bi-person-plus-fill"></i> Register
             </button>
           </div>
+        </div>
 
-          {/* 20-999 badge top right */}
-          <div className="pf-top-badge">
-            <span className="online-badge">20-999</span>
+        {/* Balance card */}
+        <div className="pf-balance-card">
+          <div className="pf-balance-item">
+            <span className="pf-balance-val">0.00</span>
+            <span className="pf-balance-label">
+              <i className="bi bi-currency-rupee"></i> Balance
+            </span>
+          </div>
+          <div className="pf-balance-divider"></div>
+          <div className="pf-balance-item">
+            <span className="pf-balance-val">0</span>
+            <span className="pf-balance-label">
+              <i className="bi bi-trophy-fill"></i> Points
+            </span>
+          </div>
+          <div className="pf-balance-divider"></div>
+          <div className="pf-balance-item">
+            <span className="pf-balance-val">0</span>
+            <span className="pf-balance-label">
+              <i className="bi bi-people-fill"></i> Referrals
+            </span>
           </div>
         </div>
 
         {/* Withdraw / Deposit */}
         <div className="pf-actions">
           <button className="pf-action-item" onClick={() => soon('Withdraw')}>
-            <div className="pf-action-emoji">
-              <i className="bi bi-box-arrow-up" style={{ fontSize: 28, color: '#fff' }}></i>
+            <div className="pf-action-icon-wrap pf-withdraw">
+              <i className="bi bi-box-arrow-up"></i>
             </div>
             <span className="pf-action-label">Withdraw</span>
           </button>
-
           <div className="pf-actions-divider"></div>
-
           <button className="pf-action-item" onClick={() => soon('Deposit')}>
-            <div className="pf-action-emoji" style={{ position: 'relative' }}>
-              <i className="bi bi-wallet2" style={{ fontSize: 28, color: '#5bc8f5' }}></i>
+            <div className="pf-action-icon-wrap pf-deposit" style={{ position: 'relative' }}>
+              <i className="bi bi-wallet2"></i>
               <span className="pf-deposit-badge">+5%</span>
             </div>
             <span className="pf-action-label">Deposit</span>
@@ -69,151 +110,46 @@ export default function Profile() {
 
       {/* ── Group 1 ── */}
       <div className="pf-group">
-        <div className="pf-row" onClick={() => soon('My Records')}>
-          <div className="pf-row-left">
-            <div className="pf-row-icon-wrap">
-              <i className="bi bi-camera-reels-fill pf-icon" style={{ color: '#e63946' }}></i>
+        {menuGroup1.map((item, i) => (
+          <div key={i} className="pf-row" onClick={() => soon(item.label)}>
+            <div className="pf-row-left">
+              <div className="pf-row-icon-wrap">
+                <i className={`bi ${item.icon} pf-icon`} style={{ color: item.color }}></i>
+              </div>
+              <div className="pf-row-texts">
+                <span className="pf-row-label">{item.label}</span>
+                {item.sub && <span className="pf-row-sub">{item.sub}</span>}
+              </div>
             </div>
-            <div className="pf-row-texts">
-              <span className="pf-row-label">My Records</span>
-              <span className="pf-row-sub">Details, records, reports, recover balance</span>
-            </div>
+            <i className="bi bi-chevron-right pf-arrow"></i>
           </div>
-          <i className="bi bi-chevron-right pf-arrow"></i>
-        </div>
-
-        <div className="pf-row" onClick={() => soon('Manage withdrawal')}>
-          <div className="pf-row-left">
-            <div className="pf-row-icon-wrap">
-              <i className="bi bi-credit-card-2-front-fill pf-icon" style={{ color: '#e63946' }}></i>
-            </div>
-            <div className="pf-row-texts">
-              <span className="pf-row-label">Manage withdrawal</span>
-            </div>
-          </div>
-          <i className="bi bi-chevron-right pf-arrow"></i>
-        </div>
+        ))}
       </div>
 
       {/* ── Group 2 ── */}
-      <div className="pf-group" style={{ marginTop: 10 }}>
-
-        <div className="pf-row" onClick={() => soon('Invite')}>
-          <div className="pf-row-left">
-            <div className="pf-row-icon-wrap">
-              <i className="bi bi-person-plus-fill pf-icon"></i>
+      <div className="pf-group" style={{ marginTop: 8 }}>
+        {menuGroup2.map((item, i) => (
+          <div key={i} className="pf-row" onClick={() => soon(item.label)}>
+            <div className="pf-row-left">
+              <div className="pf-row-icon-circle" style={{ background: item.color + '22', border: `1px solid ${item.color}44` }}>
+                <i className={`bi ${item.icon}`} style={{ color: item.color, fontSize: 16 }}></i>
+              </div>
+              <span className="pf-row-label">{item.label}</span>
             </div>
-            <span className="pf-row-label">Invite</span>
-          </div>
-          <div className="pf-row-right">
-            <span className="pf-row-sub-right">Get Rs 600</span>
-            <i className="bi bi-chevron-right pf-arrow"></i>
-          </div>
-        </div>
-
-        <div className="pf-row" onClick={() => soon('Discover')}>
-          <div className="pf-row-left">
-            <div className="pf-row-icon-wrap">
-              <i className="bi bi-compass-fill pf-icon"></i>
+            <div className="pf-row-right">
+              {item.right && <span className="pf-row-sub-right">{item.right}</span>}
+              {item.gift && (
+                <span className="pf-gift-badge">
+                  <i className="bi bi-gift-fill" style={{ color: '#ffd700', fontSize: 13 }}></i>
+                  <span className="online-badge" style={{ fontSize: 9 }}>20-999</span>
+                </span>
+              )}
+              <i className="bi bi-chevron-right pf-arrow"></i>
             </div>
-            <span className="pf-row-label">Discover</span>
           </div>
-          <i className="bi bi-chevron-right pf-arrow"></i>
-        </div>
-
-        <div className="pf-row" onClick={() => soon('Profile')}>
-          <div className="pf-row-left">
-            <div className="pf-row-icon-wrap">
-              <i className="bi bi-person-circle pf-icon"></i>
-            </div>
-            <span className="pf-row-label">Profile</span>
-          </div>
-          <i className="bi bi-chevron-right pf-arrow"></i>
-        </div>
-
-        <div className="pf-row" onClick={() => soon('Security Center')}>
-          <div className="pf-row-left">
-            <div className="pf-row-icon-wrap">
-              <i className="bi bi-shield-fill-check pf-icon"></i>
-            </div>
-            <span className="pf-row-label">Security Center</span>
-          </div>
-          <div className="pf-row-right">
-            <span className="pf-gift-badge">
-              <i className="bi bi-gift-fill" style={{ color: '#ffd700', fontSize: 14 }}></i>
-              <span className="online-badge" style={{ fontSize: 9 }}>20-999</span>
-            </span>
-            <i className="bi bi-chevron-right pf-arrow"></i>
-          </div>
-        </div>
-
-        <div className="pf-row" onClick={() => soon('Find us')}>
-          <div className="pf-row-left">
-            <div className="pf-row-icon-wrap">
-              <i className="bi bi-search pf-icon"></i>
-            </div>
-            <span className="pf-row-label">Find us</span>
-          </div>
-          <div className="pf-row-right">
-            <span className="pf-row-sub-right">Prevent it from opening</span>
-            <i className="bi bi-chevron-right pf-arrow"></i>
-          </div>
-        </div>
-
-        <div className="pf-row" onClick={() => soon('Language')}>
-          <div className="pf-row-left">
-            <div className="pf-row-icon-wrap">
-              <i className="bi bi-globe2 pf-icon"></i>
-            </div>
-            <span className="pf-row-label">Language</span>
-          </div>
-          <div className="pf-row-right">
-            <span className="pf-row-sub-right">English</span>
-            <i className="bi bi-chevron-right pf-arrow"></i>
-          </div>
-        </div>
-
-        <div className="pf-row" onClick={() => soon('FAQ')}>
-          <div className="pf-row-left">
-            <div className="pf-row-icon-wrap">
-              <i className="bi bi-question-circle-fill pf-icon"></i>
-            </div>
-            <span className="pf-row-label">FAQ</span>
-          </div>
-          <i className="bi bi-chevron-right pf-arrow"></i>
-        </div>
-
-        <div className="pf-row" onClick={() => soon('Reward Feedback')}>
-          <div className="pf-row-left">
-            <div className="pf-row-icon-wrap">
-              <i className="bi bi-pencil-square pf-icon"></i>
-            </div>
-            <span className="pf-row-label">Reward Feedback</span>
-          </div>
-          <i className="bi bi-chevron-right pf-arrow"></i>
-        </div>
-
-        <div className="pf-row" onClick={() => soon('Login device')}>
-          <div className="pf-row-left">
-            <div className="pf-row-icon-wrap">
-              <i className="bi bi-tablet-fill pf-icon"></i>
-            </div>
-            <span className="pf-row-label">Login device</span>
-          </div>
-          <i className="bi bi-chevron-right pf-arrow"></i>
-        </div>
-
-        <div className="pf-row" onClick={() => soon('Night mode')}>
-          <div className="pf-row-left">
-            <div className="pf-row-icon-wrap">
-              <i className="bi bi-moon-stars-fill pf-icon"></i>
-            </div>
-            <span className="pf-row-label">Night mode</span>
-          </div>
-          <i className="bi bi-chevron-right pf-arrow"></i>
-        </div>
-
+        ))}
       </div>
+
     </main>
   )
 }

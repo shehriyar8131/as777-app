@@ -1015,15 +1015,28 @@ body {
 
 /* ── Profile Page ── */
 .profile-page {
-  background: #111;
+  background: #0d0d0d;
   min-height: calc(100vh - 130px);
 }
 
-.pf-header {
-  background: linear-gradient(180deg, #1c1c1c 0%, #141414 100%);
-  padding: 10px 14px 0;
-  position: relative;
-  border-bottom: 1px solid #222;
+.pf-premium-header {
+  background: linear-gradient(160deg, #0d1a0d 0%, #111 50%, #0d0d0d 100%);
+  border-bottom: 1px solid #39ff1420;
+}
+
+.pf-top-bar {
+  display: flex;
+  align-items: center;
+  padding: 10px 14px 6px;
+  gap: 10px;
+}
+
+.pf-page-title {
+  flex: 1;
+  font-size: 15px;
+  font-weight: 700;
+  color: #fff;
+  text-align: center;
 }
 
 .pf-back-btn {
@@ -1032,100 +1045,158 @@ body {
   color: #aaa;
   font-size: 20px;
   cursor: pointer;
-  padding: 4px 0;
-  display: block;
-  margin-bottom: 10px;
+  padding: 0;
+  line-height: 1;
 }
 
-.pf-header-row {
+.pf-identity-row {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding-bottom: 14px;
-  position: relative;
+  gap: 12px;
+  padding: 8px 16px 14px;
 }
 
-.pf-avatar {
-  width: 50px;
-  height: 50px;
+.pf-avatar-premium {
+  position: relative;
+  width: 58px;
+  height: 58px;
   border-radius: 50%;
-  background: #2e2e2e;
-  border: 2px solid #3a3a3a;
+  background: linear-gradient(135deg, #1a2a1a, #2a3a2a);
+  border: 2px solid #39ff1440;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 26px;
-  color: #888;
+  font-size: 28px;
+  color: #39ff1480;
   flex-shrink: 0;
 }
 
-.pf-guest-info { flex: 1; }
-
-.pf-guest-text {
-  font-size: 13px;
-  color: #888;
-  margin: 0;
+.pf-vip-crown {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #ffd700;
+  font-size: 14px;
+  filter: drop-shadow(0 0 4px #ffd70080);
 }
 
-.pf-text-link {
-  color: #fff;
-  font-weight: 700;
-  cursor: pointer;
-  text-decoration: none;
-}
-
-.pf-auth-btns {
+.pf-identity-info {
+  flex: 1;
   display: flex;
-  gap: 8px;
-  flex-shrink: 0;
+  flex-direction: column;
+  gap: 4px;
 }
 
-.pf-btn-login {
+.pf-username {
+  font-size: 15px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.pf-vip-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: linear-gradient(90deg, #1a1a0a, #2a2a0a);
+  border: 1px solid #ffd70040;
+  color: #ffd700;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 10px;
+  width: fit-content;
+}
+
+.pf-uid { font-size: 11px; color: #555; }
+
+.pf-identity-btns {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pf-login-btn {
   background: transparent;
-  border: 1.5px solid #555;
-  color: #fff;
-  padding: 5px 14px;
+  border: 1.5px solid #39ff14;
+  color: #39ff14;
+  padding: 5px 12px;
   border-radius: 6px;
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
-  text-decoration: none;
-  transition: border-color 0.2s;
-}
-.pf-btn-login:hover { border-color: #aaa; color: #fff; }
-
-.pf-btn-register {
-  background: #3a3a3a;
-  border: none;
-  color: #fff;
-  padding: 5px 14px;
-  border-radius: 6px;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
   transition: background 0.2s;
 }
-.pf-btn-register:hover { background: #444; color: #fff; }
+.pf-login-btn:hover { background: #39ff1415; }
 
-.pf-top-badge {
-  position: absolute;
-  top: -4px;
-  right: 0;
+.pf-register-btn {
+  background: linear-gradient(135deg, #39ff14, #1a7a00);
+  border: none;
+  color: #000;
+  padding: 5px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  box-shadow: 0 0 8px #39ff1430;
 }
 
-/* Withdraw / Deposit */
+.pf-balance-card {
+  display: flex;
+  align-items: center;
+  margin: 0 14px 14px;
+  background: #111;
+  border: 1px solid #39ff1420;
+  border-radius: 12px;
+  padding: 12px 0;
+}
+
+.pf-balance-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.pf-balance-val {
+  font-size: 18px;
+  font-weight: 800;
+  color: #39ff14;
+}
+
+.pf-balance-label {
+  font-size: 11px;
+  color: #666;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.pf-balance-divider {
+  width: 1px;
+  height: 36px;
+  background: #2a2a2a;
+}
+
 .pf-actions {
   display: flex;
   align-items: center;
-  border-top: 1px solid #222;
-  margin: 0 -14px;
+  border-top: 1px solid #1a1a1a;
 }
 
 .pf-actions-divider {
   width: 1px;
   height: 40px;
-  background: #2a2a2a;
+  background: #1a1a1a;
   flex-shrink: 0;
 }
 
@@ -1141,54 +1212,60 @@ body {
   cursor: pointer;
   transition: background 0.15s;
 }
-.pf-action-item:hover { background: #1a1a1a; }
+.pf-action-item:hover { background: #39ff1406; }
 
-.pf-action-emoji {
+.pf-action-icon-wrap {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
   position: relative;
-  line-height: 1;
 }
+.pf-withdraw { background: #ffffff15; }
+.pf-withdraw i { color: #fff; }
+.pf-deposit  { background: #5bc8f520; }
+.pf-deposit i { color: #5bc8f5; }
 
 .pf-deposit-badge {
   position: absolute;
-  top: -8px;
-  right: -20px;
+  top: -6px;
+  right: -14px;
   background: #e63946;
   color: #fff;
   font-size: 9px;
   font-weight: 800;
-  padding: 2px 5px;
+  padding: 1px 5px;
   border-radius: 8px;
+  white-space: nowrap;
 }
 
-.pf-action-label {
-  font-size: 12px;
-  color: #ccc;
-  font-weight: 500;
-}
+.pf-action-label { font-size: 12px; color: #aaa; font-weight: 500; }
 
-/* Groups */
 .pf-group {
-  background: #161616;
-  border-top: 1px solid #1f1f1f;
-  border-bottom: 1px solid #1f1f1f;
+  background: #111;
+  border-top: 1px solid #1a1a1a;
+  border-bottom: 1px solid #1a1a1a;
 }
 
 .pf-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 14px 16px;
-  border-bottom: 1px solid #1e1e1e;
+  padding: 13px 16px;
+  border-bottom: 1px solid #161616;
   cursor: pointer;
   transition: background 0.15s;
 }
 .pf-row:last-child { border-bottom: none; }
-.pf-row:hover { background: #1c1c1c; }
+.pf-row:hover { background: #161616; }
 
 .pf-row-left {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   flex: 1;
 }
 
@@ -1199,17 +1276,24 @@ body {
 }
 
 .pf-row-icon-wrap {
-  width: 32px;
+  width: 28px;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
 }
 
-.pf-icon {
-  font-size: 20px;
-  color: #ccc;
+.pf-row-icon-circle {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
+
+.pf-icon { font-size: 20px; }
 
 .pf-row-texts {
   display: flex;
@@ -1217,34 +1301,18 @@ body {
   gap: 2px;
 }
 
-.pf-row-label {
-  font-size: 14px;
-  color: #ddd;
-  font-weight: 400;
-}
+.pf-row-label { font-size: 14px; color: #ddd; font-weight: 400; }
+.pf-row-sub   { font-size: 11px; color: #555; }
+.pf-row-sub-right { font-size: 12px; color: #555; white-space: nowrap; }
+.pf-arrow     { color: #333; font-size: 13px; flex-shrink: 0; }
+.pf-gift-badge { display: flex; align-items: center; gap: 4px; }
 
-.pf-row-sub {
-  font-size: 11px;
-  color: #666;
-}
-
-.pf-row-sub-right {
-  font-size: 12px;
-  color: #666;
-  white-space: nowrap;
-}
-
-.pf-arrow {
-  color: #444;
-  font-size: 13px;
-  flex-shrink: 0;
-}
-
-.pf-gift-badge {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
+/* legacy — keep hidden */
+.pf-header, .pf-top-badge, .pf-guest-info,
+.pf-auth-btns, .pf-header-row, .pf-avatar,
+.pf-guest-text, .pf-text-link,
+.pf-btn-login, .pf-btn-register,
+.pf-action-emoji { display: none; }
 
 /* ── Auth Full Pages (Login / Register) ── */
 .auth-full-page {
