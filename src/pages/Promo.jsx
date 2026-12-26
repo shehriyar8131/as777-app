@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import toast from 'react-hot-toast'
+import { APK_URL, WHATSAPP_URL } from '../config'
 
 // Promo banner images (promopic.png to promopic9.png)
 import pic0 from '../assets/promopic.png'
@@ -25,17 +26,18 @@ const SIDEBAR_CATS = [
 ]
 
 // ── All promo banner cards (Event tab)
+// action: 'apk' → APK download, 'whatsapp' → WhatsApp support
 const ALL_PROMOS = [
-  { id: 1,  img: pic0,  cat: 'all',       title: 'No Wallet Promo',    highlight: 'No',  sub: 'Deposit using No Wallet\nDaily deposit\nUp to',   amount: 'Rs 99,999' },
-  { id: 2,  img: pic1,  cat: 'all',       title: 'No Wallet Promo',    highlight: 'No',  sub: 'Withdrawal using No Wallet\nDaily withdrawal\nUp to', amount: 'Rs 99,999' },
-  { id: 3,  img: pic2,  cat: 'cooperate', title: 'No Wallet Promo',    highlight: 'No',  sub: 'Using No Wallet\nDaily deposit ranking\nUp to',   amount: 'Rs 99,999' },
-  { id: 4,  img: pic3,  cat: 'cooperate', title: 'No Wallet Promo',    highlight: 'No',  sub: 'Every top-up\nGifts with every pen',               amount: '3.0%' },
-  { id: 5,  img: pic4,  cat: 'wallet',    title: 'No Wallet User Guide',highlight: 'No',  sub: 'Lightning-fast deposits\nand withdrawals',         amount: '' },
-  { id: 6,  img: pic5,  cat: 'cooperate', title: 'Daily rankings',     highlight: 'Daily rankings', sub: 'Deposit competition\nI will be the champion',  amount: '' },
-  { id: 7,  img: pic6,  cat: 'all',       title: 'Invitation Bonus',   highlight: 'Bonus',  sub: 'Recommendation bonus',  amount: 'Rs 600' },
-  { id: 8,  img: pic7,  cat: 'all',       title: 'Referral Rewards',   highlight: 'Rewards', sub: 'Invite a friend and receive', amount: 'Rs 2000' },
-  { id: 9,  img: pic8,  cat: 'all',       title: 'Invitation Bonus',   highlight: 'Bonus',  sub: 'Up to 3.0% commission\nreward per day',          amount: '' },
-  { id: 10, img: pic9,  cat: 'all',       title: 'Invitation Bonus',   highlight: 'Bonus',  sub: 'Invite friends earn',   amount: 'Rs 200 every day' },
+  { id: 1,  img: pic0,  cat: 'all',       action: 'apk',       title: 'No Wallet Promo',    highlight: 'No',  sub: 'Deposit using No Wallet\nDaily deposit\nUp to',   amount: 'Rs 99,999' },
+  { id: 2,  img: pic1,  cat: 'all',       action: 'whatsapp',  title: 'No Wallet Promo',    highlight: 'No',  sub: 'Withdrawal using No Wallet\nDaily withdrawal\nUp to', amount: 'Rs 99,999' },
+  { id: 3,  img: pic2,  cat: 'cooperate', action: 'whatsapp',  title: 'No Wallet Promo',    highlight: 'No',  sub: 'Using No Wallet\nDaily deposit ranking\nUp to',   amount: 'Rs 99,999' },
+  { id: 4,  img: pic3,  cat: 'cooperate', action: 'whatsapp',  title: 'No Wallet Promo',    highlight: 'No',  sub: 'Every top-up\nGifts with every pen',               amount: '3.0%' },
+  { id: 5,  img: pic4,  cat: 'wallet',    action: 'apk',       title: 'No Wallet User Guide',highlight: 'No',  sub: 'Lightning-fast deposits\nand withdrawals',         amount: '' },
+  { id: 6,  img: pic5,  cat: 'cooperate', action: 'whatsapp',  title: 'Daily rankings',     highlight: 'Daily rankings', sub: 'Deposit competition\nI will be the champion',  amount: '' },
+  { id: 7,  img: pic6,  cat: 'all',       action: 'whatsapp',  title: 'Invitation Bonus',   highlight: 'Bonus',  sub: 'Recommendation bonus',  amount: 'Rs 600' },
+  { id: 8,  img: pic7,  cat: 'all',       action: 'whatsapp',  title: 'Referral Rewards',   highlight: 'Rewards', sub: 'Invite a friend and receive', amount: 'Rs 2000' },
+  { id: 9,  img: pic8,  cat: 'all',       action: 'whatsapp',  title: 'Invitation Bonus',   highlight: 'Bonus',  sub: 'Up to 3.0% commission\nreward per day',          amount: '' },
+  { id: 10, img: pic9,  cat: 'all',       action: 'whatsapp',  title: 'Invitation Bonus',   highlight: 'Bonus',  sub: 'Invite friends earn',   amount: 'Rs 200 every day' },
 ]
 
 // ── Mission tasks
@@ -112,17 +114,18 @@ export default function Promo() {
           {/* Main Cards Area */}
           <section className="pv2-cards-area">
             {filtered.map(promo => (
-              <div
+              <a
                 key={promo.id}
                 className="pv2-banner-card"
-                onClick={() => setModal(promo)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={e => e.key === 'Enter' && setModal(promo)}
+                href={promo.action === 'apk' ? APK_URL : WHATSAPP_URL}
+                {...(promo.action === 'apk'
+                  ? { download: true }
+                  : { target: '_blank', rel: 'noopener noreferrer' }
+                )}
                 aria-label={promo.title}
               >
                 <img src={promo.img} alt={promo.title} className="pv2-banner-img" />
-              </div>
+              </a>
             ))}
             {filtered.length === 0 && (
               <div className="pv2-empty">

@@ -1,27 +1,21 @@
-import toast from 'react-hot-toast'
+import { APK_URL, WHATSAPP_URL } from '../config'
 
 const promos = [
-  { icon: 'bi-android2',       label: 'Download APK\nRs500',  color: '#39ff14' },
-  { icon: 'bi-currency-rupee', label: 'App Reward\nRs789',    color: '#39ff14' },
-  { icon: 'bi-gift-fill',      label: 'Daily Bonus\nPKR 999', color: '#39ff14' },
+  { icon: 'bi-android2',       label: 'Download APK\nRs500',  color: '#39ff14', href: APK_URL,      download: true  },
+  { icon: 'bi-currency-rupee', label: 'App Reward\nRs789',    color: '#39ff14', href: WHATSAPP_URL, download: false },
+  { icon: 'bi-gift-fill',      label: 'Daily Bonus\nPKR 999', color: '#39ff14', href: WHATSAPP_URL, download: false },
 ]
 
 export default function PromoIconsRow() {
-  const handleClick = () => {
-    toast.error('Under maintenance — coming soon!')
-  }
-
   return (
     <div className="promo-icons-row" role="list" aria-label="Promotions">
       {promos.map((p, i) => (
-        <div
+        <a
           key={i}
+          href={p.href}
           className="promo-icon-item"
-          role="button"
-          tabIndex={0}
           aria-label={p.label.replace('\n', ' ')}
-          onClick={handleClick}
-          onKeyDown={e => e.key === 'Enter' && handleClick()}
+          {...(p.download ? { download: true } : { target: '_blank', rel: 'noopener noreferrer' })}
         >
           <div className="promo-icon-circle" style={{ borderColor: p.color }}>
             <i className={`bi ${p.icon}`} style={{ color: p.color, fontSize: 22 }}></i>
@@ -31,7 +25,7 @@ export default function PromoIconsRow() {
               <span key={j} style={{ display: 'block' }}>{line}</span>
             ))}
           </span>
-        </div>
+        </a>
       ))}
     </div>
   )

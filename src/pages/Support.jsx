@@ -4,16 +4,17 @@ import toast from 'react-hot-toast'
 import imgWhatsApp from '../assets/whatsapp.jpg'
 import imgFacebook from '../assets/facebook.jpg'
 import imgTelegram from '../assets/telegram.jpg'
+import { WHATSAPP_URL, FACEBOOK_URL, TELEGRAM_URL } from '../config'
 
 const soon = () => toast.error('Under maintenance — coming soon!')
 
 const tabs = ['Support', 'News', 'Notice', 'Marquee']
 
 const contactBtns = [
-  { img: null,        icon: 'bi-headset',  label: 'CustomerService', color: '#888' },
-  { img: imgWhatsApp, icon: null,          label: 'WhatsApp' },
-  { img: imgTelegram, icon: null,          label: 'Telegram' },
-  { img: imgFacebook, icon: null,          label: 'Facebook' },
+  { img: null,        icon: 'bi-headset',  label: 'CustomerService', color: '#888',     href: null           },
+  { img: imgWhatsApp, icon: null,          label: 'WhatsApp',                            href: WHATSAPP_URL   },
+  { img: imgTelegram, icon: null,          label: 'Telegram',                            href: TELEGRAM_URL   },
+  { img: imgFacebook, icon: null,          label: 'Facebook',                            href: FACEBOOK_URL   },
 ]
 
 const channelTabs = [
@@ -126,13 +127,21 @@ export default function Support() {
 
         <div className="support-contact-grid">
           {contactBtns.map((btn, i) => (
-            <button key={i} className="support-contact-btn" onClick={soon}>
-              {btn.img
-                ? <img src={btn.img} alt={btn.label} className="support-contact-img" />
-                : <i className={`bi ${btn.icon}`} style={{ fontSize: 20, color: btn.color || '#39ff14' }}></i>
-              }
-              <span>{btn.label}</span>
-            </button>
+            btn.href
+              ? <a key={i} href={btn.href} target="_blank" rel="noopener noreferrer" className="support-contact-btn">
+                  {btn.img
+                    ? <img src={btn.img} alt={btn.label} className="support-contact-img" />
+                    : <i className={`bi ${btn.icon}`} style={{ fontSize: 20, color: btn.color || '#39ff14' }}></i>
+                  }
+                  <span>{btn.label}</span>
+                </a>
+              : <button key={i} className="support-contact-btn" onClick={soon}>
+                  {btn.img
+                    ? <img src={btn.img} alt={btn.label} className="support-contact-img" />
+                    : <i className={`bi ${btn.icon}`} style={{ fontSize: 20, color: btn.color || '#39ff14' }}></i>
+                  }
+                  <span>{btn.label}</span>
+                </button>
           ))}
         </div>
 
@@ -159,7 +168,7 @@ export default function Support() {
             <div className="support-channel-sub">AS777.art | Official Channel</div>
             <div className="support-channel-time">Online time: 00:00 - 23:59</div>
           </div>
-          <button className="support-contact-now-btn" onClick={soon}>Contact<br />Now</button>
+          <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="support-contact-now-btn">Contact<br />Now</a>
         </div>
       </div>
 

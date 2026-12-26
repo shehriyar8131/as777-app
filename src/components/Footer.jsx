@@ -4,6 +4,7 @@ import img18Plus    from '../assets/18+.jpg'
 import imgWhatsApp  from '../assets/whatsapp.jpg'
 import imgFacebook  from '../assets/facebook.jpg'
 import imgTelegram  from '../assets/telegram.jpg'
+import { WHATSAPP_URL, FACEBOOK_URL, TELEGRAM_URL } from '../config'
 
 const soon = () => toast.error('Under maintenance — coming soon!')
 
@@ -49,28 +50,28 @@ export default function Footer() {
       <div className="footer-section">
         <div className="footer-section-title">Contact us</div>
         <div className="footer-icons-row">
-          <div className="footer-social-icon" onClick={soon} role="button" aria-label="WhatsApp">
+          <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="footer-social-icon" aria-label="WhatsApp">
             <img src={imgWhatsApp} alt="WhatsApp" />
-          </div>
-          <div className="footer-social-icon" onClick={soon} role="button" aria-label="Facebook">
+          </a>
+          <a href={FACEBOOK_URL} target="_blank" rel="noopener noreferrer" className="footer-social-icon" aria-label="Facebook">
             <img src={imgFacebook} alt="Facebook" />
-          </div>
-          <div className="footer-social-icon" onClick={soon} role="button" aria-label="Telegram">
+          </a>
+          <a href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer" className="footer-social-icon" aria-label="Telegram">
             <img src={imgTelegram} alt="Telegram" />
-          </div>
+          </a>
         </div>
       </div>
 
       <div className="footer-section">
         <div className="footer-section-title">Official Channel</div>
         <div className="footer-icons-row">
-          <a onClick={soon} className="footer-channel-icon" role="button" aria-label="WhatsApp channel" title="WhatsApp">
+          <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="footer-channel-icon" aria-label="WhatsApp channel" title="WhatsApp">
             <i className="bi bi-whatsapp"></i>
           </a>
-          <a onClick={soon} className="footer-channel-icon" role="button" aria-label="Facebook channel" title="Facebook">
+          <a href={FACEBOOK_URL} target="_blank" rel="noopener noreferrer" className="footer-channel-icon" aria-label="Facebook channel" title="Facebook">
             <i className="bi bi-facebook"></i>
           </a>
-          <a onClick={soon} className="footer-channel-icon" role="button" aria-label="Telegram channel" title="Telegram">
+          <a href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer" className="footer-channel-icon" aria-label="Telegram channel" title="Telegram">
             <i className="bi bi-telegram"></i>
           </a>
           <a onClick={soon} className="footer-channel-icon" role="button" aria-label="Twitter / X channel" title="X (Twitter)">
