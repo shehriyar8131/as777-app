@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 import logo from '../assets/logo.png'
 
-export default function TopNav({ onLogin, onRegister }) {
+export default function TopNav() {
   const navigate = useNavigate()
 
   return (
@@ -20,21 +20,12 @@ export default function TopNav({ onLogin, onRegister }) {
       />
 
       <div className="nav-right">
-        <button
-          className="btn-login"
-          onClick={onLogin}
-          title="Login to your AS777 account"
-          aria-label="Login"
-        >
+        <button className="btn-login" onClick={() => navigate('/login')}
+          title="Login" aria-label="Login">
           <i className="bi bi-box-arrow-in-right" aria-hidden="true"></i> Login
         </button>
-
-        <button
-          className="btn-register"
-          onClick={onRegister}
-          title="Create a new AS777 account"
-          aria-label="Register"
-        >
+        <button className="btn-register" onClick={() => navigate('/register')}
+          title="Register" aria-label="Register">
           <i className="bi bi-person-plus-fill" aria-hidden="true"></i> Register
         </button>
       </div>

@@ -3,7 +3,7 @@ import toast from 'react-hot-toast'
 
 const soon = (label) => toast.error(`"${label}" is under development. Coming soon!`)
 
-export default function Profile({ onAuth }) {
+export default function Profile() {
   const navigate = useNavigate()
 
   return (
@@ -32,12 +32,10 @@ export default function Profile({ onAuth }) {
           </div>
 
           <div className="pf-auth-btns">
-            <button className="btn-login"
-              onClick={() => onAuth('login')}>
+            <button className="btn-login" onClick={() => navigate('/login')}>
               <i className="bi bi-box-arrow-in-right" aria-hidden="true"></i> Login
             </button>
-            <button className="btn-register"
-              onClick={() => onAuth('register')}>
+            <button className="btn-register" onClick={() => navigate('/register')}>
               <i className="bi bi-person-plus-fill" aria-hidden="true"></i> Register
             </button>
           </div>
