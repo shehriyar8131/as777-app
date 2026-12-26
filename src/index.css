@@ -3368,6 +3368,12 @@ body {
   box-shadow: 0 0 10px #39ff1420;
 }
 .dep-method-icon { font-size: 18px; }
+.dep-method-img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  border-radius: 6px;
+}
 .dep-method-badge {
   position: absolute;
   top: -6px;

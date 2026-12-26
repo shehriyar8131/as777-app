@@ -2,18 +2,20 @@ import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import { WHATSAPP_URL } from '../config'
+import imgJazz from '../assets/jazzcash.png'
+import imgEasy from '../assets/easypaisa.jpg'
+import imgBank from '../assets/bank.jpg'
 
 const PAYMENT_METHODS = [
-  { id: 'nowallet',  label: 'No Wallet',  icon: '🟦', badge: '+3%', hot: false },
-  { id: 'jazzcash',  label: 'JazzCash',   icon: '🟡', badge: null,  hot: false },
-  { id: 'easypaisa', label: 'Easypaisa',  icon: '🟢', badge: null,  hot: false },
-  { id: 'bank',      label: 'BANK',       icon: '🟠', badge: null,  hot: false },
+  { id: 'jazzcash',  label: 'JazzCash',  img: imgJazz, badge: null },
+  { id: 'easypaisa', label: 'Easypaisa', img: imgEasy, badge: null },
+  { id: 'bank',      label: 'BANK',      img: imgBank, badge: null },
 ]
 
 const SUB_METHODS = [
-  { id: 'nw-qr',  label: 'NoWallet - QR...',  range: 'Rs100~500,000', hot: true  },
-  { id: 'nw-bal', label: 'NoWallet - Bal...',  range: 'Rs100~500,000', hot: true  },
-  { id: 'nw-bal2',label: 'NoWallet - Bal...',  range: 'Rs100~500,000', hot: true  },
+  { id: 'jc-1',  label: 'JazzCash - QR',      range: 'Rs100~500,000', hot: true  },
+  { id: 'jc-2',  label: 'JazzCash - Balance',  range: 'Rs100~500,000', hot: true  },
+  { id: 'ep-1',  label: 'Easypaisa - Balance', range: 'Rs100~500,000', hot: true  },
 ]
 
 const QUICK_AMOUNTS = [
@@ -27,12 +29,12 @@ const QUICK_AMOUNTS = [
   { val: 100000, bonus: '+8,499.00' },
 ]
 
-const TABS = ['Online deposit', 'Crypto']
+const TABS = ['Online deposit']
 
 export default function Deposit() {
   const navigate = useNavigate()
   const [tab, setTab]           = useState('Online deposit')
-  const [method, setMethod]     = useState('nowallet')
+  const [method, setMethod]     = useState('jazzcash')
   const [subMethod, setSubMethod] = useState('nw-qr')
   const [amount, setAmount]     = useState('')
   const [promoOpen, setPromoOpen] = useState(false)
@@ -103,8 +105,7 @@ export default function Deposit() {
         ))}
       </div>
 
-      {tab === 'Online deposit' && (
-        <>
+      {tab === 'Online deposit' && (        <>
           {/* ── Payment Method ── */}
           <div className="dep-section-label">Payment method</div>
           <div className="dep-methods-grid">
@@ -115,7 +116,7 @@ export default function Deposit() {
                 onClick={() => setMethod(m.id)}
               >
                 {m.badge && <span className="dep-method-badge">{m.badge}</span>}
-                <span className="dep-method-icon">{m.icon}</span>
+                <img src={m.img} alt={m.label} className="dep-method-img" />
                 <span className="dep-method-label">{m.label}</span>
               </button>
             ))}
@@ -195,17 +196,6 @@ export default function Deposit() {
             Deposit Now
           </button>
         </>
-      )}
-
-      {tab === 'Crypto' && (
-        <div className="dep-crypto-empty">
-          <i className="bi bi-currency-bitcoin dep-crypto-icon-big"></i>
-          <p>Crypto deposit coming soon</p>
-          <span>Contact support for crypto payments</span>
-          <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="dep-support-btn">
-            <i className="bi bi-whatsapp"></i> WhatsApp Support
-          </a>
-        </div>
       )}
 
     </main>
