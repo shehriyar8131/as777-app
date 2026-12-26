@@ -32,10 +32,10 @@ export default function Profile() {
           </div>
 
           <div className="pf-auth-btns">
-            <button className="btn-login" onClick={() => navigate('/login')}>
+            <button className="btn-login" onClick={() => navigate('/User/Login')}>
               <i className="bi bi-box-arrow-in-right" aria-hidden="true"></i> Login
             </button>
-            <button className="btn-register" onClick={() => navigate('/register')}>
+            <button className="btn-register" onClick={() => navigate('/User/Register')}>
               <i className="bi bi-person-plus-fill" aria-hidden="true"></i> Register
             </button>
           </div>

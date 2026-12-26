@@ -14,17 +14,17 @@ export default function TopNav() {
         src={logo}
         alt="AS777 Home"
         className="logo-img"
-        onClick={() => navigate('/')}
+        onClick={() => navigate('/Home')}
         style={{ cursor: 'pointer' }}
         title="Go to Home"
       />
 
       <div className="nav-right">
-        <button className="btn-login" onClick={() => navigate('/login')}
+        <button className="btn-login" onClick={() => navigate('/User/Login')}
           title="Login" aria-label="Login">
           <i className="bi bi-box-arrow-in-right" aria-hidden="true"></i> Login
         </button>
-        <button className="btn-register" onClick={() => navigate('/register')}
+        <button className="btn-register" onClick={() => navigate('/User/Register')}
           title="Register" aria-label="Register">
           <i className="bi bi-person-plus-fill" aria-hidden="true"></i> Register
         </button>

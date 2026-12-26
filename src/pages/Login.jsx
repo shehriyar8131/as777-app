@@ -42,7 +42,7 @@ export default function Login() {
 
       {/* Tabs */}
       <div className="auth-tabs">
-        <button className="auth-tab" onClick={() => navigate('/register')}>
+        <button className="auth-tab" onClick={() => navigate('/User/Register')}>
           <span className="online-badge" style={{ marginRight: 6, fontSize: 10 }}>20-999</span>
           Register
         </button>

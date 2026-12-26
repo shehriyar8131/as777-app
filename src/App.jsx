@@ -43,13 +43,14 @@ export default function App() {
       </div>
 
       <Routes>
-        <Route path="/"         element={<Home />} />
-        <Route path="/promo"    element={<Promo />} />
-        <Route path="/support"  element={<Support />} />
-        <Route path="/profile"  element={<Profile />} />
-        <Route path="/login"    element={<Login />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="*"         element={<NotFound />} />
+        <Route path="/"               element={<Home />} />
+        <Route path="/Home"           element={<Home />} />
+        <Route path="/Promo"          element={<Promo />} />
+        <Route path="/User/Support"   element={<Support />} />
+        <Route path="/User/Profile"   element={<Profile />} />
+        <Route path="/User/Login"     element={<Login />} />
+        <Route path="/User/Register"  element={<Register />} />
+        <Route path="*"               element={<NotFound />} />
       </Routes>
 
       <Footer />

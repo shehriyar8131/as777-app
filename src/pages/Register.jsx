@@ -71,7 +71,7 @@ export default function Register() {
       {/* Tabs */}
       <div className="auth-tabs">
         <button className="auth-tab active">Register</button>
-        <button className="auth-tab" onClick={() => navigate('/login')}>Login</button>
+        <button className="auth-tab" onClick={() => navigate('/User/Login')}>Login</button>
       </div>
 
       <form onSubmit={submit} noValidate className="auth-form">
