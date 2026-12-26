@@ -1448,21 +1448,19 @@ body {
 /* Submit */
 .auth-submit-btn {
   width: 100%;
-  background: #2a2a2a;
+  background: linear-gradient(135deg, #39ff14, #1a7a00);
   border: none;
-  color: #888;
+  color: #000;
   padding: 14px;
   border-radius: 8px;
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 800;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: opacity 0.2s;
   letter-spacing: 0.5px;
+  box-shadow: 0 0 14px #39ff1450;
 }
-.auth-submit-btn:hover {
-  background: #39ff14;
-  color: #000;
-}
+.auth-submit-btn:hover { opacity: 0.88; }
 
 /* Links row */
 .auth-links-row {

@@ -29,10 +29,10 @@ function PasswordStrength({ password }) {
 
 export default function Register() {
   const navigate = useNavigate()
-  const [form, setForm]           = useState({ username: '', password: '', confirm: '' })
-  const [showPass, setShowPass]   = useState(false)
-  const [showConf, setShowConf]   = useState(false)
-  const [agreed, setAgreed]       = useState(false)
+  const [form, setForm]         = useState({ username: '', password: '', confirm: '' })
+  const [showPass, setShowPass] = useState(false)
+  const [showConf, setShowConf] = useState(false)
+  const [agreed, setAgreed]     = useState(false)
 
   const handle = e => setForm(f => ({ ...f, [e.target.name]: e.target.value }))
 
@@ -48,17 +48,14 @@ export default function Register() {
   return (
     <main className="auth-full-page">
 
-      {/* Back */}
       <button className="auth-back-btn" onClick={() => navigate(-1)} aria-label="Back">
         <i className="bi bi-chevron-left"></i>
       </button>
 
-      {/* Logo */}
       <div className="auth-logo-wrap">
         <img src={logo} alt="AS777" className="auth-full-logo" />
       </div>
 
-      {/* Promo strip */}
       <div className="auth-promo-strip">
         <i className="bi bi-airplane-fill" style={{ color: '#e63946', fontSize: 22 }}></i>
         <div className="auth-promo-text">
@@ -68,7 +65,6 @@ export default function Register() {
         <i className="bi bi-trophy-fill" style={{ color: '#ffd700', fontSize: 22 }}></i>
       </div>
 
-      {/* Tabs */}
       <div className="auth-tabs">
         <button className="auth-tab active">Register</button>
         <button className="auth-tab" onClick={() => navigate('/User/Login')}>Login</button>
@@ -77,18 +73,17 @@ export default function Register() {
       <form onSubmit={submit} noValidate className="auth-form">
 
         <label className="auth-label">
-          <i className="bi bi-phone-fill"></i> Support Phone number / WhatsApp Register
+          <i className="bi bi-whatsapp" style={{ color: '#25d366' }}></i> Phone number / Username
         </label>
         <div className="auth-input-row">
-          <div className="auth-prefix">
-            <i className="bi bi-whatsapp" style={{ color: '#25d366' }}></i>
-            <span>+92</span>
+          <div className="auth-prefix-icon">
+            <i className="bi bi-person-fill" style={{ color: '#888' }}></i>
           </div>
           <input
             type="text"
             name="username"
             className="auth-input"
-            placeholder="*Enter Phone number / Username"
+            placeholder="Enter Phone number / Username"
             value={form.username}
             onChange={handle}
             autoComplete="username"
@@ -109,7 +104,7 @@ export default function Register() {
             type={showPass ? 'text' : 'password'}
             name="password"
             className="auth-input"
-            placeholder="*Enter password"
+            placeholder="Enter password"
             value={form.password}
             onChange={handle}
             autoComplete="new-password"
@@ -130,7 +125,7 @@ export default function Register() {
             type={showConf ? 'text' : 'password'}
             name="confirm"
             className="auth-input"
-            placeholder="*Enter password again"
+            placeholder="Enter password again"
             value={form.confirm}
             onChange={handle}
             autoComplete="new-password"
@@ -156,7 +151,9 @@ export default function Register() {
           <span style={{ fontSize: 13, color: '#aaa', lineHeight: 1.5 }}>
             I am over 18 years old and have read and agreed to{' '}
             <b style={{ color: '#fff', cursor: 'pointer' }}
-              onClick={() => toast.error('Under development!')}>User Agreement</b>
+              onClick={e => { e.stopPropagation(); toast.error('Under development!') }}>
+              User Agreement
+            </b>
           </span>
         </label>
 
@@ -169,24 +166,6 @@ export default function Register() {
 
         <div className="auth-links-row">
           <span onClick={() => toast.error('Under development!')}>Customer Service</span>
-          <span onClick={() => toast.error('Under development!')}>Demo</span>
-        </div>
-
-        <div className="auth-divider"><span>Binding Registration</span></div>
-
-        <div className="auth-social-row">
-          <button type="button" className="auth-social-btn" onClick={() => toast.error('Under development!')} title="N Login">
-            <i className="bi bi-nintendo-switch" style={{ color: '#e63946' }}></i>
-          </button>
-          <button type="button" className="auth-social-btn" onClick={() => toast.error('Under development!')} title="Google">
-            <i className="bi bi-google" style={{ color: '#ea4335' }}></i>
-          </button>
-          <button type="button" className="auth-social-btn" onClick={() => toast.error('Under development!')} title="Facebook">
-            <i className="bi bi-facebook" style={{ color: '#1877f2' }}></i>
-          </button>
-          <button type="button" className="auth-social-btn" onClick={() => toast.error('Under development!')} title="Telegram">
-            <i className="bi bi-telegram" style={{ color: '#0088cc' }}></i>
-          </button>
         </div>
 
       </form>
