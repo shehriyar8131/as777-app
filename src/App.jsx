@@ -4,6 +4,7 @@ import DownloadBanner from './components/DownloadBanner'
 import TopNav from './components/TopNav'
 import Footer from './components/Footer'
 import BottomNav from './components/BottomNav'
+import PageLoader from './components/PageLoader'
 import Home from './pages/Home'
 import Promo from './pages/Promo'
 import Register from './pages/Register'
@@ -15,6 +16,9 @@ import NotFound from './pages/NotFound'
 export default function App() {
   return (
     <div className="app-shell">
+      {/* Top progress bar loader on every route change */}
+      <PageLoader />
+
       <Toaster
         position="top-center"
         toastOptions={{

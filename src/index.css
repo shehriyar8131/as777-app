@@ -32,6 +32,26 @@ body {
   padding-bottom: 70px;
 }
 
+/* ── Page Loader Bar ── */
+.page-loader-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #39ff14, #00e600, #39ff14);
+  background-size: 200% 100%;
+  z-index: 9999;
+  transition: width 0.35s ease;
+  box-shadow: 0 0 8px #39ff14, 0 0 2px #39ff14;
+  animation: loaderShimmer 1s linear infinite;
+  border-radius: 0 2px 2px 0;
+}
+
+@keyframes loaderShimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
 /* ── Sticky Header wrapper ── */
 .sticky-header {
   position: sticky;
