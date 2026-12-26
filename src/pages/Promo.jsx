@@ -82,7 +82,6 @@ const ALL_PROMOS = [
 
 // ── Mission tasks
 const MISSIONS = [
-  { id: 1, icon: 'bi-link-45deg',     title: 'Link Not Only Wallet for payment',  reward: 'Rs 20.00–999.00' },
   { id: 2, icon: 'bi-phone-fill',     title: 'Login to the APP (First deposit)',   reward: 'Rs 100.00–999.00' },
   { id: 3, icon: 'bi-person-plus-fill', title: 'Sign up an account',              reward: 'Rs 20.00–999.00' },
 ]
