@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react'
 import toast from 'react-hot-toast'
-import { APK_URL, WHATSAPP_URL } from '../config'
+import { WHATSAPP_URL } from '../config'
+import useInstallPrompt from '../hooks/useInstallPrompt'
 
 // ── VIP badge images (vip-0.png … vip-15.png)
 import vip0  from '../assets/vip-0.png'
@@ -94,6 +95,16 @@ export default function Promo() {
   const [missionTab, setMissionTab] = useState('Newplayer')
   const [vipLevel, setVipLevel]     = useState(() => parseInt(sessionStorage.getItem('vipLevel') || '15', 10))
   const [refreshKey, setRefreshKey] = useState(0)
+  const { prompt, triggerInstall } = useInstallPrompt()
+
+  const handleApkClick = async (e) => {
+    e.preventDefault()
+    if (prompt) {
+      await triggerInstall()
+    } else {
+      toast('To install: tap Share → Add to Home Screen', { icon: '📲', duration: 4000 })
+    }
+  }
 
   // persist tab & vipLevel across refresh
   const changeTab = (t) => { sessionStorage.setItem('promoTab', t); setTopTab(t) }
@@ -166,9 +177,10 @@ export default function Promo() {
               <a
                 key={promo.id}
                 className="pv2-banner-card"
-                href={promo.action === 'apk' ? APK_URL : WHATSAPP_URL}
+                href={promo.action === 'apk' ? '#' : WHATSAPP_URL}
+                onClick={promo.action === 'apk' ? handleApkClick : undefined}
                 {...(promo.action === 'apk'
-                  ? { download: true }
+                  ? {}
                   : { target: '_blank', rel: 'noopener noreferrer' }
                 )}
                 aria-label={promo.title}

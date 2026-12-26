@@ -1,12 +1,25 @@
-import { APK_URL, WHATSAPP_URL } from '../config'
-
-const promos = [
-  { icon: 'bi-android2',       label: 'Download APK\nRs500',  color: '#39ff14', href: APK_URL,      download: true  },
-  { icon: 'bi-currency-rupee', label: 'App Reward\nRs789',    color: '#39ff14', href: WHATSAPP_URL, download: false },
-  { icon: 'bi-gift-fill',      label: 'Daily Bonus\nPKR 999', color: '#39ff14', href: WHATSAPP_URL, download: false },
-]
+import { WHATSAPP_URL } from '../config'
+import useInstallPrompt from '../hooks/useInstallPrompt'
+import toast from 'react-hot-toast'
 
 export default function PromoIconsRow() {
+  const { prompt, triggerInstall } = useInstallPrompt()
+
+  const handleApk = async (e) => {
+    e.preventDefault()
+    if (prompt) {
+      await triggerInstall()
+    } else {
+      toast('To install: tap Share → Add to Home Screen', { icon: '📲', duration: 4000 })
+    }
+  }
+
+  const promos = [
+    { icon: 'bi-android2',       label: 'Download APK\nRs500',  color: '#39ff14', onClick: handleApk,  href: '#'            },
+    { icon: 'bi-currency-rupee', label: 'App Reward\nRs789',    color: '#39ff14', onClick: null,       href: WHATSAPP_URL   },
+    { icon: 'bi-gift-fill',      label: 'Daily Bonus\nPKR 999', color: '#39ff14', onClick: null,       href: WHATSAPP_URL   },
+  ]
+
   return (
     <div className="promo-icons-row" role="list" aria-label="Promotions">
       {promos.map((p, i) => (
@@ -15,7 +28,9 @@ export default function PromoIconsRow() {
           href={p.href}
           className="promo-icon-item"
           aria-label={p.label.replace('\n', ' ')}
-          {...(p.download ? { download: true } : { target: '_blank', rel: 'noopener noreferrer' })}
+          onClick={p.onClick || undefined}
+          target={p.onClick ? undefined : '_blank'}
+          rel={p.onClick ? undefined : 'noopener noreferrer'}
         >
           <div className="promo-icon-circle" style={{ borderColor: p.color }}>
             <i className={`bi ${p.icon}`} style={{ color: p.color, fontSize: 22 }}></i>
