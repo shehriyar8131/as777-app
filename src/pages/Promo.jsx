@@ -69,7 +69,7 @@ const SIDEBAR_CATS = [
 // action: 'apk' → APK download, 'whatsapp' → WhatsApp support
 const ALL_PROMOS = [
   { id: 1,  img: pic0,  cat: 'all',       action: 'apk',       title: 'No Wallet Promo',    highlight: 'No',  sub: 'Deposit using No Wallet\nDaily deposit\nUp to',   amount: 'Rs 99,999' },
-  { id: 2,  img: pic1,  cat: 'all',       action: 'whatsapp',  title: 'No Wallet Promo',    highlight: 'No',  sub: 'Withdrawal using No Wallet\nDaily withdrawal\nUp to', amount: 'Rs 99,999' },
+  { id: 2,  img: pic1,  cat: 'wallet',    action: 'whatsapp',  title: 'No Wallet Promo',    highlight: 'No',  sub: 'Withdrawal using No Wallet\nDaily withdrawal\nUp to', amount: 'Rs 99,999' },
   { id: 3,  img: pic2,  cat: 'cooperate', action: 'whatsapp',  title: 'No Wallet Promo',    highlight: 'No',  sub: 'Using No Wallet\nDaily deposit ranking\nUp to',   amount: 'Rs 99,999' },
   { id: 4,  img: pic3,  cat: 'cooperate', action: 'whatsapp',  title: 'No Wallet Promo',    highlight: 'No',  sub: 'Every top-up\nGifts with every pen',               amount: '3.0%' },
   { id: 5,  img: pic4,  cat: 'wallet',    action: 'apk',       title: 'No Wallet User Guide',highlight: 'No',  sub: 'Lightning-fast deposits\nand withdrawals',         amount: '' },
