@@ -2906,11 +2906,11 @@ body {
   border-radius: 14px;
   background: linear-gradient(135deg, #0a0f0a 0%, #0d1a00 60%, #112200 100%);
   border: 1.5px solid #39ff1440;
-  padding: 16px 16px 16px 16px;
+  padding: 24px 20px 24px 20px;
   position: relative;
   overflow: hidden;
   box-shadow: 0 0 28px #39ff1420;
-  min-height: 170px;
+  min-height: 240px;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -2964,19 +2964,19 @@ body {
   max-width: 200px;
 }
 .vip-banner-badge {
-  width: 160px;
-  height: 160px;
+  width: 220px;
+  height: 220px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 .vip-banner-badge img {
-  width: 160px;
-  height: 160px;
+  width: 220px;
+  height: 220px;
   object-fit: contain;
   object-position: center;
-  filter: drop-shadow(0 0 16px #c8a200aa);
+  filter: drop-shadow(0 0 20px #c8a200cc);
   display: block;
 }
 .vip-arrow {
