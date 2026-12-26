@@ -98,7 +98,7 @@ export default function Profile() {
             <span className="pf-action-label">Withdraw</span>
           </button>
           <div className="pf-actions-divider"></div>
-          <button className="pf-action-item" onClick={() => soon('Deposit')}>
+          <button className="pf-action-item" onClick={() => navigate('/User/Deposit')}>
             <div className="pf-action-icon-wrap pf-deposit" style={{ position: 'relative' }}>
               <i className="bi bi-wallet2"></i>
               <span className="pf-deposit-badge">+5%</span>
