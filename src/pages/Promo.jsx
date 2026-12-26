@@ -53,8 +53,6 @@ import pic6 from '../assets/promopic6.png'
 import pic7 from '../assets/promopic7.png'
 import pic8 from '../assets/promopic8.png'
 import pic9 from '../assets/promopic9.png'
-import picFb from '../assets/facebook.jpg'
-import picWa from '../assets/whatsapp.jpg'
 
 // ── Top tabs
 const TOP_TABS = ['Event', 'Unclaimed', 'Mission', 'VIP', 'History']
@@ -80,8 +78,6 @@ const ALL_PROMOS = [
   { id: 8,  img: pic7,  cat: 'all',       action: 'whatsapp',  title: 'Referral Rewards',   highlight: 'Rewards', sub: 'Invite a friend and receive', amount: 'Rs 2000' },
   { id: 9,  img: pic8,  cat: 'connect',   action: 'whatsapp',  title: 'Invitation Bonus',   highlight: 'Bonus',  sub: 'Up to 3.0% commission\nreward per day',          amount: '' },
   { id: 10, img: pic9,  cat: 'connect',   action: 'whatsapp',  title: 'Invitation Bonus',   highlight: 'Bonus',  sub: 'Invite friends earn',   amount: 'Rs 200 every day' },
-  { id: 11, img: picFb, cat: 'all',       action: 'whatsapp',  title: 'Facebook',           highlight: 'Facebook', sub: 'Follow us on Facebook\nGet latest updates',    amount: '' },
-  { id: 12, img: picWa, cat: 'all',       action: 'whatsapp',  title: 'WhatsApp',           highlight: 'WhatsApp', sub: 'Join our WhatsApp\nfor support & bonuses',     amount: '' },
 ]
 
 // ── Mission tasks
