@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Routes, Route } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 import DownloadBanner from './components/DownloadBanner'
@@ -5,18 +6,18 @@ import TopNav from './components/TopNav'
 import Footer from './components/Footer'
 import BottomNav from './components/BottomNav'
 import PageLoader from './components/PageLoader'
+import AuthModal from './components/AuthModal'
 import Home from './pages/Home'
 import Promo from './pages/Promo'
-import Register from './pages/Register'
-import Login from './pages/Login'
 import Support from './pages/Support'
 import Profile from './pages/Profile'
 import NotFound from './pages/NotFound'
 
 export default function App() {
+  const [authModal, setAuthModal] = useState(null) // null | 'login' | 'register'
+
   return (
     <div className="app-shell">
-      {/* Top progress bar loader on every route change */}
       <PageLoader />
 
       <Toaster
@@ -38,23 +39,29 @@ export default function App() {
         }}
       />
 
+      {/* Auth Modal */}
+      {authModal && (
+        <AuthModal
+          mode={authModal}
+          onClose={() => setAuthModal(null)}
+        />
+      )}
+
       <div className="sticky-header">
         <DownloadBanner />
-        <TopNav />
+        <TopNav onLogin={() => setAuthModal('login')} onRegister={() => setAuthModal('register')} />
       </div>
 
       <Routes>
-        <Route path="/"         element={<Home />} />
-        <Route path="/promo"    element={<Promo />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="/login"    element={<Login />} />
-        <Route path="/support"  element={<Support />} />
-        <Route path="/profile"  element={<Profile />} />
-        <Route path="*"         element={<NotFound />} />
+        <Route path="/"        element={<Home />} />
+        <Route path="/promo"   element={<Promo />} />
+        <Route path="/support" element={<Support />} />
+        <Route path="/profile" element={<Profile onAuth={setAuthModal} />} />
+        <Route path="*"        element={<NotFound />} />
       </Routes>
 
       <Footer />
-      <BottomNav />
+      <BottomNav onAuth={setAuthModal} />
     </div>
   )
 }
