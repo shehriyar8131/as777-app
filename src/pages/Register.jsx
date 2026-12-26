@@ -70,7 +70,7 @@ export default function Register() {
         <button className="auth-tab" onClick={() => navigate('/User/Login')}>Login</button>
       </div>
 
-      <form onSubmit={submit} noValidate className="auth-form">
+      <form onSubmit={submit} noValidate className="auth-form" autoComplete="off">
 
         <label className="auth-label">
           <i className="bi bi-whatsapp" style={{ color: '#25d366' }}></i> Phone number / Username
@@ -86,7 +86,7 @@ export default function Register() {
             placeholder="Enter Phone number / Username"
             value={form.username}
             onChange={handle}
-            autoComplete="username"
+            autoComplete="off"
           />
         </div>
 
@@ -107,7 +107,7 @@ export default function Register() {
             placeholder="Enter password"
             value={form.password}
             onChange={handle}
-            autoComplete="new-password"
+            autoComplete="off"
           />
           <button type="button" className="auth-eye-btn"
             onClick={() => setShowPass(s => !s)} aria-label="Toggle password">
@@ -128,7 +128,7 @@ export default function Register() {
             placeholder="Enter password again"
             value={form.confirm}
             onChange={handle}
-            autoComplete="new-password"
+            autoComplete="off"
           />
           <button type="button" className="auth-eye-btn"
             onClick={() => setShowConf(s => !s)} aria-label="Toggle confirm">

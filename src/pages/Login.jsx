@@ -45,7 +45,7 @@ export default function Login() {
         <button className="auth-tab active">Login</button>
       </div>
 
-      <form onSubmit={submit} noValidate className="auth-form">
+      <form onSubmit={submit} noValidate className="auth-form" autoComplete="off">
 
         <label className="auth-label">
           <i className="bi bi-whatsapp" style={{ color: '#25d366' }}></i> Phone number / Username
@@ -61,7 +61,7 @@ export default function Login() {
             placeholder="Enter Phone number / Username"
             value={form.username}
             onChange={handle}
-            autoComplete="username"
+            autoComplete="off"
           />
         </div>
 
@@ -82,7 +82,7 @@ export default function Login() {
             placeholder="Enter password"
             value={form.password}
             onChange={handle}
-            autoComplete="current-password"
+            autoComplete="off"
           />
           <button type="button" className="auth-eye-btn"
             onClick={() => setShowPass(s => !s)} aria-label="Toggle password">
