@@ -803,7 +803,7 @@ body {
   width: 100%;
   height: auto;
   display: block;
-  max-height: 120px;
+  aspect-ratio: 1870 / 841;
   object-fit: cover;
 }
 
