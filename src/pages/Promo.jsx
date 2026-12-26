@@ -75,13 +75,13 @@ const ALL_PROMOS = [
   { id: 3,  img: pic2,  cat: 'cooperate', action: 'whatsapp',  title: 'No Wallet Promo',    highlight: 'No',  sub: 'Using No Wallet\nDaily deposit ranking\nUp to',   amount: 'Rs 99,999' },
   { id: 4,  img: pic3,  cat: 'cooperate', action: 'whatsapp',  title: 'No Wallet Promo',    highlight: 'No',  sub: 'Every top-up\nGifts with every pen',               amount: '3.0%' },
   { id: 5,  img: pic4,  cat: 'wallet',    action: 'apk',       title: 'No Wallet User Guide',highlight: 'No',  sub: 'Lightning-fast deposits\nand withdrawals',         amount: '' },
-  { id: 6,  img: pic5,  cat: 'cooperate', action: 'whatsapp',  title: 'Daily rankings',     highlight: 'Daily rankings', sub: 'Deposit competition\nI will be the champion',  amount: '' },
+  { id: 6,  img: pic5,  cat: 'connect',   action: 'whatsapp',  title: 'Daily rankings',     highlight: 'Daily rankings', sub: 'Deposit competition\nI will be the champion',  amount: '' },
   { id: 7,  img: pic6,  cat: 'all',       action: 'whatsapp',  title: 'Invitation Bonus',   highlight: 'Bonus',  sub: 'Recommendation bonus',  amount: 'Rs 600' },
   { id: 8,  img: pic7,  cat: 'all',       action: 'whatsapp',  title: 'Referral Rewards',   highlight: 'Rewards', sub: 'Invite a friend and receive', amount: 'Rs 2000' },
-  { id: 9,  img: pic8,  cat: 'all',       action: 'whatsapp',  title: 'Invitation Bonus',   highlight: 'Bonus',  sub: 'Up to 3.0% commission\nreward per day',          amount: '' },
-  { id: 10, img: pic9,  cat: 'all',       action: 'whatsapp',  title: 'Invitation Bonus',   highlight: 'Bonus',  sub: 'Invite friends earn',   amount: 'Rs 200 every day' },
-  { id: 11, img: picFb, cat: 'connect',   action: 'whatsapp',  title: 'Facebook',           highlight: 'Facebook', sub: 'Follow us on Facebook\nGet latest updates',    amount: '' },
-  { id: 12, img: picWa, cat: 'connect',   action: 'whatsapp',  title: 'WhatsApp',           highlight: 'WhatsApp', sub: 'Join our WhatsApp\nfor support & bonuses',     amount: '' },
+  { id: 9,  img: pic8,  cat: 'connect',   action: 'whatsapp',  title: 'Invitation Bonus',   highlight: 'Bonus',  sub: 'Up to 3.0% commission\nreward per day',          amount: '' },
+  { id: 10, img: pic9,  cat: 'connect',   action: 'whatsapp',  title: 'Invitation Bonus',   highlight: 'Bonus',  sub: 'Invite friends earn',   amount: 'Rs 200 every day' },
+  { id: 11, img: picFb, cat: 'all',       action: 'whatsapp',  title: 'Facebook',           highlight: 'Facebook', sub: 'Follow us on Facebook\nGet latest updates',    amount: '' },
+  { id: 12, img: picWa, cat: 'all',       action: 'whatsapp',  title: 'WhatsApp',           highlight: 'WhatsApp', sub: 'Join our WhatsApp\nfor support & bonuses',     amount: '' },
 ]
 
 // ── Mission tasks
