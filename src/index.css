@@ -3710,17 +3710,18 @@ body {
 /* PIN boxes */
 .wd-pin-row {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   justify-content: space-between;
 }
 .wd-pin-box {
-  flex: 1;
-  height: 56px;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
   background: #2a2a2a;
   border: 1.5px solid #3a3a3a;
   border-radius: 8px;
   color: #fff;
-  font-size: 24px;
+  font-size: 20px;
   font-weight: 700;
   text-align: center;
   outline: none;
