@@ -225,15 +225,11 @@ export default function AuthModal({ mode, onClose }) {
   return (
     <div
       className="auth-modal-overlay"
-      onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label={currentMode === 'login' ? 'Login' : 'Register'}
     >
-      <div
-        className="auth-modal-sheet"
-        onClick={e => e.stopPropagation()}
-      >
+      <div className="auth-modal-sheet">
         {/* Close button */}
         <button className="auth-modal-close" onClick={onClose} aria-label="Close">
           <i className="bi bi-x-lg"></i>

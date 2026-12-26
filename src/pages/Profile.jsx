@@ -32,10 +32,14 @@ export default function Profile({ onAuth }) {
           </div>
 
           <div className="pf-auth-btns">
-            <a href="/login" className="pf-btn-login"
-              onClick={e => { e.preventDefault(); onAuth('login') }}>Login</a>
-            <a href="/register" className="pf-btn-register"
-              onClick={e => { e.preventDefault(); onAuth('register') }}>Register</a>
+            <button className="btn-login"
+              onClick={() => onAuth('login')}>
+              <i className="bi bi-box-arrow-in-right" aria-hidden="true"></i> Login
+            </button>
+            <button className="btn-register"
+              onClick={() => onAuth('register')}>
+              <i className="bi bi-person-plus-fill" aria-hidden="true"></i> Register
+            </button>
           </div>
 
           {/* 20-999 badge top right */}

@@ -24,67 +24,33 @@ const channelTabs = [
 
 // ── FAQ data per category ──
 const faqData = {
+  'All': [
+    { q: 'How to download the APP?',         a: 'Visit as777.art on your mobile browser. Tap the "Download APK" button at the top. Allow installation from unknown sources in your phone settings, then install the downloaded file.' },
+    { q: 'Is the APP available on iOS?',      a: 'Currently the AS777 app is available for Android devices. iOS users can access the full platform through Safari browser at as777.art and add it to the home screen.' },
+    { q: 'How to deposit?',                   a: 'Login karein > Profile > Deposit par click karein. Payment method select karein (EasyPaisa, JazzCash, Bank Transfer). Amount enter karein aur confirm karein. Minimum deposit Rs300 hai.' },
+    { q: 'Deposit nahi hua lekin paise kat gaye?', a: 'Ghabrayein nahi. Transaction ID ya screenshot save karein aur Customer Service ko WhatsApp karein. Hamari team 15 minute mein aapki help karegi.' },
+    { q: 'How to withdraw funds?',            a: 'Login karein > Profile > Withdraw par click karein. Bank account ya EasyPaisa/JazzCash number enter karein. Amount enter karein aur OTP se confirm karein. Processing time 1-24 hours hai.' },
+    { q: 'Minimum withdrawal amount kitna hai?', a: 'Minimum withdrawal: Rs500. Maximum per transaction: Rs200,000. Daily limit: Rs500,000.' },
+  ],
   'Download APP': [
-    {
-      q: 'How to download the APP?',
-      a: 'Visit as777.art on your mobile browser. Tap the "Download APK" button at the top. Allow installation from unknown sources in your phone settings, then install the downloaded file.',
-    },
-    {
-      q: 'Is the APP available on iOS?',
-      a: 'Currently the AS777 app is available for Android devices. iOS users can access the full platform through Safari browser at as777.art and add it to the home screen.',
-    },
-    {
-      q: 'App install krne kay baad open nahi ho raha?',
-      a: 'Settings > Security > Unknown Sources ko enable karein. Phir dobara install karein. Agar masla ho toh browser se directly as777.art visit karein.',
-    },
-    {
-      q: 'App download reward kaise milega?',
-      a: 'App download karne ke baad register karein aur pehli baar login karein. Rs789 reward automatically aapke wallet mein add ho jayega.',
-    },
+    { q: 'How to download the APP?',          a: 'Visit as777.art on your mobile browser. Tap the "Download APK" button at the top. Allow installation from unknown sources in your phone settings, then install the downloaded file.' },
+    { q: 'Is the APP available on iOS?',      a: 'Currently the AS777 app is available for Android devices. iOS users can access the full platform through Safari browser at as777.art and add it to the home screen.' },
+    { q: 'App install krne kay baad open nahi ho raha?', a: 'Settings > Security > Unknown Sources ko enable karein. Phir dobara install karein. Agar masla ho toh browser se directly as777.art visit karein.' },
+    { q: 'App download reward kaise milega?', a: 'App download karne ke baad register karein aur pehli baar login karein. Rs789 reward automatically aapke wallet mein add ho jayega.' },
   ],
   'Deposit Problem': [
-    {
-      q: 'How to deposit?',
-      a: 'Login karein > Profile > Deposit par click karein. Payment method select karein (EasyPaisa, JazzCash, Bank Transfer). Amount enter karein aur confirm karein. Minimum deposit Rs300 hai.',
-    },
-    {
-      q: 'Deposit nahi hua lekin paise kat gaye?',
-      a: 'Ghabrayein nahi. Transaction ID ya screenshot save karein aur Customer Service ko WhatsApp karein. Hamari team 15 minute mein aapki help karegi.',
-    },
-    {
-      q: 'Minimum aur maximum deposit kitna hai?',
-      a: 'Minimum deposit: Rs300. Maximum deposit: Rs500,000 per transaction. Daily limit: Rs1,000,000.',
-    },
-    {
-      q: 'Deposit bonus kaise milta hai?',
-      a: 'Har deposit par 15% bonus automatically credit hota hai. Welcome bonus first deposit par Rs1000 tak milta hai.',
-    },
-    {
-      q: 'Konse payment methods available hain?',
-      a: 'EasyPaisa, JazzCash, Bank Transfer (HBL, MCB, UBL, Meezan), aur Crypto (USDT TRC20) available hain.',
-    },
+    { q: 'How to deposit?',                   a: 'Login karein > Profile > Deposit par click karein. Payment method select karein (EasyPaisa, JazzCash, Bank Transfer). Amount enter karein aur confirm karein. Minimum deposit Rs300 hai.' },
+    { q: 'Deposit nahi hua lekin paise kat gaye?', a: 'Ghabrayein nahi. Transaction ID ya screenshot save karein aur Customer Service ko WhatsApp karein. Hamari team 15 minute mein aapki help karegi.' },
+    { q: 'Minimum aur maximum deposit kitna hai?', a: 'Minimum deposit: Rs300. Maximum deposit: Rs500,000 per transaction. Daily limit: Rs1,000,000.' },
+    { q: 'Deposit bonus kaise milta hai?',    a: 'Har deposit par 15% bonus automatically credit hota hai. Welcome bonus first deposit par Rs1000 tak milta hai.' },
+    { q: 'Konse payment methods available hain?', a: 'EasyPaisa, JazzCash, Bank Transfer (HBL, MCB, UBL, Meezan), aur Crypto (USDT TRC20) available hain.' },
   ],
   'Withdraw': [
-    {
-      q: 'How to withdraw funds?',
-      a: 'Login karein > Profile > Withdraw par click karein. Bank account ya EasyPaisa/JazzCash number enter karein. Amount enter karein aur OTP se confirm karein. Processing time 1-24 hours hai.',
-    },
-    {
-      q: 'Minimum withdrawal amount kitna hai?',
-      a: 'Minimum withdrawal: Rs500. Maximum per transaction: Rs200,000. Daily limit: Rs500,000.',
-    },
-    {
-      q: 'Withdrawal pending kyun hai?',
-      a: 'Withdrawal verification mein 1-6 hours lagte hain. Peak hours mein 24 hours tak lag sakte hain. Agar zyada time ho toh Customer Service se contact karein.',
-    },
-    {
-      q: 'Withdrawal reject kyun hua?',
-      a: 'Common reasons: Incomplete KYC verification, bank details mismatch, wagering requirement poori nahi hui, ya suspicious activity. Customer Service se details lein.',
-    },
-    {
-      q: 'Manage withdrawal kaise karein?',
-      a: 'Profile > Manage Withdrawal mein aap apne saved bank accounts aur withdrawal history dekh sakte hain. Naya account add karne ke liye CNIC verification zaroori hai.',
-    },
+    { q: 'How to withdraw funds?',            a: 'Login karein > Profile > Withdraw par click karein. Bank account ya EasyPaisa/JazzCash number enter karein. Amount enter karein aur OTP se confirm karein. Processing time 1-24 hours hai.' },
+    { q: 'Minimum withdrawal amount kitna hai?', a: 'Minimum withdrawal: Rs500. Maximum per transaction: Rs200,000. Daily limit: Rs500,000.' },
+    { q: 'Withdrawal pending kyun hai?',      a: 'Withdrawal verification mein 1-6 hours lagte hain. Peak hours mein 24 hours tak lag sakte hain. Agar zyada time ho toh Customer Service se contact karein.' },
+    { q: 'Withdrawal reject kyun hua?',       a: 'Common reasons: Incomplete KYC verification, bank details mismatch, wagering requirement poori nahi hui, ya suspicious activity. Customer Service se details lein.' },
+    { q: 'Manage withdrawal kaise karein?',   a: 'Profile > Manage Withdrawal mein aap apne saved bank accounts aur withdrawal history dekh sakte hain. Naya account add karne ke liye CNIC verification zaroori hai.' },
   ],
 }
 
@@ -117,7 +83,7 @@ export default function Support() {
   const navigate = useNavigate()
   const [activeTab, setActiveTab]       = useState('Support')
   const [activeChannel, setActiveChannel] = useState('Other Support')
-  const [activeHelp, setActiveHelp]     = useState('Download APP')
+  const [activeHelp, setActiveHelp]     = useState('All')
   const [search, setSearch]             = useState('')
 
   const currentFaqs = faqData[activeHelp] || []
@@ -221,9 +187,10 @@ export default function Support() {
               className={`support-help-tag${activeHelp === tag ? ' active' : ''}`}
               onClick={() => { setActiveHelp(tag); setSearch('') }}
             >
-              {tag === 'Download APP'      && <i className="bi bi-android2"    style={{ marginRight: 4 }}></i>}
-              {tag === 'Deposit Problem'   && <i className="bi bi-wallet2"     style={{ marginRight: 4 }}></i>}
-              {tag === 'Withdraw'          && <i className="bi bi-box-arrow-up" style={{ marginRight: 4 }}></i>}
+              {tag === 'All'              && <i className="bi bi-grid-fill"    style={{ marginRight: 4 }}></i>}
+              {tag === 'Download APP'     && <i className="bi bi-android2"     style={{ marginRight: 4 }}></i>}
+              {tag === 'Deposit Problem'  && <i className="bi bi-wallet2"      style={{ marginRight: 4 }}></i>}
+              {tag === 'Withdraw'         && <i className="bi bi-box-arrow-up" style={{ marginRight: 4 }}></i>}
               {tag}
             </button>
           ))}
