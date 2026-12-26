@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
 
@@ -12,6 +12,13 @@ export default function Withdraw() {
   const [showCon, setShowCon] = useState(false)
   const pinRefs = useRef([])
   const conRefs = useRef([])
+
+  useEffect(() => {
+    toast('For the safety of your funds, you need to set a withdrawal password first!', {
+      icon: '⚠️',
+      duration: 3000,
+    })
+  }, [])
 
   const handleInput = (arr, setArr, refs, idx, val) => {
     if (!/^\d*$/.test(val)) return
@@ -30,36 +37,19 @@ export default function Withdraw() {
   const handleConfirm = () => {
     const pinVal = pin.join('')
     const conVal = confirm.join('')
-
     if (pinVal.length < PIN_LENGTH) {
-      toast('Please set up a 6-digit withdrawal password!', {
-        icon: '⚠️',
-        duration: 2000,
-        style: { background: '#1a1a1a', color: '#fff', border: '1px solid #ff444440' }
-      })
+      toast.error('Please set up a 6-digit withdrawal password!', { duration: 2000 })
       return
     }
     if (conVal.length < PIN_LENGTH) {
-      toast('Please confirm your withdrawal password!', {
-        icon: '⚠️',
-        duration: 2000,
-        style: { background: '#1a1a1a', color: '#fff', border: '1px solid #ff444440' }
-      })
+      toast.error('Please confirm your withdrawal password!', { duration: 2000 })
       return
     }
     if (pinVal !== conVal) {
-      toast('Passwords do not match!', {
-        icon: '❌',
-        duration: 2000,
-        style: { background: '#1a1a1a', color: '#fff', border: '1px solid #ff444440' }
-      })
+      toast.error('Passwords do not match!', { duration: 2000 })
       return
     }
-    toast('Under maintenance. Please contact support!', {
-      icon: '🔧',
-      duration: 2000,
-      style: { background: '#1a1a1a', color: '#fff', border: '1px solid #39ff1440' }
-    })
+    toast('Under maintenance. Please contact support!', { icon: '🔧', duration: 2000 })
   }
 
   const renderBoxes = (arr, setArr, refs, show) => (
@@ -92,12 +82,6 @@ export default function Withdraw() {
         <div style={{ width: 32 }}></div>
       </div>
 
-      {/* Safety notice top */}
-      <div className="wd-safety-notice">
-        <i className="bi bi-shield-fill-check"></i>
-        For the safety of your funds, you need to set a withdrawal password first!
-      </div>
-
       {/* Set up PIN */}
       <div className="wd-section">
         <div className="wd-section-label">
@@ -127,12 +111,6 @@ export default function Withdraw() {
           Attention: The withdrawal password protects your funds and is extremely important.
           Keep it to yourself to prevent any financial loss
         </span>
-      </div>
-
-      {/* Info box */}
-      <div className="wd-info-box">
-        <i className="bi bi-exclamation-circle-fill" style={{ color: '#ffa500', flexShrink: 0, fontSize: 18 }}></i>
-        <span>For the safety of your funds, you need to set a withdrawal password first!</span>
       </div>
 
       {/* Confirm Button */}
