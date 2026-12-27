@@ -1,4 +1,4 @@
-import { Routes, Route } from 'react-router-dom'
+import { Routes, Route, Navigate } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 import { AuthProvider } from './context/AuthContext'
 import DownloadBanner from './components/DownloadBanner'
@@ -18,7 +18,7 @@ import Deposit  from './pages/Deposit'
 import Withdraw from './pages/Withdraw'
 import NotFound from './pages/NotFound'
 
-// Admin pages — secret route, never linked in user UI
+// Admin pages
 import AdminLogin  from './pages/admin/AdminLogin'
 import AdminLayout from './pages/admin/AdminLayout'
 import Dashboard   from './pages/admin/Dashboard'
@@ -28,7 +28,6 @@ import Users       from './pages/admin/Users'
 import Settings    from './pages/admin/Settings'
 import './pages/admin/admin.css'
 
-/* ── Shell wrapper for user-facing pages ── */
 function UserShell() {
   return (
     <div className="app-shell">
@@ -78,18 +77,20 @@ export default function App() {
       />
 
       <Routes>
-        {/* ── Hidden admin panel ── */}
-        <Route path="/x7k9-panel"          element={<AdminLogin />} />
-        <Route path="/x7k9-panel/*"        element={<AdminLayout />}>
-          <Route index                     element={<Dashboard />} />
-          <Route path="dashboard"          element={<Dashboard />} />
-          <Route path="deposits"           element={<Deposits />} />
-          <Route path="withdrawals"        element={<Withdrawals />} />
-          <Route path="users"              element={<Users />} />
-          <Route path="settings"           element={<Settings />} />
+        {/* Admin login — seedha render, koi guard nahi */}
+        <Route path="/x7k9-panel/login" element={<AdminLogin />} />
+
+        {/* Admin dashboard routes — guard AdminLayout ke andar */}
+        <Route path="/x7k9-panel" element={<AdminLayout />}>
+          <Route index                 element={<Dashboard />} />
+          <Route path="dashboard"      element={<Dashboard />} />
+          <Route path="deposits"       element={<Deposits />} />
+          <Route path="withdrawals"    element={<Withdrawals />} />
+          <Route path="users"          element={<Users />} />
+          <Route path="settings"       element={<Settings />} />
         </Route>
 
-        {/* ── All user-facing routes ── */}
+        {/* User facing routes */}
         <Route path="/*" element={<UserShell />} />
       </Routes>
     </AuthProvider>

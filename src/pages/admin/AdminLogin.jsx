@@ -32,16 +32,16 @@ export default function AdminLogin() {
         return
       }
       if (data.user?.role !== 'admin') {
-        toast.error('Access denied')
+        toast.error('Access denied — not an admin account')
         return
       }
 
-      // Store token for admin panel use
       localStorage.setItem('as777_admin_token', data.token)
       toast.success('Welcome, Admin!')
       navigate('/x7k9-panel/dashboard', { replace: true })
+
     } catch {
-      toast.error('Cannot connect to server. Is backend running?')
+      toast.error('Cannot connect to server — is backend running on port 5000?')
     } finally {
       setBusy(false)
     }
