@@ -628,9 +628,9 @@ export default function Users() {
                 {txDir==='withdraw' && txKind==='credit' && (
                   <>
                     <i className="bi bi-info-circle" style={{ color:'#ffd700' }}></i>
-                    Takes back <b style={{color:'#ffd700'}}>unused credit only</b>.
-                    Max withdrawable: <b style={{color:'#39ff14'}}>PKR {(txModal.creditRemaining ?? 0).toLocaleString()}</b>
-                    &nbsp;(creditRemaining).
+                    Takes back <b style={{color:'#ffd700'}}>credit from balance</b>.
+                    Max withdrawable: <b style={{color:'#39ff14'}}>PKR {Math.min(txModal.creditRemaining ?? 0, txModal.balance ?? 0).toLocaleString()}</b>
+                    &nbsp;(min of creditRemaining &amp; balance).
                   </>
                 )}
                 {txDir==='withdraw' && txKind==='cash' && (
@@ -654,10 +654,10 @@ export default function Users() {
               {/* Quick max button */}
               {txDir === 'withdraw' && (
                 <div style={{ marginTop:4, display:'flex', gap:8, flexWrap:'wrap' }}>
-                  {txKind === 'credit' && (txModal.creditRemaining ?? 0) > 0 && (
+                  {txKind === 'credit' && Math.min(txModal.creditRemaining ?? 0, txModal.balance ?? 0) > 0 && (
                     <button type="button" className="um-search-btn" style={{ padding:'4px 10px', fontSize:11 }}
-                      onClick={() => setTxAmount(String(txModal.creditRemaining ?? 0))}>
-                      Max Credit: PKR {(txModal.creditRemaining ?? 0).toLocaleString()}
+                      onClick={() => setTxAmount(String(Math.min(txModal.creditRemaining ?? 0, txModal.balance ?? 0)))}>
+                      Max Credit: PKR {Math.min(txModal.creditRemaining ?? 0, txModal.balance ?? 0).toLocaleString()}
                     </button>
                   )}
                   {txKind === 'cash' && (txModal.balance ?? 0) > 0 && (

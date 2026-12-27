@@ -280,9 +280,11 @@ export const transferToDownline = asyncHandler(async (req, res) => {
           throw new ApiError(400, 'Insufficient credit remaining')
         await User.updateOne({ _id: sender._id }, { $inc: { creditRemaining: -amt } }, { session })
       }
+      // Credit deposit: increases credit fields AND actual balance
+      // so the user can play/withdraw with the credited amount
       await User.updateOne(
         { _id: target._id },
-        { $inc: { creditReceived: amt, creditRemaining: amt } },
+        { $inc: { creditReceived: amt, creditRemaining: amt, balance: amt } },
         { session }
       )
     } else {
@@ -342,13 +344,16 @@ export const creditWithdraw = asyncHandler(async (req, res) => {
 
   if (withdrawType === 'credit') {
     const avail = target.creditRemaining ?? 0
-    if (avail < amt)
-      throw new ApiError(400, `Only PKR ${avail.toLocaleString()} unused credit available to withdraw`)
+    const bal   = target.balance ?? 0
+    // Can only withdraw as much as is both creditRemaining AND still in balance
+    const maxWithdrawable = Math.min(avail, bal)
+    if (maxWithdrawable < amt)
+      throw new ApiError(400, `Only PKR ${maxWithdrawable.toLocaleString()} credit withdrawable (creditRemaining: ${avail.toLocaleString()}, balance: ${bal.toLocaleString()})`)
 
-    // Reduce both — credit is fully recalled, not just limit
+    // Reduce credit fields AND balance
     await User.updateOne(
       { _id: target._id },
-      { $inc: { creditReceived: -amt, creditRemaining: -amt } }
+      { $inc: { creditReceived: -amt, creditRemaining: -amt, balance: -amt } }
     )
 
     // If sender is not main_account, restore their creditRemaining
