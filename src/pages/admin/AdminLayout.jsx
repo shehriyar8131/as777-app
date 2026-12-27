@@ -1,41 +1,75 @@
-import { useEffect } from 'react'
+import { useEffect, useState, useCallback } from 'react'
 import { Outlet, NavLink, useNavigate } from 'react-router-dom'
-import { useAuth } from '../../context/AuthContext'
 import toast from 'react-hot-toast'
 
-const BASE = '/x7k9-panel'
+const API   = import.meta.env.VITE_API_URL || 'http://localhost:5000'
+const BASE  = '/x7k9-panel'
+const TKEY  = 'as777_admin_token'
+
+// Standalone admin auth — does NOT depend on AuthContext
+export function useAdminAuth() {
+  const token = localStorage.getItem(TKEY)
+  const authFetch = useCallback(async (path, opts = {}) => {
+    return fetch(`${API}${path}`, {
+      ...opts,
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+        ...(opts.headers || {}),
+      },
+    })
+  }, [token])
+  return { token, authFetch }
+}
 
 export default function AdminLayout() {
-  const { user, loading, logout } = useAuth()
-  const navigate = useNavigate()
+  const navigate          = useNavigate()
+  const { token, authFetch } = useAdminAuth()
+  const [user, setUser]   = useState(null)
+  const [checking, setChecking] = useState(true)
 
   useEffect(() => {
-    if (!loading && (!user || user.role !== 'admin')) {
+    if (!token) {
       navigate(BASE, { replace: true })
+      return
     }
-  }, [user, loading, navigate])
+    // Verify token is valid + still admin
+    authFetch('/api/auth/me')
+      .then(r => r.json())
+      .then(d => {
+        if (d.success && d.user?.role === 'admin') {
+          setUser(d.user)
+        } else {
+          localStorage.removeItem(TKEY)
+          navigate(BASE, { replace: true })
+        }
+      })
+      .catch(() => {
+        navigate(BASE, { replace: true })
+      })
+      .finally(() => setChecking(false))
+  }, []) // eslint-disable-line
 
-  // Show spinner while verifying token — prevents blank flash
-  if (loading) {
+  const handleLogout = () => {
+    localStorage.removeItem(TKEY)
+    toast.success('Logged out')
+    navigate(BASE, { replace: true })
+  }
+
+  if (checking) {
     return (
       <div style={{
         minHeight: '100vh', background: '#000',
         display: 'flex', alignItems: 'center', justifyContent: 'center',
-        color: '#39ff14', fontSize: 32,
+        flexDirection: 'column', gap: 16, color: '#39ff14',
       }}>
-        <i className="bi bi-arrow-repeat adm-spin"></i>
+        <i className="bi bi-arrow-repeat adm-spin" style={{ fontSize: 36 }}></i>
+        <span style={{ fontSize: 14, color: '#555' }}>Verifying…</span>
       </div>
     )
   }
 
-  // Not admin → redirect handled by useEffect above, render nothing meanwhile
-  if (!user || user.role !== 'admin') return null
-
-  const handleLogout = () => {
-    logout()
-    toast.success('Logged out')
-    navigate(BASE, { replace: true })
-  }
+  if (!user) return null
 
   const navItems = [
     { to: `${BASE}/dashboard`,   icon: 'bi-speedometer2',      label: 'Dashboard'   },
@@ -47,7 +81,8 @@ export default function AdminLayout() {
 
   return (
     <div className="adm-shell">
-      {/* Sidebar */}
+
+      {/* ── Sidebar ── */}
       <aside className="adm-sidebar">
         <div className="adm-sidebar-logo">
           <i className="bi bi-shield-lock-fill" style={{ color: '#39ff14' }}></i>
@@ -73,20 +108,25 @@ export default function AdminLayout() {
         </button>
       </aside>
 
-      {/* Main content */}
+      {/* ── Main ── */}
       <main className="adm-main">
         <div className="adm-topbar">
-          <span className="adm-topbar-title">Admin Panel</span>
+          <span className="adm-topbar-title">
+            <i className="bi bi-shield-lock-fill" style={{ color: '#39ff14', marginRight: 8 }}></i>
+            Admin Panel
+          </span>
           <div className="adm-topbar-right">
             <span className="adm-admin-name">
               <i className="bi bi-person-circle"></i> {user.username}
             </span>
           </div>
         </div>
+
         <div className="adm-content">
-          <Outlet />
+          <Outlet context={{ user, authFetch }} />
         </div>
       </main>
+
     </div>
   )
 }

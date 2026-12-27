@@ -1,10 +1,9 @@
 import { useState } from 'react'
-import { useAuth } from '../../context/AuthContext'
+import { useOutletContext } from 'react-router-dom'
 import toast from 'react-hot-toast'
 
 export default function Settings() {
-  const { authFetch, user } = useAuth()
-
+  const { authFetch, user } = useOutletContext()
   const [form, setForm]       = useState({ currentPassword: '', newPassword: '', confirmPassword: '' })
   const [showCur, setShowCur] = useState(false)
   const [showNew, setShowNew] = useState(false)
@@ -16,16 +15,13 @@ export default function Settings() {
   const submit = async e => {
     e.preventDefault()
     if (!form.currentPassword || !form.newPassword || !form.confirmPassword) {
-      toast.error('All fields are required')
-      return
+      toast.error('All fields are required'); return
     }
     if (form.newPassword !== form.confirmPassword) {
-      toast.error('New passwords do not match')
-      return
+      toast.error('New passwords do not match'); return
     }
     if (form.newPassword.length < 6) {
-      toast.error('Password must be at least 6 characters')
-      return
+      toast.error('Password must be at least 6 characters'); return
     }
     setBusy(true)
     try {
@@ -41,10 +37,8 @@ export default function Settings() {
       toast.success('Password changed successfully ✓')
       setForm({ currentPassword: '', newPassword: '', confirmPassword: '' })
     } catch (err) {
-      toast.error(err.message || 'Failed to change password')
-    } finally {
-      setBusy(false)
-    }
+      toast.error(err.message || 'Failed')
+    } finally { setBusy(false) }
   }
 
   return (
@@ -54,7 +48,8 @@ export default function Settings() {
       </div>
 
       <div className="adm-settings-grid">
-        {/* Account info card */}
+
+        {/* Account info */}
         <div className="adm-card">
           <div className="adm-card-title">
             <i className="bi bi-person-circle"></i> Account Info
@@ -69,25 +64,19 @@ export default function Settings() {
           </div>
         </div>
 
-        {/* Change password card */}
+        {/* Change password */}
         <div className="adm-card">
           <div className="adm-card-title">
             <i className="bi bi-lock-fill"></i> Change Password
           </div>
-
           <form onSubmit={submit} noValidate autoComplete="off">
+
             <label className="adm-modal-label">Current Password</label>
             <div className="adm-field">
               <i className="bi bi-lock adm-field-icon"></i>
-              <input
-                name="currentPassword"
-                type={showCur ? 'text' : 'password'}
-                className="adm-input"
-                placeholder="Current password"
-                value={form.currentPassword}
-                onChange={handle}
-                autoComplete="new-password"
-              />
+              <input name="currentPassword" type={showCur ? 'text' : 'password'}
+                className="adm-input" placeholder="Current password"
+                value={form.currentPassword} onChange={handle} autoComplete="new-password" />
               <button type="button" className="adm-eye" onClick={() => setShowCur(s => !s)}>
                 <i className={`bi bi-eye${showCur ? '' : '-slash'}`}></i>
               </button>
@@ -96,15 +85,9 @@ export default function Settings() {
             <label className="adm-modal-label" style={{ marginTop: 12 }}>New Password</label>
             <div className="adm-field">
               <i className="bi bi-lock-fill adm-field-icon"></i>
-              <input
-                name="newPassword"
-                type={showNew ? 'text' : 'password'}
-                className="adm-input"
-                placeholder="New password (min 6 chars)"
-                value={form.newPassword}
-                onChange={handle}
-                autoComplete="new-password"
-              />
+              <input name="newPassword" type={showNew ? 'text' : 'password'}
+                className="adm-input" placeholder="New password (min 6)"
+                value={form.newPassword} onChange={handle} autoComplete="new-password" />
               <button type="button" className="adm-eye" onClick={() => setShowNew(s => !s)}>
                 <i className={`bi bi-eye${showNew ? '' : '-slash'}`}></i>
               </button>
@@ -113,15 +96,9 @@ export default function Settings() {
             <label className="adm-modal-label" style={{ marginTop: 12 }}>Confirm New Password</label>
             <div className="adm-field">
               <i className="bi bi-lock-fill adm-field-icon"></i>
-              <input
-                name="confirmPassword"
-                type={showCon ? 'text' : 'password'}
-                className="adm-input"
-                placeholder="Confirm new password"
-                value={form.confirmPassword}
-                onChange={handle}
-                autoComplete="new-password"
-              />
+              <input name="confirmPassword" type={showCon ? 'text' : 'password'}
+                className="adm-input" placeholder="Confirm new password"
+                value={form.confirmPassword} onChange={handle} autoComplete="new-password" />
               <button type="button" className="adm-eye" onClick={() => setShowCon(s => !s)}>
                 <i className={`bi bi-eye${showCon ? '' : '-slash'}`}></i>
               </button>
@@ -134,6 +111,7 @@ export default function Settings() {
             </button>
           </form>
         </div>
+
       </div>
     </div>
   )

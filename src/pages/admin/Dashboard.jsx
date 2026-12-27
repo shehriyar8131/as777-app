@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
-import { useAuth } from '../../context/AuthContext'
+import { useOutletContext } from 'react-router-dom'
 import toast from 'react-hot-toast'
 
 export default function Dashboard() {
-  const { authFetch } = useAuth()
+  const { authFetch } = useOutletContext()
   const [stats, setStats] = useState(null)
   const [busy, setBusy]   = useState(true)
 
@@ -17,11 +17,11 @@ export default function Dashboard() {
       ])
       const [d, w, u] = await Promise.all([dRes.json(), wRes.json(), uRes.json()])
       setStats({
-        pendingDeposits:     d.items?.length ?? 0,
-        pendingWithdrawals:  w.items?.length ?? 0,
-        totalUsers:          u.total ?? 0,
-        depositAmount:  d.items?.reduce((s, t) => s + t.amount, 0) ?? 0,
-        withdrawAmount: w.items?.reduce((s, t) => s + t.amount, 0) ?? 0,
+        pendingDeposits:    d.items?.length    ?? 0,
+        pendingWithdrawals: w.items?.length    ?? 0,
+        totalUsers:         u.total            ?? 0,
+        depositAmount:      d.items?.reduce((s, t) => s + t.amount, 0) ?? 0,
+        withdrawAmount:     w.items?.reduce((s, t) => s + t.amount, 0) ?? 0,
       })
     } catch {
       toast.error('Failed to load stats')
@@ -33,11 +33,11 @@ export default function Dashboard() {
   useEffect(() => { load() }, []) // eslint-disable-line
 
   const cards = stats ? [
-    { icon: 'bi-people-fill',       label: 'Total Users',         val: stats.totalUsers,                        color: '#5bc8f5' },
-    { icon: 'bi-arrow-down-circle', label: 'Pending Deposits',    val: stats.pendingDeposits,                   color: '#39ff14' },
-    { icon: 'bi-arrow-up-circle',   label: 'Pending Withdrawals', val: stats.pendingWithdrawals,                color: '#ffd700' },
-    { icon: 'bi-currency-rupee',    label: 'Deposit Value (Rs)',  val: `₨ ${stats.depositAmount.toLocaleString()}`,  color: '#a78bfa' },
-    { icon: 'bi-currency-rupee',    label: 'Withdraw Value (Rs)', val: `₨ ${stats.withdrawAmount.toLocaleString()}`, color: '#ff6b6b' },
+    { icon: 'bi-people-fill',       label: 'Total Users',         val: stats.totalUsers,                              color: '#5bc8f5' },
+    { icon: 'bi-arrow-down-circle', label: 'Pending Deposits',    val: stats.pendingDeposits,                         color: '#39ff14' },
+    { icon: 'bi-arrow-up-circle',   label: 'Pending Withdrawals', val: stats.pendingWithdrawals,                      color: '#ffd700' },
+    { icon: 'bi-currency-rupee',    label: 'Deposit Value',       val: `₨ ${stats.depositAmount.toLocaleString()}`,   color: '#a78bfa' },
+    { icon: 'bi-currency-rupee',    label: 'Withdraw Value',      val: `₨ ${stats.withdrawAmount.toLocaleString()}`,  color: '#ff6b6b' },
   ] : []
 
   return (
@@ -50,7 +50,7 @@ export default function Dashboard() {
       </div>
 
       {busy && !stats
-        ? <div className="adm-loading"><i className="bi bi-arrow-repeat adm-spin"></i> Loading…</div>
+        ? <div className="adm-loading"><i className="bi bi-arrow-repeat adm-spin"></i></div>
         : (
           <div className="adm-stat-grid">
             {cards.map((c, i) => (

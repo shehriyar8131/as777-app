@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
-import { useAuth } from '../../context/AuthContext'
+import { useOutletContext } from 'react-router-dom'
 import toast from 'react-hot-toast'
 
 export default function Users() {
-  const { authFetch } = useAuth()
+  const { authFetch } = useOutletContext()
   const [users, setUsers]   = useState([])
   const [page, setPage]     = useState(1)
   const [pages, setPages]   = useState(1)
@@ -11,8 +11,7 @@ export default function Users() {
   const [busy, setBusy]     = useState(true)
   const [search, setSearch] = useState('')
 
-  // Adjust modal state
-  const [adjModal, setAdjModal] = useState(null) // { userId, username }
+  const [adjModal, setAdjModal] = useState(null)
   const [adjAmt, setAdjAmt]     = useState('')
   const [adjNote, setAdjNote]   = useState('')
   const [adjBusy, setAdjBusy]   = useState(false)
@@ -39,11 +38,9 @@ export default function Users() {
       })
       const data = await res.json()
       if (!data.success) throw new Error(data.message)
-      toast.success(current ? 'User deactivated' : 'User activated')
+      toast.success(current ? 'User banned' : 'User activated')
       setUsers(prev => prev.map(u => u._id === id ? { ...u, isActive: !current } : u))
-    } catch (err) {
-      toast.error(err.message || 'Failed')
-    }
+    } catch (err) { toast.error(err.message || 'Failed') }
   }
 
   const submitAdjust = async () => {
@@ -58,36 +55,31 @@ export default function Users() {
       const data = await res.json()
       if (!data.success) throw new Error(data.message)
       toast.success(`Balance adjusted: ${amt > 0 ? '+' : ''}${amt}`)
-      setAdjModal(null)
-      setAdjAmt('')
-      setAdjNote('')
+      setAdjModal(null); setAdjAmt(''); setAdjNote('')
       load(page)
-    } catch (err) {
-      toast.error(err.message || 'Failed')
-    } finally {
-      setAdjBusy(false)
-    }
+    } catch (err) { toast.error(err.message || 'Failed') }
+    finally { setAdjBusy(false) }
   }
 
   const filtered = search
-    ? users.filter(u => u.username.toLowerCase().includes(search.toLowerCase()) || (u.phone || '').includes(search))
+    ? users.filter(u =>
+        u.username.toLowerCase().includes(search.toLowerCase()) ||
+        (u.phone || '').includes(search))
     : users
 
   return (
     <div>
       <div className="adm-page-header">
-        <h1 className="adm-page-title">Users <span className="adm-count-badge">{total}</span></h1>
+        <h1 className="adm-page-title">
+          Users <span className="adm-count-badge">{total}</span>
+        </h1>
         <button className="adm-refresh-btn" onClick={() => load(page)} disabled={busy}>
           <i className={`bi bi-arrow-clockwise${busy ? ' adm-spin' : ''}`}></i> Refresh
         </button>
       </div>
 
-      <input
-        className="adm-search-input"
-        placeholder="Search username / phone…"
-        value={search}
-        onChange={e => setSearch(e.target.value)}
-      />
+      <input className="adm-search-input" placeholder="Search username / phone…"
+        value={search} onChange={e => setSearch(e.target.value)} />
 
       {busy
         ? <div className="adm-loading"><i className="bi bi-arrow-repeat adm-spin"></i></div>
@@ -97,17 +89,22 @@ export default function Users() {
               <table className="adm-table">
                 <thead>
                   <tr>
-                    <th>Username</th><th>Phone</th><th>Balance</th><th>VIP</th><th>Role</th><th>Status</th><th>Actions</th>
+                    <th>Username</th><th>Phone</th><th>Balance</th>
+                    <th>VIP</th><th>Role</th><th>Status</th><th>Actions</th>
                   </tr>
                 </thead>
                 <tbody>
                   {filtered.map(u => (
                     <tr key={u._id}>
                       <td>{u.username}</td>
-                      <td style={{ color: '#888', fontSize: 12 }}>{u.phone || '—'}</td>
+                      <td style={{ color: '#666', fontSize: 12 }}>{u.phone || '—'}</td>
                       <td className="adm-amount-cell">₨ {(u.balance || 0).toLocaleString()}</td>
                       <td><span className="adm-badge adm-badge-purple">VIP {u.vipLevel}</span></td>
-                      <td>{u.role === 'admin' ? <span className="adm-badge adm-badge-red">Admin</span> : <span className="adm-badge adm-badge-blue">User</span>}</td>
+                      <td>
+                        {u.role === 'admin'
+                          ? <span className="adm-badge adm-badge-red">Admin</span>
+                          : <span className="adm-badge adm-badge-blue">User</span>}
+                      </td>
                       <td>
                         <span className={`adm-badge ${u.isActive ? 'adm-badge-green' : 'adm-badge-red'}`}>
                           {u.isActive ? 'Active' : 'Banned'}
@@ -118,15 +115,12 @@ export default function Users() {
                           <button
                             className={u.isActive ? 'adm-btn-reject' : 'adm-btn-approve'}
                             onClick={() => toggleStatus(u._id, u.isActive)}
-                            style={{ fontSize: 11, padding: '4px 8px' }}
-                          >
+                            style={{ fontSize: 11, padding: '4px 10px' }}>
                             {u.isActive ? 'Ban' : 'Unban'}
                           </button>
-                          <button
-                            className="adm-btn-neutral"
+                          <button className="adm-btn-neutral"
                             onClick={() => { setAdjModal({ userId: u._id, username: u.username }); setAdjAmt(''); setAdjNote('') }}
-                            style={{ fontSize: 11, padding: '4px 8px' }}
-                          >
+                            style={{ fontSize: 11, padding: '4px 10px' }}>
                             Adjust
                           </button>
                         </div>
@@ -137,7 +131,6 @@ export default function Users() {
               </table>
             </div>
 
-            {/* Pagination */}
             <div className="adm-pagination">
               <button disabled={page <= 1} onClick={() => setPage(p => p - 1)} className="adm-page-btn">
                 <i className="bi bi-chevron-left"></i>
@@ -151,7 +144,6 @@ export default function Users() {
         )
       }
 
-      {/* Adjust Balance Modal */}
       {adjModal && (
         <div className="adm-modal-overlay" onClick={() => setAdjModal(null)}>
           <div className="adm-modal" onClick={e => e.stopPropagation()}>
@@ -161,21 +153,11 @@ export default function Users() {
             </div>
             <div className="adm-modal-body">
               <label className="adm-modal-label">Amount (use − for debit)</label>
-              <input
-                className="adm-input"
-                type="number"
-                placeholder="e.g. 500 or -200"
-                value={adjAmt}
-                onChange={e => setAdjAmt(e.target.value)}
-              />
+              <input className="adm-input" type="number" placeholder="e.g. 500 or -200"
+                value={adjAmt} onChange={e => setAdjAmt(e.target.value)} />
               <label className="adm-modal-label" style={{ marginTop: 12 }}>Note (optional)</label>
-              <input
-                className="adm-input"
-                type="text"
-                placeholder="Reason…"
-                value={adjNote}
-                onChange={e => setAdjNote(e.target.value)}
-              />
+              <input className="adm-input" type="text" placeholder="Reason…"
+                value={adjNote} onChange={e => setAdjNote(e.target.value)} />
             </div>
             <div className="adm-modal-footer">
               <button className="adm-btn-neutral" onClick={() => setAdjModal(null)}>Cancel</button>

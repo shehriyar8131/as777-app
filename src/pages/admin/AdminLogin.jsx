@@ -1,64 +1,64 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useAuth } from '../../context/AuthContext'
 import toast from 'react-hot-toast'
+
+const API = import.meta.env.VITE_API_URL || 'http://localhost:5000'
 
 export default function AdminLogin() {
   const navigate = useNavigate()
-  const { login, user, loading } = useAuth()
   const [form, setForm]         = useState({ username: '', password: '' })
   const [showPass, setShowPass] = useState(false)
   const [busy, setBusy]         = useState(false)
-
-  // Already logged in as admin → go straight to dashboard
-  useEffect(() => {
-    if (!loading && user?.role === 'admin') {
-      navigate('/x7k9-panel/dashboard', { replace: true })
-    }
-  }, [user, loading, navigate])
 
   const handle = e => setForm(f => ({ ...f, [e.target.name]: e.target.value }))
 
   const submit = async e => {
     e.preventDefault()
-    if (!form.username || !form.password) { toast.error('Fill all fields'); return }
+    if (!form.username || !form.password) {
+      toast.error('Fill all fields')
+      return
+    }
     setBusy(true)
     try {
-      const u = await login(form.username, form.password)
-      if (u.role !== 'admin') {
+      const res  = await fetch(`${API}/api/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: form.username, password: form.password }),
+      })
+      const data = await res.json()
+
+      if (!data.success) {
+        toast.error(data.message || 'Login failed')
+        return
+      }
+      if (data.user?.role !== 'admin') {
         toast.error('Access denied')
         return
       }
-      toast.success('Welcome, Admin')
+
+      // Store token for admin panel use
+      localStorage.setItem('as777_admin_token', data.token)
+      toast.success('Welcome, Admin!')
       navigate('/x7k9-panel/dashboard', { replace: true })
-    } catch (err) {
-      toast.error(err.message || 'Login failed')
+    } catch {
+      toast.error('Cannot connect to server. Is backend running?')
     } finally {
       setBusy(false)
     }
   }
 
-  // Show spinner while checking existing token
-  if (loading) {
-    return (
-      <main className="adm-login-page">
-        <div style={{ color: '#39ff14', fontSize: 32 }}>
-          <i className="bi bi-arrow-repeat adm-spin"></i>
-        </div>
-      </main>
-    )
-  }
-
   return (
     <main className="adm-login-page">
       <div className="adm-login-box">
+
         <div className="adm-login-logo">
-          <i className="bi bi-shield-lock-fill" style={{ color: '#39ff14', fontSize: 40 }}></i>
+          <i className="bi bi-shield-lock-fill" style={{ color: '#39ff14', fontSize: 44 }}></i>
         </div>
         <h2 className="adm-login-title">Admin Panel</h2>
         <p className="adm-login-sub">AS777 Control Center</p>
 
         <form onSubmit={submit} noValidate autoComplete="off">
+
           <div className="adm-field">
             <i className="bi bi-person-fill adm-field-icon"></i>
             <input
@@ -91,8 +91,10 @@ export default function AdminLogin() {
           <button type="submit" className="adm-submit-btn" disabled={busy}>
             {busy
               ? <><i className="bi bi-arrow-repeat adm-spin"></i> Signing in…</>
-              : <><i className="bi bi-box-arrow-in-right"></i> Sign In</>}
+              : <><i className="bi bi-box-arrow-in-right"></i> Sign In</>
+            }
           </button>
+
         </form>
       </div>
     </main>
