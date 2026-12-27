@@ -155,6 +155,7 @@
 .um-btn-l { background: #39ff14; color: #000; }
 .um-btn-a { background: #39ff14; color: #000; }
 .um-btn-d { background: #ff6b6b; color: #fff; }
+.um-btn-del { background: #ff4444; color: #fff; }
 
 /* ── Info (i) button column ── */
 .um-exp-th { width: 1px; padding: 0 !important; }

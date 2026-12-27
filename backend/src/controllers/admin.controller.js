@@ -65,17 +65,33 @@ export const rejectWithdraw = asyncHandler(async (req, res) => {
 
 // ─────────────────────────────────────────────────────────
 // USER MANAGEMENT
-// All roles except main_account & admin are shown as plain users.
-// Site-registered users (no createdBy) also appear.
 // ─────────────────────────────────────────────────────────
 
-// GET /api/admin/users?page=1&limit=50&search=
+/* Column definitions (all from user's perspective):
+ *
+ *  Credit (= creditReceived)  : total credit ever given to this user by admin
+ *  Balance                    : current wallet balance (can be from credit or real cash)
+ *  Client P/L                 : net real cash: approved deposits - approved withdrawals
+ *  Share                      : sharePercent field
+ *  Exposure                   : how much of the given credit is "at risk" = balance
+ *                               (because the user can withdraw up to their balance)
+ *                               Simpler: Exposure = creditReceived - creditRemaining
+ *                               i.e. credit the user has already "used" (spent or transferred)
+ *  Available Balance          : creditRemaining (what admin can still take back)
+ *
+ * Why credit withdraw was failing:
+ *   The check was (creditRemaining < amt) which is correct but we also need to
+ *   reduce creditReceived so the history is accurate.
+ *   Fixed: credit-withdraw reduces BOTH creditReceived and creditRemaining by amt,
+ *   but only if amt <= creditRemaining (unused credit).
+ *   This makes Credit Received show the NET credit still active.
+ */
+
 export const listUsers = asyncHandler(async (req, res) => {
   const page   = Math.max(1, parseInt(req.query.page, 10) || 1)
   const limit  = Math.min(100, parseInt(req.query.limit, 10) || 50)
   const search = req.query.search?.trim() || ''
 
-  // Show every account except main_account itself
   const filter = { role: { $ne: 'main_account' } }
   if (search) {
     filter.$or = [
@@ -91,7 +107,7 @@ export const listUsers = asyncHandler(async (req, res) => {
 
   const userIds = users.map((u) => u._id)
 
-  // Cash per user = approved deposits − approved withdrawals
+  // Client P/L per user = approved deposits − approved withdrawals
   const cashAgg = await Transaction.aggregate([
     { $match: { user: { $in: userIds }, status: 'approved', type: { $in: ['deposit', 'withdraw'] } } },
     { $group: {
@@ -103,7 +119,7 @@ export const listUsers = asyncHandler(async (req, res) => {
   const cashMap = {}
   cashAgg.forEach((r) => { cashMap[r._id.toString()] = r.deposits - r.withdrawals })
 
-  // Totals row (sum across all matching users, not just this page)
+  // Totals across all users (not just current page)
   const totalAgg = await Transaction.aggregate([
     { $match: { status: 'approved', type: { $in: ['deposit', 'withdraw'] } } },
     { $lookup: { from: 'users', localField: 'user', foreignField: '_id', as: 'u' } },
@@ -115,26 +131,35 @@ export const listUsers = asyncHandler(async (req, res) => {
       withdrawals: { $sum: { $cond: [{ $eq: ['$type', 'withdraw'] }, '$amount', 0] } },
     }},
   ])
-  const totalCash   = (totalAgg[0]?.deposits ?? 0) - (totalAgg[0]?.withdrawals ?? 0)
-  const totalCredit = await User.aggregate([
+  const totalCash = (totalAgg[0]?.deposits ?? 0) - (totalAgg[0]?.withdrawals ?? 0)
+
+  const totalCreditAgg = await User.aggregate([
     { $match: { role: { $ne: 'main_account' } } },
-    { $group: { _id: null, cr: { $sum: '$creditReceived' }, rem: { $sum: '$creditRemaining' }, bal: { $sum: '$balance' } } },
+    { $group: {
+      _id: null,
+      cr:  { $sum: '$creditReceived'  },
+      rem: { $sum: '$creditRemaining' },
+      bal: { $sum: '$balance'         },
+    }},
   ])
   const totals = {
-    creditReceived:  totalCredit[0]?.cr  ?? 0,
-    creditRemaining: totalCredit[0]?.rem ?? 0,
-    balance:         totalCredit[0]?.bal ?? 0,
+    creditReceived:  totalCreditAgg[0]?.cr  ?? 0,
+    creditRemaining: totalCreditAgg[0]?.rem ?? 0,
+    balance:         totalCreditAgg[0]?.bal ?? 0,
     cash:            totalCash,
   }
 
   const enriched = users.map((u) => {
     const id   = u._id.toString()
     const cash = cashMap[id] ?? 0
-    // Exposure = credit used but not yet returned = creditReceived - creditRemaining
-    const exposure       = (u.creditReceived ?? 0) - (u.creditRemaining ?? 0)
-    // Available Balance = creditRemaining − balance (what's still distributable)
-    const availableBalance = (u.creditRemaining ?? 0) - (u.balance ?? 0)
-    // Client P/L = cash (positive = deposited more → profit for house)
+
+    // Exposure = credit used by this user = creditReceived - creditRemaining
+    // e.g. gave 10,000 credit, 7,000 remaining → 3,000 exposure (used/at risk)
+    const exposure = (u.creditReceived ?? 0) - (u.creditRemaining ?? 0)
+
+    // Available Balance = creditRemaining (what admin can still recall)
+    const availableBalance = u.creditRemaining ?? 0
+
     return { ...u, _cash: cash, _exposure: exposure, _availableBalance: availableBalance }
   })
 
@@ -149,8 +174,20 @@ export const toggleUserStatus = asyncHandler(async (req, res) => {
   res.json({ success: true, user })
 })
 
-// POST /api/admin/users/create  { username, password, phone, sharePercent }
-// Only creates plain 'user' role — simple, no types
+// DELETE /api/admin/users/:id
+export const deleteUser = asyncHandler(async (req, res) => {
+  const user = await User.findById(req.params.id)
+  if (!user) throw new ApiError(404, 'User not found')
+  if (user.role === 'main_account') throw new ApiError(403, 'Cannot delete main account')
+
+  // Delete user's transactions too so ledger stays clean
+  await Transaction.deleteMany({ user: user._id })
+  await CreditTransaction.deleteMany({ $or: [{ from: user._id }, { to: user._id }] })
+  await User.deleteOne({ _id: user._id })
+
+  res.json({ success: true, message: `User "${user.username}" deleted` })
+})
+
 export const createUser = asyncHandler(async (req, res) => {
   const { username, password, phone, sharePercent = 0 } = req.body || {}
 
@@ -213,6 +250,9 @@ export const adjustBalance = asyncHandler(async (req, res) => {
 // CREDIT / CASH TRANSFER  (main_account → user)
 // POST /api/admin/users/:id/transfer
 // body: { transferType: 'credit'|'cash', amount, note }
+//
+// credit deposit  → creditReceived++, creditRemaining++  (give credit limit)
+// cash   deposit  → user balance++                        (give real money)
 // ─────────────────────────────────────────────────────────
 export const transferToDownline = asyncHandler(async (req, res) => {
   const { transferType, amount, note } = req.body || {}
@@ -234,7 +274,7 @@ export const transferToDownline = asyncHandler(async (req, res) => {
   let ctx
   try {
     if (transferType === 'credit') {
-      // main_account has unlimited credit; others need creditRemaining
+      // main_account has unlimited credit (no deduction)
       if (sender.role !== 'main_account') {
         if ((sender.creditRemaining ?? 0) < amt)
           throw new ApiError(400, 'Insufficient credit remaining')
@@ -246,9 +286,12 @@ export const transferToDownline = asyncHandler(async (req, res) => {
         { session }
       )
     } else {
-      if (sender.balance < amt) throw new ApiError(400, 'Insufficient cash balance')
-      await User.updateOne({ _id: sender._id }, { $inc: { balance: -amt } }, { session })
-      await User.updateOne({ _id: target._id }, { $inc: { balance:  amt } }, { session })
+      // Cash: debit sender, credit target
+      if (sender.role !== 'main_account' && sender.balance < amt)
+        throw new ApiError(400, 'Insufficient cash balance')
+      if (sender.role !== 'main_account')
+        await User.updateOne({ _id: sender._id }, { $inc: { balance: -amt } }, { session })
+      await User.updateOne({ _id: target._id }, { $inc: { balance: amt } }, { session })
     }
 
     const [sAfter, tAfter] = await Promise.all([
@@ -276,35 +319,65 @@ export const transferToDownline = asyncHandler(async (req, res) => {
   res.status(201).json({ success: true, transaction: ctx[0] })
 })
 
-// POST /api/admin/users/:id/credit-withdraw  { amount, note }
-// Takes back unused credit from a user (reduces their creditRemaining)
+// ─────────────────────────────────────────────────────────
+// CREDIT / CASH WITHDRAW  (take back from user)
+// POST /api/admin/users/:id/credit-withdraw
+// body: { withdrawType: 'credit'|'cash', amount, note }
+//
+// credit withdraw → reduces creditReceived AND creditRemaining by amt
+//                   (only possible if amt <= creditRemaining i.e. unused credit)
+// cash   withdraw → reduces user's balance by amt
+// ─────────────────────────────────────────────────────────
 export const creditWithdraw = asyncHandler(async (req, res) => {
-  const { amount, note } = req.body || {}
+  const { withdrawType = 'credit', amount, note } = req.body || {}
   const amt = Number(amount)
-  if (!Number.isFinite(amt) || amt <= 0) throw new ApiError(400, 'Amount must be a positive number')
+
+  if (!['credit', 'cash'].includes(withdrawType))
+    throw new ApiError(400, 'withdrawType must be "credit" or "cash"')
+  if (!Number.isFinite(amt) || amt <= 0)
+    throw new ApiError(400, 'Amount must be a positive number')
 
   const target = await User.findById(req.params.id)
   if (!target) throw new ApiError(404, 'User not found')
-  if ((target.creditRemaining ?? 0) < amt)
-    throw new ApiError(400, 'User does not have enough credit remaining')
 
-  await User.updateOne(
-    { _id: target._id },
-    { $inc: { creditRemaining: -amt } }
-  )
+  if (withdrawType === 'credit') {
+    const avail = target.creditRemaining ?? 0
+    if (avail < amt)
+      throw new ApiError(400, `Only PKR ${avail.toLocaleString()} unused credit available to withdraw`)
 
-  const sender = await User.findById(req.user._id)
-  // If sender is not main_account, give credit back to them
-  if (sender && sender.role !== 'main_account') {
-    await User.updateOne({ _id: sender._id }, { $inc: { creditRemaining: amt } })
+    // Reduce both — credit is fully recalled, not just limit
+    await User.updateOne(
+      { _id: target._id },
+      { $inc: { creditReceived: -amt, creditRemaining: -amt } }
+    )
+
+    // If sender is not main_account, restore their creditRemaining
+    const sender = await User.findById(req.user._id)
+    if (sender && sender.role !== 'main_account') {
+      await User.updateOne({ _id: sender._id }, { $inc: { creditRemaining: amt } })
+    }
+  } else {
+    // Cash withdraw from user balance
+    if ((target.balance ?? 0) < amt)
+      throw new ApiError(400, `Only PKR ${(target.balance ?? 0).toLocaleString()} cash balance available`)
+
+    await User.updateOne(
+      { _id: target._id },
+      { $inc: { balance: -amt } }
+    )
   }
 
-  const tAfter = await User.findById(target._id).select('creditReceived creditRemaining balance').lean()
+  const tAfter = await User.findById(target._id)
+    .select('creditReceived creditRemaining balance').lean()
 
   const ctx = await CreditTransaction.create({
-    from: req.user._id, to: target._id,
-    type: 'credit', amount: -amt, note: note || 'Credit withdrawn by admin',
-    toCreditAfter: tAfter.creditRemaining,
+    from: target._id,            // direction: going from user back to admin
+    to:   req.user._id,
+    type: withdrawType,
+    amount: -amt,                // negative = withdrawal
+    note:   note || `${withdrawType} withdrawn by admin`,
+    toCreditAfter:    tAfter.creditRemaining,
+    toBalanceAfter:   tAfter.balance,
   })
 
   res.status(201).json({ success: true, transaction: ctx })
@@ -313,7 +386,7 @@ export const creditWithdraw = asyncHandler(async (req, res) => {
 // GET /api/admin/users/:id/credit-history
 export const creditHistory = asyncHandler(async (req, res) => {
   const page  = Math.max(1, parseInt(req.query.page, 10) || 1)
-  const limit = Math.min(50,  parseInt(req.query.limit, 10) || 20)
+  const limit = Math.min(50, parseInt(req.query.limit, 10) || 20)
   const id    = req.params.id
 
   const [items, total] = await Promise.all([
@@ -322,5 +395,6 @@ export const creditHistory = asyncHandler(async (req, res) => {
       .populate('from', 'username role').populate('to', 'username role').lean(),
     CreditTransaction.countDocuments({ $or: [{ from: id }, { to: id }] }),
   ])
+
   res.json({ success: true, items, page, pages: Math.ceil(total / limit), total })
 })

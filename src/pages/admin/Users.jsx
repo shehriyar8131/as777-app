@@ -4,10 +4,12 @@ import toast from 'react-hot-toast'
 import './um-extra.css'
 
 /* ── helpers ── */
-const fmtN = (n) => {
+const PKR = 'PKR '
+const fmtN = (n, currency = false) => {
   if (n === undefined || n === null) return '—'
   const abs = Math.abs(Math.round(n)).toLocaleString()
-  return n < 0 ? `-${abs}` : abs
+  const str = n < 0 ? `-${abs}` : abs
+  return currency ? PKR + str : str
 }
 const numCls = (n) => (!n ? '' : n < 0 ? 'neg' : 'pos')
 const fmtDate = (d) =>
@@ -49,11 +51,15 @@ export default function Users() {
      txKind: 'credit' | 'cash'
   */
   const [txModal,  setTxModal]  = useState(null)
-  const [txDir,    setTxDir]    = useState('deposit')   // deposit | withdraw
-  const [txKind,   setTxKind]   = useState('credit')    // credit  | cash
+  const [txDir,    setTxDir]    = useState('deposit')
+  const [txKind,   setTxKind]   = useState('credit')
   const [txAmount, setTxAmount] = useState('')
   const [txNote,   setTxNote]   = useState('')
   const [txBusy,   setTxBusy]   = useState(false)
+
+  /* delete confirm */
+  const [deleteModal, setDeleteModal] = useState(null)
+  const [deleteBusy,  setDeleteBusy]  = useState(false)
 
   /* ledger */
   const [ledgerModal, setLedgerModal] = useState(null)
@@ -149,40 +155,25 @@ export default function Users() {
     setTxAmount(''); setTxNote('')
   }
 
-  /* ── submit transfer ──
-   * deposit  credit  → creditReceived++, creditRemaining++
-   * deposit  cash    → user balance++
-   * withdraw credit  → creditRemaining-- (take back unused credit)
-   * withdraw cash    → user balance--
-   * main_account has unlimited credit (no deduction on sender side for credit)
-   */
+  /* ── submit transfer ── */
   const submitTransfer = async () => {
     const amt = Number(txAmount)
     if (!amt || amt <= 0) { toast.error('Enter a valid amount'); return }
     setTxBusy(true)
     try {
-      // For withdraw we use adjustBalance endpoint (negative amount)
-      // For deposit we use transfer endpoint
       let res
       if (txDir === 'deposit') {
+        // Send credit or cash TO user
         res = await authFetch(`/api/admin/users/${txModal._id}/transfer`, {
           method: 'POST',
           body: JSON.stringify({ transferType: txKind, amount: amt, note: txNote }),
         })
       } else {
-        // withdraw = take back: negative adjust for cash, negative credit for credit
-        if (txKind === 'cash') {
-          res = await authFetch(`/api/admin/users/${txModal._id}/adjust`, {
-            method: 'POST',
-            body: JSON.stringify({ amount: -amt, note: txNote || 'Cash withdraw by admin' }),
-          })
-        } else {
-          // credit withdraw = reduce creditRemaining
-          res = await authFetch(`/api/admin/users/${txModal._id}/credit-withdraw`, {
-            method: 'POST',
-            body: JSON.stringify({ amount: amt, note: txNote }),
-          })
-        }
+        // Withdraw credit or cash FROM user
+        res = await authFetch(`/api/admin/users/${txModal._id}/credit-withdraw`, {
+          method: 'POST',
+          body: JSON.stringify({ withdrawType: txKind, amount: amt, note: txNote }),
+        })
       }
       const d = await res.json()
       if (!d.success) throw new Error(d.message)
@@ -218,6 +209,21 @@ export default function Users() {
     } catch (err) { toast.error(err.message) }
   }
 
+  /* ── delete user ── */
+  const submitDelete = async () => {
+    setDeleteBusy(true)
+    try {
+      const r = await authFetch(`/api/admin/users/${deleteModal._id}`, { method: 'DELETE' })
+      const d = await r.json()
+      if (!d.success) throw new Error(d.message)
+      toast.success(`"${deleteModal.username}" deleted`)
+      setDeleteModal(null)
+      setUsers(prev => prev.filter(u => u._id !== deleteModal._id))
+      setTotal(t => t - 1)
+    } catch (err) { toast.error(err.message || 'Delete failed') }
+    finally { setDeleteBusy(false) }
+  }
+
   /* ══════════════════ RENDER ══════════════════ */
   return (
     <div className="users-root">
@@ -240,23 +246,23 @@ export default function Users() {
       <div className="um-stats-bar">
         <div className="um-stat">
           <div className="um-stat-label">Credit Received</div>
-          <div className="um-stat-val pos">{fmtN(totals.creditReceived)}</div>
+          <div className="um-stat-val pos">{fmtN(totals.creditReceived, true)}</div>
         </div>
         <div className="um-stat">
           <div className="um-stat-label">Credit Remaining</div>
-          <div className={`um-stat-val ${numCls(totals.creditRemaining)}`}>{fmtN(totals.creditRemaining)}</div>
+          <div className={`um-stat-val ${numCls(totals.creditRemaining)}`}>{fmtN(totals.creditRemaining, true)}</div>
         </div>
         <div className="um-stat">
           <div className="um-stat-label">Cash</div>
-          <div className={`um-stat-val ${numCls(totals.cash)}`}>{fmtN(totals.cash)}</div>
+          <div className={`um-stat-val ${numCls(totals.cash)}`}>{fmtN(totals.cash, true)}</div>
         </div>
         <div className="um-stat">
           <div className="um-stat-label">P/L Downline</div>
-          <div className={`um-stat-val ${numCls(totals.cash)}`}>{fmtN(totals.cash)}</div>
+          <div className={`um-stat-val ${numCls(totals.cash)}`}>{fmtN(totals.cash, true)}</div>
         </div>
         <div className="um-stat">
           <div className="um-stat-label">Balance UpLine</div>
-          <div className={`um-stat-val ${numCls(-(totals.balance??0))}`}>{fmtN(-(totals.balance??0))}</div>
+          <div className={`um-stat-val ${numCls(-(totals.balance??0))}`}>{fmtN(-(totals.balance??0), true)}</div>
         </div>
         <div className="um-stat">
           <div className="um-stat-label">Users</div>
@@ -338,12 +344,12 @@ export default function Users() {
 
                             {/* hidden on small screens */}
                             <td className="um-hide"><span className="um-type">{isAdmin ? 'Admin' : 'Bettor'}</span></td>
-                            <td className="um-hide"><span className={`um-num ${numCls(u.creditReceived)}`}>{fmtN(u.creditReceived)}</span></td>
-                            <td className="um-hide"><span className="um-num">{fmtN(u.balance)}</span></td>
-                            <td className="um-hide"><span className={`um-num ${numCls(u._cash)}`}>{fmtN(u._cash)}</span></td>
+                            <td className="um-hide"><span className={`um-num ${numCls(u.creditReceived)}`}>{fmtN(u.creditReceived, true)}</span></td>
+                            <td className="um-hide"><span className="um-num">{fmtN(u.balance, true)}</span></td>
+                            <td className="um-hide"><span className={`um-num ${numCls(u._cash)}`}>{fmtN(u._cash, true)}</span></td>
                             <td className="um-hide"><span className="um-num">{u.sharePercent ?? 0}</span></td>
-                            <td className="um-hide"><span className={`um-num ${numCls(u._exposure)}`}>{fmtN(u._exposure)}</span></td>
-                            <td className="um-hide"><span className={`um-num ${numCls(u._availableBalance)}`}>{fmtN(u._availableBalance)}</span></td>
+                            <td className="um-hide"><span className={`um-num ${numCls(u._exposure)}`}>{fmtN(u._exposure, true)}</span></td>
+                            <td className="um-hide"><span className={`um-num ${numCls(u._availableBalance)}`}>{fmtN(u._availableBalance, true)}</span></td>
 
                             {/* Options */}
                             <td>
@@ -360,6 +366,12 @@ export default function Users() {
                                 >
                                   {u.isActive ? 'A' : 'D'}
                                 </button>
+                                {!isAdmin && (
+                                  <button className="um-btn um-btn-del" title="Delete user"
+                                    onClick={() => setDeleteModal(u)}>
+                                    <i className="bi bi-trash-fill"></i>
+                                  </button>
+                                )}
                               </div>
                             </td>
                           </tr>
@@ -379,15 +391,15 @@ export default function Users() {
                                   </div>
                                   <div className="um-detail-item">
                                     <span className="um-detail-lbl">Credit</span>
-                                    <span className={`um-num ${numCls(u.creditReceived)}`}>{fmtN(u.creditReceived)}</span>
+                                    <span className={`um-num ${numCls(u.creditReceived)}`}>{fmtN(u.creditReceived, true)}</span>
                                   </div>
                                   <div className="um-detail-item">
                                     <span className="um-detail-lbl">Balance</span>
-                                    <span className="um-num">{fmtN(u.balance)}</span>
+                                    <span className="um-num">{fmtN(u.balance, true)}</span>
                                   </div>
                                   <div className="um-detail-item">
                                     <span className="um-detail-lbl">Client P/L</span>
-                                    <span className={`um-num ${numCls(u._cash)}`}>{fmtN(u._cash)}</span>
+                                    <span className={`um-num ${numCls(u._cash)}`}>{fmtN(u._cash, true)}</span>
                                   </div>
                                   <div className="um-detail-item">
                                     <span className="um-detail-lbl">Share %</span>
@@ -395,11 +407,11 @@ export default function Users() {
                                   </div>
                                   <div className="um-detail-item">
                                     <span className="um-detail-lbl">Exposure</span>
-                                    <span className={`um-num ${numCls(u._exposure)}`}>{fmtN(u._exposure)}</span>
+                                    <span className={`um-num ${numCls(u._exposure)}`}>{fmtN(u._exposure, true)}</span>
                                   </div>
                                   <div className="um-detail-item">
                                     <span className="um-detail-lbl">Avail. Bal</span>
-                                    <span className={`um-num ${numCls(u._availableBalance)}`}>{fmtN(u._availableBalance)}</span>
+                                    <span className={`um-num ${numCls(u._availableBalance)}`}>{fmtN(u._availableBalance, true)}</span>
                                   </div>
                                   <div className="um-detail-item">
                                     <span className="um-detail-lbl">Status</span>
@@ -411,7 +423,6 @@ export default function Users() {
                                     <span className="um-detail-lbl">Registered</span>
                                     <span style={{ fontSize:11, color:'#888' }}>{fmtDate(u.createdAt)}</span>
                                   </div>
-                                  {/* action buttons inside detail box too */}
                                   <div className="um-detail-item um-detail-actions">
                                     <button className="um-btn um-btn-c" onClick={() => openTransfer(u)}>C</button>
                                     <button className="um-btn um-btn-e" onClick={() => openEdit(u)}><i className="bi bi-pencil-fill"></i></button>
@@ -419,6 +430,11 @@ export default function Users() {
                                     <button className={`um-btn ${u.isActive ? 'um-btn-a' : 'um-btn-d'}`} onClick={() => toggleStatus(u)}>
                                       {u.isActive ? 'A' : 'D'}
                                     </button>
+                                    {!isAdmin && (
+                                      <button className="um-btn um-btn-del" onClick={() => setDeleteModal(u)}>
+                                        <i className="bi bi-trash-fill"></i>
+                                      </button>
+                                    )}
                                   </div>
                                 </div>
                               </td>
@@ -633,15 +649,15 @@ export default function Users() {
               <div className="users-tx-stats">
                 <div className="users-tx-stat">
                   <span>Credit Received</span>
-                  <span style={{ color:'#39ff14' }}>{fmtN(txModal.creditReceived)}</span>
+                  <span style={{ color:'#39ff14' }}>{fmtN(txModal.creditReceived, true)}</span>
                 </div>
                 <div className="users-tx-stat">
                   <span>Credit Remaining</span>
-                  <span style={{ color:'#ffd700' }}>{fmtN(txModal.creditRemaining)}</span>
+                  <span style={{ color:'#ffd700' }}>{fmtN(txModal.creditRemaining, true)}</span>
                 </div>
                 <div className="users-tx-stat">
                   <span>Cash Balance</span>
-                  <span style={{ color:'#5bc8f5' }}>{fmtN(txModal.balance)}</span>
+                  <span style={{ color:'#5bc8f5' }}>{fmtN(txModal.balance, true)}</span>
                 </div>
               </div>
             </div>
@@ -711,7 +727,7 @@ export default function Users() {
                               </td>
                               <td style={{ color:'#aaa' }}>{t.from?.username || '—'}</td>
                               <td style={{ color:'#aaa' }}>{t.to?.username   || '—'}</td>
-                              <td style={{ color:'#39ff14', fontWeight:700 }}>{fmtN(Math.abs(t.amount))}</td>
+                              <td style={{ color:'#39ff14', fontWeight:700 }}>{fmtN(Math.abs(t.amount), true)}</td>
                               <td style={{ color:'#555' }}>{t.note || '—'}</td>
                             </tr>
                           ))}
@@ -731,6 +747,53 @@ export default function Users() {
                   </button>
                 </div>
               )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ══════════ DELETE CONFIRM MODAL ══════════ */}
+      {deleteModal && (
+        <div className="users-modal-overlay" onClick={() => setDeleteModal(null)}>
+          <div className="users-modal" style={{ maxWidth:420 }} onClick={e => e.stopPropagation()}>
+            <div className="users-modal-header">
+              <div className="users-modal-title">
+                <div className="users-modal-icon" style={{ background:'#ff6b6b20', color:'#ff6b6b', borderColor:'#ff6b6b30' }}>
+                  <i className="bi bi-trash-fill"></i>
+                </div>
+                <div>
+                  <div style={{ fontWeight:800, fontSize:16, color:'#fff' }}>Delete User</div>
+                  <div style={{ fontSize:12, color:'#888', marginTop:2 }}>This action cannot be undone</div>
+                </div>
+              </div>
+              <button className="users-modal-close" onClick={() => setDeleteModal(null)}><i className="bi bi-x-lg"></i></button>
+            </div>
+            <div className="users-modal-body">
+              <div style={{
+                padding: '16px', borderRadius: '10px', background: '#ff6b6b10',
+                border: '1px solid #ff6b6b30', textAlign: 'center',
+              }}>
+                <i className="bi bi-exclamation-triangle-fill" style={{ color:'#ff6b6b', fontSize:32, display:'block', marginBottom:10 }}></i>
+                <div style={{ color:'#fff', fontWeight:700, fontSize:15, marginBottom:6 }}>
+                  Delete "{deleteModal.username}"?
+                </div>
+                <div style={{ color:'#888', fontSize:12 }}>
+                  All their transactions and credit history will also be deleted permanently.
+                </div>
+              </div>
+            </div>
+            <div className="users-modal-footer">
+              <button className="adm-btn-neutral" onClick={() => setDeleteModal(null)}>Cancel</button>
+              <button
+                className="users-create-btn"
+                disabled={deleteBusy}
+                onClick={submitDelete}
+                style={{ background:'linear-gradient(135deg,#ff6b6b,#9a1a1a)', boxShadow:'0 0 14px #ff6b6b30', color:'#fff' }}
+              >
+                {deleteBusy
+                  ? <><i className="bi bi-arrow-repeat adm-spin"></i> Deleting…</>
+                  : <><i className="bi bi-trash-fill"></i> Yes, Delete</>}
+              </button>
             </div>
           </div>
         </div>

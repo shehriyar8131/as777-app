@@ -7,6 +7,7 @@ import {
   rejectWithdraw,
   listUsers,
   toggleUserStatus,
+  deleteUser,
   adjustBalance,
   createUser,
   changeUserPassword,
@@ -30,6 +31,7 @@ router.patch('/withdraw/:id/reject',  rejectWithdraw)
 router.get('/users',                listUsers)
 router.post('/users/create',        createUser)
 router.patch('/users/:id/status',   toggleUserStatus)
+router.delete('/users/:id',         deleteUser)
 router.patch('/users/:id/password', changeUserPassword)
 router.post('/users/:id/adjust',    adjustBalance)
 router.post('/users/:id/transfer',       transferToDownline)
