@@ -1,95 +1,82 @@
 import { Fragment, useEffect, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import toast from 'react-hot-toast'
+import './um-extra.css'
 
 /* ── helpers ── */
+const fmtN = (n) => {
+  if (n === undefined || n === null) return '—'
+  const abs = Math.abs(Math.round(n)).toLocaleString()
+  return n < 0 ? `-${abs}` : abs
+}
+const numCls = (n) => (!n ? '' : n < 0 ? 'neg' : 'pos')
+
 const fmt = (d) =>
   new Date(d).toLocaleString('en-PK', {
     day: '2-digit', month: 'short', year: 'numeric',
     hour: '2-digit', minute: '2-digit', hour12: true,
   })
-const fmtNum = (n) => {
-  if (n === undefined || n === null) return '—'
-  const abs = Math.abs(n).toLocaleString()
-  return n < 0 ? `-${abs}` : abs
-}
-const numColor = (n) => (!n ? '#888' : n < 0 ? '#ff6b6b' : '#39ff14')
-
-/* ── role config ── */
-const ROLE_CFG = {
-  main_account: { label: 'Main Account', badgeCls: 'adm-badge-green',  icon: 'bi-star-fill',         dot: '#39ff14', name: '#39ff14' },
-  admin:        { label: 'Admin',        badgeCls: 'adm-badge-red',    icon: 'bi-shield-fill-check', dot: '#ff6b6b', name: '#ff6b6b' },
-  company:      { label: 'Company',      badgeCls: 'adm-badge-yellow', icon: 'bi-building',          dot: '#ffd700', name: '#ffd700' },
-  agent:        { label: 'Agent',        badgeCls: 'adm-badge-purple', icon: 'bi-person-badge-fill', dot: '#a78bfa', name: '#a78bfa' },
-  user:         { label: 'User',         badgeCls: 'adm-badge-blue',   icon: 'bi-person-fill',       dot: '#5bc8f5', name: '#fff'    },
-}
-const cfg = (role) => ROLE_CFG[role] || ROLE_CFG.user
-
-/* ── Share pill ── */
-function SharePill({ role, share }) {
-  if (role === 'main_account') return <span className="share-pill share-main"><i className="bi bi-graph-up-arrow"></i> 100%</span>
-  if (role === 'company')      return <span className="share-pill share-company"><i className="bi bi-pie-chart-fill"></i> {share ?? 0}%</span>
-  if (role === 'agent')        return <span className="share-pill share-agent"><i className="bi bi-pie-chart-fill"></i> {share ?? 0}%</span>
-  return <span style={{ color: '#333' }}>—</span>
-}
 
 /* ════════════════════════════════════════════════════════ */
 export default function Users() {
-  const { authFetch, user } = useOutletContext()
-  const viewerRole   = user?.role || 'user'
-  const isScoped     = ['company', 'agent'].includes(viewerRole)
-  const canMakeAgent = ['company', 'admin', 'main_account'].includes(viewerRole)
-  const canMakeComp  = ['admin', 'main_account'].includes(viewerRole)
-  const canMakeAdmin = ['admin', 'main_account'].includes(viewerRole)
-  // only non-user roles can transfer credit/cash; user role cannot access panel
-  const canTransfer  = !['user'].includes(viewerRole)
+  const { authFetch, user: viewer } = useOutletContext()
 
   const [users,   setUsers]  = useState([])
   const [page,    setPage]   = useState(1)
   const [pages,   setPages]  = useState(1)
   const [total,   setTotal]  = useState(0)
+  const [totals,  setTotals] = useState({})
   const [busy,    setBusy]   = useState(true)
   const [search,  setSearch] = useState('')
-  const [drill,   setDrill]  = useState(null)
-  const [expId,   setExpId]  = useState(null)   // expanded row (mobile)
+  const [srchTmp, setSrchTmp]= useState('')
 
-  /* new account modal */
+  /* new user modal */
   const [newModal,  setNewModal]  = useState(false)
-  const [newForm,   setNewForm]   = useState({ username:'', password:'', phone:'', accountType:'user', sharePercent:'' })
+  const [newForm,   setNewForm]   = useState({ username:'', password:'', phone:'', sharePercent:'' })
   const [showNewPw, setShowNewPw] = useState(false)
   const [newBusy,   setNewBusy]   = useState(false)
 
   /* edit modal */
   const [editModal,  setEditModal]  = useState(null)
   const [editPw,     setEditPw]     = useState('')
+  const [editShare,  setEditShare]  = useState('')
   const [showEditPw, setShowEditPw] = useState(false)
   const [editActive, setEditActive] = useState(true)
   const [editBusy,   setEditBusy]   = useState(false)
 
-  /* credit/cash transfer modal */
-  const [txModal,  setTxModal]  = useState(null)   // the target user object
+  /* credit/cash (C) modal */
+  const [txModal,  setTxModal]  = useState(null)
   const [txType,   setTxType]   = useState('credit')
   const [txAmount, setTxAmount] = useState('')
   const [txNote,   setTxNote]   = useState('')
   const [txBusy,   setTxBusy]   = useState(false)
 
+  /* ledger modal */
+  const [ledgerModal,  setLedgerModal]  = useState(null)
+  const [ledgerItems,  setLedgerItems]  = useState([])
+  const [ledgerBusy,   setLedgerBusy]   = useState(false)
+  const [ledgerPage,   setLedgerPage]   = useState(1)
+  const [ledgerPages,  setLedgerPages]  = useState(1)
+
+  /* mobile expand */
+  const [expId, setExpId] = useState(null)
+
   /* ── load ── */
-  const load = async (p = page) => {
+  const load = async (p = page, q = search) => {
     setBusy(true)
     try {
-      const q = drill ? `&company=${drill._id}` : ''
-      const res  = await authFetch(`/api/admin/users?page=${p}&limit=20${q}`)
+      const res  = await authFetch(`/api/admin/users?page=${p}&limit=50${q ? `&search=${encodeURIComponent(q)}` : ''}`)
       const data = await res.json()
-      setUsers(data.users || [])
-      setPages(data.pages || 1)
-      setTotal(data.total || 0)
+      setUsers(data.users   || [])
+      setPages(data.pages   || 1)
+      setTotal(data.total   || 0)
+      setTotals(data.totals || {})
     } catch { toast.error('Load failed') }
     finally { setBusy(false) }
   }
-  useEffect(() => { load() }, [page, drill]) // eslint-disable-line
+  useEffect(() => { load() }, [page, search]) // eslint-disable-line
 
-  const openDownline = (u) => { setDrill(u); setPage(1) }
-  const backToMain   = ()  => { setDrill(null); setPage(1) }
+  const doSearch = () => { setSearch(srchTmp); setPage(1) }
 
   /* ── create ── */
   const submitNew = async (e) => {
@@ -97,56 +84,64 @@ export default function Users() {
     if (!newForm.username || !newForm.password) { toast.error('Username & password required'); return }
     if (newForm.password.length < 6)             { toast.error('Password min 6 chars'); return }
     if (!newForm.phone || !/^[0-9]{10,15}$/.test(newForm.phone.trim())) {
-      toast.error('WhatsApp number required (10-15 digits)'); return
-    }
-    if (['company','agent'].includes(newForm.accountType)) {
-      const s = Number(newForm.sharePercent)
-      if (!newForm.sharePercent || isNaN(s) || s < 0 || s > 100) { toast.error('Enter share % 0-100'); return }
+      toast.error('WhatsApp required (10-15 digits)'); return
     }
     setNewBusy(true)
     try {
       const res  = await authFetch('/api/admin/users/create', {
         method: 'POST',
         body: JSON.stringify({
-          username: newForm.username.trim(), password: newForm.password,
-          phone: newForm.phone.trim(), accountType: newForm.accountType,
-          sharePercent: ['company','agent'].includes(newForm.accountType) ? Number(newForm.sharePercent) : 0,
+          username:     newForm.username.trim(),
+          password:     newForm.password,
+          phone:        newForm.phone.trim(),
+          sharePercent: Number(newForm.sharePercent) || 0,
         }),
       })
       const data = await res.json()
       if (!data.success) throw new Error(data.message)
-      toast.success(`Account created: ${data.user.username}`)
+      toast.success(`User created: ${data.user.username}`)
       setNewModal(false)
-      setNewForm({ username:'', password:'', phone:'', accountType:'user', sharePercent:'' })
-      setPage(1); load(1)
+      setNewForm({ username:'', password:'', phone:'', sharePercent:'' })
+      setPage(1); load(1, search)
     } catch (err) { toast.error(err.message || 'Failed') }
     finally { setNewBusy(false) }
   }
 
   /* ── edit ── */
-  const openEdit = (u) => { setEditModal(u); setEditPw(''); setEditActive(u.isActive); setShowEditPw(false) }
+  const openEdit = (u) => {
+    setEditModal(u); setEditPw(''); setEditShare(u.sharePercent ?? 0)
+    setEditActive(u.isActive); setShowEditPw(false)
+  }
   const submitEdit = async () => {
     setEditBusy(true)
     try {
       if (editPw) {
         if (editPw.length < 6) { toast.error('Password min 6 chars'); setEditBusy(false); return }
-        const r = await authFetch(`/api/admin/users/${editModal._id}/password`, { method:'PATCH', body: JSON.stringify({ newPassword: editPw }) })
+        const r = await authFetch(`/api/admin/users/${editModal._id}/password`, {
+          method:'PATCH', body: JSON.stringify({ newPassword: editPw }),
+        })
         const d = await r.json()
         if (!d.success) throw new Error(d.message)
       }
       if (editActive !== editModal.isActive) {
-        const r = await authFetch(`/api/admin/users/${editModal._id}/status`, { method:'PATCH', body: JSON.stringify({ isActive: editActive }) })
+        const r = await authFetch(`/api/admin/users/${editModal._id}/status`, {
+          method:'PATCH', body: JSON.stringify({ isActive: editActive }),
+        })
         const d = await r.json()
         if (!d.success) throw new Error(d.message)
       }
       toast.success('User updated ✓')
-      setUsers(prev => prev.map(u => u._id === editModal._id ? { ...u, isActive: editActive } : u))
+      setUsers(prev => prev.map(u =>
+        u._id === editModal._id
+          ? { ...u, isActive: editActive, sharePercent: Number(editShare) || u.sharePercent }
+          : u
+      ))
       setEditModal(null)
     } catch (err) { toast.error(err.message || 'Failed') }
     finally { setEditBusy(false) }
   }
 
-  /* ── credit / cash transfer ── */
+  /* ── credit/cash transfer ── */
   const openTransfer = (u) => { setTxModal(u); setTxType('credit'); setTxAmount(''); setTxNote('') }
   const submitTransfer = async () => {
     const amt = Number(txAmount)
@@ -159,266 +154,242 @@ export default function Users() {
       })
       const data = await res.json()
       if (!data.success) throw new Error(data.message)
-      toast.success(`${txType === 'credit' ? 'Credit' : 'Cash'} transferred ✓`)
+      toast.success(`${txType === 'credit' ? 'Credit' : 'Cash'} sent ✓`)
       setTxModal(null)
-      load(page)
+      load(page, search)
     } catch (err) { toast.error(err.message || 'Transfer failed') }
     finally { setTxBusy(false) }
   }
 
-  const filtered = search
-    ? users.filter(u =>
-        u.username.toLowerCase().includes(search.toLowerCase()) ||
-        (u.phone || '').includes(search) ||
-        u._id.toString().includes(search))
-    : users
+  /* ── ledger ── */
+  const openLedger = async (u, p = 1) => {
+    setLedgerModal(u); setLedgerBusy(true); setLedgerPage(p)
+    try {
+      const res  = await authFetch(`/api/admin/users/${u._id}/credit-history?page=${p}&limit=20`)
+      const data = await res.json()
+      setLedgerItems(data.items || [])
+      setLedgerPages(data.pages || 1)
+    } catch { toast.error('Ledger load failed') }
+    finally { setLedgerBusy(false) }
+  }
 
   /* ══════════════════ RENDER ══════════════════ */
   return (
     <div className="users-root">
 
-      {/* Header */}
+      {/* ── Header ── */}
       <div className="adm-page-header">
         <h1 className="adm-page-title">
-          {drill
-            ? <><i className="bi bi-building" style={{ color:'#ffd700' }}></i> {drill.username} — Downline</>
-            : <><i className="bi bi-people-fill" style={{ color:'#39ff14' }}></i> User Management</>}
+          <i className="bi bi-funnel-fill" style={{ color:'#39ff14' }}></i>
+          {viewer?.username} — Clients List
           <span className="adm-count-badge">{total}</span>
         </h1>
         <div style={{ display:'flex', gap:10, flexWrap:'wrap' }}>
-          {drill && (
-            <button className="adm-refresh-btn" style={{ color:'#39ff14' }} onClick={backToMain}>
-              <i className="bi bi-arrow-left"></i> Back to Main
-            </button>
-          )}
-          <button className="adm-refresh-btn" onClick={() => load(page)} disabled={busy}>
-            <i className={`bi bi-arrow-clockwise${busy ? ' adm-spin' : ''}`}></i> Refresh
+          <button className="adm-refresh-btn" onClick={() => load(page, search)} disabled={busy}>
+            <i className={`bi bi-arrow-clockwise${busy?' adm-spin':''}`}></i> Refresh
           </button>
-          {!drill && (
-            <button className="users-new-btn" onClick={() => setNewModal(true)}>
-              <i className="bi bi-plus-lg"></i> New Account
-            </button>
-          )}
         </div>
       </div>
 
-      {/* Search */}
-      <div className="users-search-wrap">
-        <i className="bi bi-search users-search-icon"></i>
-        <input className="users-search-input" placeholder="Search username, WhatsApp or ID…"
-          value={search} onChange={e => setSearch(e.target.value)} />
+      {/* ── Summary stats bar (pic row 1) ── */}
+      <div className="um-stats-bar">
+        <div className="um-stat">
+          <div className="um-stat-label">Credit Received</div>
+          <div className="um-stat-val pos">{fmtN(totals.creditReceived)}</div>
+        </div>
+        <div className="um-stat">
+          <div className="um-stat-label">Credit Remaining</div>
+          <div className={`um-stat-val ${numCls(totals.creditRemaining)}`}>{fmtN(totals.creditRemaining)}</div>
+        </div>
+        <div className="um-stat">
+          <div className="um-stat-label">Cash</div>
+          <div className={`um-stat-val ${numCls(totals.cash)}`}>{fmtN(totals.cash)}</div>
+        </div>
+        <div className="um-stat">
+          <div className="um-stat-label">P/L Downline</div>
+          <div className={`um-stat-val ${numCls(totals.cash)}`}>{fmtN(totals.cash)}</div>
+        </div>
+        <div className="um-stat">
+          <div className="um-stat-label">Balance UpLine</div>
+          <div className={`um-stat-val ${numCls(-(totals.balance ?? 0))}`}>{fmtN(-(totals.balance ?? 0))}</div>
+        </div>
+        <div className="um-stat">
+          <div className="um-stat-label">Users</div>
+          <div className="um-stat-val">{total}</div>
+        </div>
       </div>
 
-      {/* ── Stats table (Credit Received / Remaining / Cash / P&L / Balance Upline / Users) ── */}
+      {/* ── Search + New User + Legend ── */}
+      <div className="um-toolbar">
+        <div style={{ display:'flex', gap:8, alignItems:'center' }}>
+          <button className="users-new-btn" onClick={() => setNewModal(true)}>
+            <i className="bi bi-plus-lg"></i> New User
+          </button>
+        </div>
+        {/* search */}
+        <div className="um-search-row">
+          <input className="um-search-input" placeholder="Username" value={srchTmp}
+            onChange={e => setSrchTmp(e.target.value)}
+            onKeyDown={e => e.key === 'Enter' && doSearch()} />
+          <button className="um-search-btn" onClick={doSearch}>
+            <i className="bi bi-search"></i> Search
+          </button>
+        </div>
+        {/* legend */}
+        <div className="um-legend">
+          <span className="um-leg um-leg-c">C</span><span>Cash/Credit</span>
+          <span className="um-leg um-leg-e"><i className="bi bi-pencil-fill"></i></span><span>Edit</span>
+          <span className="um-leg um-leg-l">L</span><span>Ledger</span>
+          <span className="um-leg um-leg-a">A</span><span>Active</span>
+          <span className="um-leg um-leg-d">D</span><span>InActive</span>
+        </div>
+      </div>
+
+      {/* ── Table ── */}
       {busy
         ? <div className="adm-loading"><i className="bi bi-arrow-repeat adm-spin"></i></div>
-        : filtered.length === 0
+        : users.length === 0
           ? <div className="adm-empty"><i className="bi bi-inbox"></i><span>No users found</span></div>
           : (
             <>
-              {/* ── Main table ── */}
-              <div className="adm-table-wrap">
-                <table className="adm-table">
+              <div className="um-table-wrap">
+                <table className="um-table">
                   <thead>
                     <tr>
-                      <th className="users-expand-col"></th>
-                      <th className="hide-sm">#</th>
+                      <th className="um-exp-col"></th>
                       <th>Username</th>
-                      {/* credit columns — hidden for user role viewer */}
-                      {canTransfer && <>
-                        <th className="hide-sm cr-col cr-received">Credit Received</th>
-                        <th className="hide-sm cr-col cr-remaining">Credit Remaining</th>
-                        <th className="hide-sm cr-col cr-cash">Cash</th>
-                        <th className="hide-sm cr-col cr-pl">P/L Downline</th>
-                        <th className="hide-sm cr-col cr-upline">Balance UpLine</th>
-                        <th className="hide-sm cr-col cr-users">Users</th>
-                      </>}
-                      <th className="hide-sm">Type</th>
-                      {!isScoped && <th className="hide-md">Share</th>}
-                      <th className="hide-sm">Status</th>
-                      <th className="hide-sm">Actions</th>
+                      <th>Type</th>
+                      <th>Credit</th>
+                      <th>Balance</th>
+                      <th>Client (P/L)</th>
+                      <th>Share</th>
+                      <th>Exposure</th>
+                      <th>Available Balance</th>
+                      <th>Options</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {filtered.map((u, idx) => {
-                      const r      = cfg(u.role)
-                      const isMain = u.role === 'main_account'
-                      const drillable = !isScoped && ['company','agent'].includes(u.role)
-                      const open   = expId === u._id
-
+                    {users.map((u) => {
+                      const open = expId === u._id
+                      const isAdmin = ['admin','main_account'].includes(u.role)
                       return (
                         <Fragment key={u._id}>
-                          <tr className={isMain ? 'users-main-row' : ''}>
-
-                            {/* expand (mobile) */}
-                            <td className="users-expand-col">
+                          <tr>
+                            {/* expand btn (mobile) */}
+                            <td className="um-exp-col">
                               <button type="button"
-                                className={`users-expand-btn${open ? ' open' : ''}`}
+                                className={`users-expand-btn${open?' open':''}`}
                                 onClick={() => setExpId(open ? null : u._id)}>
                                 <i className="bi bi-info-circle-fill"></i>
                               </button>
                             </td>
 
-                            {/* # */}
-                            <td className="hide-sm" style={{ color:'#444', fontSize:12 }}>
-                              {(page-1)*20+idx+1}
-                            </td>
-
-                            {/* Username */}
+                            {/* Username — green if admin */}
                             <td>
-                              <div className="users-name-cell">
-                                <span className="users-role-dot"
-                                  style={{ background:r.dot, boxShadow:`0 0 6px ${r.dot}` }}></span>
-                                {drillable ? (
-                                  <button type="button" className="users-drill-link"
-                                    style={{ color: r.name }} onClick={() => openDownline(u)}>
-                                    {u.username}<i className="bi bi-chevron-right"></i>
-                                  </button>
-                                ) : (
-                                  <span style={{ fontWeight:700, color: isMain ? '#39ff14' : r.name }}>
-                                    {u.username}
-                                  </span>
-                                )}
-                                {isMain && <span className="users-main-tag"><i className="bi bi-star-fill"></i> Main</span>}
-                              </div>
+                              <span className={`um-uname${isAdmin?' um-uname-admin':''}`}>
+                                {u.username}
+                              </span>
                             </td>
-
-                            {/* Credit / Cash columns */}
-                            {canTransfer && <>
-                              <td className="hide-sm cr-col" style={{ color:'#39ff14', fontWeight:700 }}>
-                                {fmtNum(u.creditReceived)}
-                              </td>
-                              <td className="hide-sm cr-col" style={{ color: numColor(u.creditRemaining) }}>
-                                {fmtNum(u.creditRemaining)}
-                              </td>
-                              <td className="hide-sm cr-col" style={{ color: numColor(u._cash) }}>
-                                {fmtNum(u._cash)}
-                              </td>
-                              <td className="hide-sm cr-col" style={{ color: numColor(u._plDownline) }}>
-                                {fmtNum(u._plDownline)}
-                              </td>
-                              <td className="hide-sm cr-col" style={{ color: numColor(u._balUpline) }}>
-                                {fmtNum(u._balUpline)}
-                              </td>
-                              <td className="hide-sm cr-col" style={{ color:'#5bc8f5', fontWeight:700 }}>
-                                {u._downlineUsers ?? 0}
-                              </td>
-                            </>}
 
                             {/* Type */}
-                            <td className="hide-sm">
-                              <span className={`adm-badge ${r.badgeCls}`}>
-                                <i className={`bi ${r.icon}`} style={{ marginRight:4 }}></i>{r.label}
-                              </span>
-                            </td>
+                            <td><span className="um-type">{isAdmin ? 'Admin' : 'Bettor'}</span></td>
+
+                            {/* Credit */}
+                            <td><span className={`um-num ${numCls(u.creditReceived)}`}>{fmtN(u.creditReceived)}</span></td>
+
+                            {/* Balance */}
+                            <td><span className="um-num">{fmtN(u.balance)}</span></td>
+
+                            {/* Client P/L */}
+                            <td><span className={`um-num ${numCls(u._cash)}`}>{fmtN(u._cash)}</span></td>
 
                             {/* Share */}
-                            {!isScoped && (
-                              <td className="hide-md"><SharePill role={u.role} share={u.sharePercent} /></td>
-                            )}
+                            <td><span className="um-num">{u.sharePercent ?? 0}</span></td>
 
-                            {/* Status */}
-                            <td className="hide-sm">
-                              <span className={`adm-badge ${u.isActive ? 'adm-badge-green' : 'adm-badge-red'}`}>
-                                <i className="bi bi-circle-fill" style={{ fontSize:7, marginRight:5 }}></i>
-                                {u.isActive ? 'Active' : 'Inactive'}
-                              </span>
-                            </td>
+                            {/* Exposure */}
+                            <td><span className={`um-num ${numCls(u._exposure)}`}>{fmtN(u._exposure)}</span></td>
 
-                            {/* Actions: Edit + C (transfer) buttons */}
-                            <td className="hide-sm">
-                              {isMain ? (
-                                <span style={{ color:'#333', fontSize:12 }}>—</span>
-                              ) : (
-                                <div style={{ display:'flex', gap:6 }}>
-                                  <button className="users-edit-btn" title="Edit" onClick={() => openEdit(u)}>
-                                    <i className="bi bi-pencil-fill"></i>
-                                  </button>
-                                  {canTransfer && (
-                                    <button className="users-credit-btn" title="Transfer Credit / Cash"
-                                      onClick={() => openTransfer(u)}>
-                                      C
-                                    </button>
-                                  )}
-                                </div>
-                              )}
+                            {/* Available Balance */}
+                            <td><span className={`um-num ${numCls(u._availableBalance)}`}>{fmtN(u._availableBalance)}</span></td>
+
+                            {/* Options: C  Edit  L  A/D */}
+                            <td>
+                              <div className="um-options">
+                                <button className="um-btn um-btn-c" title="Cash / Credit" onClick={() => openTransfer(u)}>C</button>
+                                <button className="um-btn um-btn-e" title="Edit" onClick={() => openEdit(u)}>
+                                  <i className="bi bi-pencil-fill"></i>
+                                </button>
+                                <button className="um-btn um-btn-l" title="Ledger" onClick={() => openLedger(u)}>L</button>
+                                <button
+                                  className={`um-btn ${u.isActive ? 'um-btn-a' : 'um-btn-d'}`}
+                                  title={u.isActive ? 'Active (click to deactivate)' : 'Inactive (click to activate)'}
+                                  onClick={async () => {
+                                    try {
+                                      const r = await authFetch(`/api/admin/users/${u._id}/status`, {
+                                        method:'PATCH', body: JSON.stringify({ isActive: !u.isActive }),
+                                      })
+                                      const d = await r.json()
+                                      if (!d.success) throw new Error(d.message)
+                                      setUsers(prev => prev.map(x => x._id === u._id ? { ...x, isActive: !u.isActive } : x))
+                                      toast.success(u.isActive ? 'User deactivated' : 'User activated')
+                                    } catch (err) { toast.error(err.message) }
+                                  }}>
+                                  {u.isActive ? 'A' : 'D'}
+                                </button>
+                              </div>
                             </td>
                           </tr>
 
                           {/* Mobile detail box */}
                           {open && (
                             <tr className="users-detail-row">
-                              <td colSpan={20}>
+                              <td colSpan={10}>
                                 <div className="users-detail-box">
                                   <div className="users-detail-item">
-                                    <span className="users-detail-label">Account ID</span>
-                                    <span className="users-id-cell">{u._id.toString().slice(-8).toUpperCase()}</span>
-                                  </div>
-                                  <div className="users-detail-item">
                                     <span className="users-detail-label">WhatsApp</span>
-                                    <span style={{ display:'flex', alignItems:'center', gap:5, color:'#ccc' }}>
-                                      <i className="bi bi-whatsapp" style={{ color:'#25d366' }}></i>
-                                      {u.phone || '—'}
-                                    </span>
+                                    <span style={{ color:'#ccc' }}>{u.phone || '—'}</span>
                                   </div>
                                   <div className="users-detail-item">
-                                    <span className="users-detail-label">Type</span>
-                                    <span className={`adm-badge ${r.badgeCls}`}>
-                                      <i className={`bi ${r.icon}`} style={{ marginRight:4 }}></i>{r.label}
-                                    </span>
+                                    <span className="users-detail-label">Credit</span>
+                                    <span className={`um-num ${numCls(u.creditReceived)}`}>{fmtN(u.creditReceived)}</span>
                                   </div>
-                                  {!isScoped && (
-                                    <div className="users-detail-item">
-                                      <span className="users-detail-label">Share</span>
-                                      <SharePill role={u.role} share={u.sharePercent} />
-                                    </div>
-                                  )}
-                                  {canTransfer && <>
-                                    <div className="users-detail-item">
-                                      <span className="users-detail-label">Credit Received</span>
-                                      <span style={{ color:'#39ff14', fontWeight:700 }}>{fmtNum(u.creditReceived)}</span>
-                                    </div>
-                                    <div className="users-detail-item">
-                                      <span className="users-detail-label">Credit Remaining</span>
-                                      <span style={{ color: numColor(u.creditRemaining), fontWeight:700 }}>{fmtNum(u.creditRemaining)}</span>
-                                    </div>
-                                    <div className="users-detail-item">
-                                      <span className="users-detail-label">Cash</span>
-                                      <span style={{ color: numColor(u._cash) }}>{fmtNum(u._cash)}</span>
-                                    </div>
-                                    <div className="users-detail-item">
-                                      <span className="users-detail-label">P/L Downline</span>
-                                      <span style={{ color: numColor(u._plDownline) }}>{fmtNum(u._plDownline)}</span>
-                                    </div>
-                                    <div className="users-detail-item">
-                                      <span className="users-detail-label">Balance UpLine</span>
-                                      <span style={{ color: numColor(u._balUpline) }}>{fmtNum(u._balUpline)}</span>
-                                    </div>
-                                    <div className="users-detail-item">
-                                      <span className="users-detail-label">Downline Users</span>
-                                      <span style={{ color:'#5bc8f5', fontWeight:700 }}>{u._downlineUsers ?? 0}</span>
-                                    </div>
-                                  </>}
+                                  <div className="users-detail-item">
+                                    <span className="users-detail-label">Balance</span>
+                                    <span className="um-num">{fmtN(u.balance)}</span>
+                                  </div>
+                                  <div className="users-detail-item">
+                                    <span className="users-detail-label">Client P/L</span>
+                                    <span className={`um-num ${numCls(u._cash)}`}>{fmtN(u._cash)}</span>
+                                  </div>
+                                  <div className="users-detail-item">
+                                    <span className="users-detail-label">Share</span>
+                                    <span className="um-num">{u.sharePercent ?? 0}</span>
+                                  </div>
+                                  <div className="users-detail-item">
+                                    <span className="users-detail-label">Exposure</span>
+                                    <span className={`um-num ${numCls(u._exposure)}`}>{fmtN(u._exposure)}</span>
+                                  </div>
+                                  <div className="users-detail-item">
+                                    <span className="users-detail-label">Available Bal</span>
+                                    <span className={`um-num ${numCls(u._availableBalance)}`}>{fmtN(u._availableBalance)}</span>
+                                  </div>
                                   <div className="users-detail-item">
                                     <span className="users-detail-label">Status</span>
-                                    <span className={`adm-badge ${u.isActive ? 'adm-badge-green' : 'adm-badge-red'}`}>
+                                    <span className={`adm-badge ${u.isActive?'adm-badge-green':'adm-badge-red'}`}>
                                       {u.isActive ? 'Active' : 'Inactive'}
                                     </span>
                                   </div>
                                   <div className="users-detail-item">
-                                    <span className="users-detail-label">Created</span>
+                                    <span className="users-detail-label">Registered</span>
                                     <span style={{ fontSize:11, color:'#888' }}>{fmt(u.createdAt)}</span>
                                   </div>
-                                  {!isMain && (
-                                    <div className="users-detail-item" style={{ flexDirection:'row', gap:8 }}>
-                                      <button className="users-edit-btn" onClick={() => openEdit(u)}>
-                                        <i className="bi bi-pencil-fill"></i>
-                                      </button>
-                                      {canTransfer && (
-                                        <button className="users-credit-btn" onClick={() => openTransfer(u)}>C</button>
-                                      )}
+                                  <div className="users-detail-item" style={{ gridColumn:'1/-1' }}>
+                                    <div className="um-options">
+                                      <button className="um-btn um-btn-c" onClick={() => openTransfer(u)}>C</button>
+                                      <button className="um-btn um-btn-e" onClick={() => openEdit(u)}><i className="bi bi-pencil-fill"></i></button>
+                                      <button className="um-btn um-btn-l" onClick={() => openLedger(u)}>L</button>
                                     </div>
-                                  )}
+                                  </div>
                                 </div>
                               </td>
                             </tr>
@@ -444,7 +415,7 @@ export default function Users() {
           )
       }
 
-      {/* ══════════ NEW ACCOUNT MODAL ══════════ */}
+      {/* ══════════ NEW USER MODAL ══════════ */}
       {newModal && (
         <div className="users-modal-overlay" onClick={() => setNewModal(false)}>
           <div className="users-modal" onClick={e => e.stopPropagation()}>
@@ -452,47 +423,20 @@ export default function Users() {
               <div className="users-modal-title">
                 <div className="users-modal-icon"><i className="bi bi-person-plus-fill"></i></div>
                 <div>
-                  <div style={{ fontWeight:800, fontSize:16, color:'#fff' }}>Create New Account</div>
-                  <div style={{ fontSize:12, color:'#555', marginTop:2 }}>Fill in the details below</div>
+                  <div style={{ fontWeight:800, fontSize:16, color:'#fff' }}>New User</div>
+                  <div style={{ fontSize:12, color:'#555', marginTop:2 }}>Create a user account</div>
                 </div>
               </div>
               <button className="users-modal-close" onClick={() => setNewModal(false)}><i className="bi bi-x-lg"></i></button>
             </div>
             <form onSubmit={submitNew} autoComplete="off" noValidate>
               <div className="users-modal-body">
-                <div className="users-field-label">Account Type</div>
-                <div className="users-type-toggle" style={{ gridTemplateColumns: canMakeAdmin ? '1fr 1fr' : canMakeAgent ? '1fr 1fr' : '1fr' }}>
-                  <button type="button" className={`users-type-btn${newForm.accountType==='user'?' active-user':''}`}
-                    onClick={() => setNewForm(f=>({...f,accountType:'user',sharePercent:''}))}>
-                    <i className="bi bi-person-fill"></i> User
-                  </button>
-                  {canMakeAgent && (
-                    <button type="button" className={`users-type-btn${newForm.accountType==='agent'?' active-agent':''}`}
-                      onClick={() => setNewForm(f=>({...f,accountType:'agent'}))}>
-                      <i className="bi bi-person-badge-fill"></i> Agent
-                    </button>
-                  )}
-                  {canMakeComp && (
-                    <button type="button" className={`users-type-btn${newForm.accountType==='company'?' active-company':''}`}
-                      onClick={() => setNewForm(f=>({...f,accountType:'company'}))}>
-                      <i className="bi bi-building"></i> Company
-                    </button>
-                  )}
-                  {canMakeAdmin && (
-                    <button type="button" className={`users-type-btn${newForm.accountType==='admin'?' active-admin':''}`}
-                      onClick={() => setNewForm(f=>({...f,accountType:'admin',sharePercent:''}))}>
-                      <i className="bi bi-shield-fill-check"></i> Admin
-                    </button>
-                  )}
-                </div>
-
-                <div className="users-field-label" style={{ marginTop:18 }}>Username</div>
+                <div className="users-field-label">Username</div>
                 <div className="adm-field">
                   <i className="bi bi-person-fill adm-field-icon"></i>
                   <input className="adm-input" type="text" placeholder="Enter username"
                     value={newForm.username} onChange={e=>setNewForm(f=>({...f,username:e.target.value}))} autoComplete="new-password" />
                 </div>
-
                 <div className="users-field-label">Password</div>
                 <div className="adm-field">
                   <i className="bi bi-lock-fill adm-field-icon"></i>
@@ -502,32 +446,26 @@ export default function Users() {
                     <i className={`bi bi-eye${showNewPw?'':'-slash'}`}></i>
                   </button>
                 </div>
-
                 <div className="users-field-label">
-                  WhatsApp Number <span style={{ color:'#ff6b6b', textTransform:'none' }}>*</span>
+                  WhatsApp <span style={{ color:'#ff6b6b', textTransform:'none' }}>*</span>
                 </div>
                 <div className="adm-field">
                   <i className="bi bi-whatsapp adm-field-icon" style={{ color:'#25d366' }}></i>
                   <input className="adm-input" type="tel" placeholder="e.g. 03001234567"
                     value={newForm.phone} onChange={e=>setNewForm(f=>({...f,phone:e.target.value}))} />
                 </div>
-
-                {['company','agent'].includes(newForm.accountType) && (
-                  <>
-                    <div className="users-field-label" style={{ marginTop:2 }}>Downline Share %</div>
-                    <div className="adm-field">
-                      <i className="bi bi-pie-chart-fill adm-field-icon" style={{ color:'#ffd700' }}></i>
-                      <input className="adm-input" type="number" min="0" max="100" placeholder="e.g. 30"
-                        value={newForm.sharePercent} onChange={e=>setNewForm(f=>({...f,sharePercent:e.target.value}))} />
-                      <span style={{ color:'#ffd700', fontWeight:800, paddingRight:10, fontSize:16 }}>%</span>
-                    </div>
-                  </>
-                )}
+                <div className="users-field-label">Share % <span style={{ color:'#555', textTransform:'none' }}>(optional)</span></div>
+                <div className="adm-field">
+                  <i className="bi bi-pie-chart-fill adm-field-icon" style={{ color:'#ffd700' }}></i>
+                  <input className="adm-input" type="number" min="0" max="100" placeholder="e.g. 95"
+                    value={newForm.sharePercent} onChange={e=>setNewForm(f=>({...f,sharePercent:e.target.value}))} />
+                  <span style={{ color:'#ffd700', fontWeight:800, paddingRight:10 }}>%</span>
+                </div>
               </div>
               <div className="users-modal-footer">
                 <button type="button" className="adm-btn-neutral" onClick={() => setNewModal(false)}>Cancel</button>
                 <button type="submit" className="users-create-btn" disabled={newBusy}>
-                  {newBusy ? <><i className="bi bi-arrow-repeat adm-spin"></i> Creating…</> : <><i className="bi bi-check-lg"></i> Create Account</>}
+                  {newBusy ? <><i className="bi bi-arrow-repeat adm-spin"></i> Creating…</> : <><i className="bi bi-check-lg"></i> Create</>}
                 </button>
               </div>
             </form>
@@ -546,24 +484,28 @@ export default function Users() {
                 </div>
                 <div>
                   <div style={{ fontWeight:800, fontSize:16, color:'#fff' }}>Edit — {editModal.username}</div>
-                  <div style={{ fontSize:12, color:'#555', marginTop:2 }}>Change password or toggle status</div>
                 </div>
               </div>
               <button className="users-modal-close" onClick={() => setEditModal(null)}><i className="bi bi-x-lg"></i></button>
             </div>
             <div className="users-modal-body">
-              <div className="users-field-label">
-                New Password <span style={{ color:'#444', textTransform:'none' }}>(leave blank to keep)</span>
-              </div>
+              <div className="users-field-label">New Password <span style={{ color:'#555', textTransform:'none' }}>(blank = keep)</span></div>
               <div className="adm-field">
                 <i className="bi bi-lock-fill adm-field-icon"></i>
-                <input className="adm-input" type={showEditPw?'text':'password'} placeholder="Enter new password"
+                <input className="adm-input" type={showEditPw?'text':'password'} placeholder="New password"
                   value={editPw} onChange={e=>setEditPw(e.target.value)} autoComplete="new-password" />
                 <button type="button" className="adm-eye" onClick={()=>setShowEditPw(s=>!s)}>
                   <i className={`bi bi-eye${showEditPw?'':'-slash'}`}></i>
                 </button>
               </div>
-              <div className="users-field-label" style={{ marginTop:18 }}>Account Status</div>
+              <div className="users-field-label" style={{ marginTop:16 }}>Share %</div>
+              <div className="adm-field">
+                <i className="bi bi-pie-chart-fill adm-field-icon" style={{ color:'#ffd700' }}></i>
+                <input className="adm-input" type="number" min="0" max="100"
+                  value={editShare} onChange={e=>setEditShare(e.target.value)} />
+                <span style={{ color:'#ffd700', fontWeight:800, paddingRight:10 }}>%</span>
+              </div>
+              <div className="users-field-label" style={{ marginTop:16 }}>Status</div>
               <div className="users-status-toggle">
                 <button type="button" className={`users-status-btn${editActive?' status-active':''}`} onClick={()=>setEditActive(true)}>
                   <i className="bi bi-circle-fill" style={{ fontSize:9 }}></i> Active
@@ -577,14 +519,14 @@ export default function Users() {
               <button className="adm-btn-neutral" onClick={() => setEditModal(null)}>Cancel</button>
               <button className="users-create-btn" disabled={editBusy} onClick={submitEdit}
                 style={{ background:'linear-gradient(135deg,#5bc8f5,#1a7a9a)', boxShadow:'0 0 14px #5bc8f530' }}>
-                {editBusy ? <><i className="bi bi-arrow-repeat adm-spin"></i> Saving…</> : <><i className="bi bi-check-lg"></i> Save Changes</>}
+                {editBusy ? <><i className="bi bi-arrow-repeat adm-spin"></i> Saving…</> : <><i className="bi bi-check-lg"></i> Save</>}
               </button>
             </div>
           </div>
         </div>
       )}
 
-      {/* ══════════ CREDIT / CASH TRANSFER MODAL (C button) ══════════ */}
+      {/* ══════════ C — CREDIT / CASH MODAL ══════════ */}
       {txModal && (
         <div className="users-modal-overlay" onClick={() => setTxModal(null)}>
           <div className="users-modal" onClick={e => e.stopPropagation()}>
@@ -594,16 +536,14 @@ export default function Users() {
                   <i className="bi bi-currency-dollar"></i>
                 </div>
                 <div>
-                  <div style={{ fontWeight:800, fontSize:16, color:'#fff' }}>Transfer — {txModal.username}</div>
-                  <div style={{ fontSize:12, color:'#555', marginTop:2 }}>Send Credit or Cash to this account</div>
+                  <div style={{ fontWeight:800, fontSize:16, color:'#fff' }}>Cash / Credit — {txModal.username}</div>
+                  <div style={{ fontSize:12, color:'#555', marginTop:2 }}>Transfer to this account</div>
                 </div>
               </div>
               <button className="users-modal-close" onClick={() => setTxModal(null)}><i className="bi bi-x-lg"></i></button>
             </div>
             <div className="users-modal-body">
-
-              {/* Type toggle */}
-              <div className="users-field-label">Transfer Type</div>
+              <div className="users-field-label">Type</div>
               <div className="users-type-toggle" style={{ gridTemplateColumns:'1fr 1fr' }}>
                 <button type="button"
                   className={`users-type-btn${txType==='credit'?' active-company':''}`}
@@ -616,43 +556,35 @@ export default function Users() {
                   <i className="bi bi-cash-coin"></i> Cash
                 </button>
               </div>
-
-              {/* Info box */}
               <div className="users-tx-info">
-                {txType === 'credit'
-                  ? <><i className="bi bi-info-circle" style={{ color:'#ffd700' }}></i> Credit increases the account's Credit Received &amp; Credit Remaining (chip/limit system).</>
-                  : <><i className="bi bi-info-circle" style={{ color:'#5bc8f5' }}></i> Cash transfers real balance from your account to this account.</>}
+                {txType==='credit'
+                  ? <><i className="bi bi-info-circle" style={{ color:'#ffd700' }}></i> Credit increases Credit Received &amp; Remaining (chip limit).</>
+                  : <><i className="bi bi-info-circle" style={{ color:'#5bc8f5' }}></i> Cash moves real balance from your account.</>}
               </div>
-
-              {/* Amount */}
               <div className="users-field-label" style={{ marginTop:16 }}>Amount</div>
               <div className="adm-field">
                 <i className="bi bi-currency-rupee adm-field-icon" style={{ color:'#39ff14' }}></i>
                 <input className="adm-input" type="number" min="1" placeholder="Enter amount"
                   value={txAmount} onChange={e=>setTxAmount(e.target.value)} />
               </div>
-
-              {/* Note */}
-              <div className="users-field-label">Note <span style={{ color:'#444', textTransform:'none' }}>(optional)</span></div>
+              <div className="users-field-label">Note <span style={{ color:'#555', textTransform:'none' }}>(optional)</span></div>
               <div className="adm-field">
                 <i className="bi bi-chat-left-text adm-field-icon"></i>
-                <input className="adm-input" type="text" placeholder="e.g. Weekly credit top-up"
+                <input className="adm-input" type="text" placeholder="e.g. Weekly top-up"
                   value={txNote} onChange={e=>setTxNote(e.target.value)} />
               </div>
-
-              {/* Current stats of target */}
               <div className="users-tx-stats">
                 <div className="users-tx-stat">
                   <span>Credit Received</span>
-                  <span style={{ color:'#39ff14' }}>{fmtNum(txModal.creditReceived)}</span>
+                  <span style={{ color:'#39ff14' }}>{fmtN(txModal.creditReceived)}</span>
                 </div>
                 <div className="users-tx-stat">
                   <span>Credit Remaining</span>
-                  <span style={{ color: numColor(txModal.creditRemaining) }}>{fmtNum(txModal.creditRemaining)}</span>
+                  <span style={{ color:'#ffd700' }}>{fmtN(txModal.creditRemaining)}</span>
                 </div>
                 <div className="users-tx-stat">
                   <span>Cash Balance</span>
-                  <span style={{ color:'#5bc8f5' }}>{fmtNum(txModal.balance)}</span>
+                  <span style={{ color:'#5bc8f5' }}>{fmtN(txModal.balance)}</span>
                 </div>
               </div>
             </div>
@@ -662,8 +594,72 @@ export default function Users() {
                 style={{ background:'linear-gradient(135deg,#ffd700,#b8860b)', boxShadow:'0 0 14px #ffd70030', color:'#000' }}>
                 {txBusy
                   ? <><i className="bi bi-arrow-repeat adm-spin"></i> Sending…</>
-                  : <><i className="bi bi-send-fill"></i> Send {txType === 'credit' ? 'Credit' : 'Cash'}</>}
+                  : <><i className="bi bi-send-fill"></i> Send {txType==='credit'?'Credit':'Cash'}</>}
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ══════════ L — LEDGER MODAL ══════════ */}
+      {ledgerModal && (
+        <div className="users-modal-overlay" onClick={() => setLedgerModal(null)}>
+          <div className="users-modal" style={{ maxWidth:680 }} onClick={e => e.stopPropagation()}>
+            <div className="users-modal-header">
+              <div className="users-modal-title">
+                <div className="users-modal-icon" style={{ background:'#39ff1420', color:'#39ff14', borderColor:'#39ff1430' }}>
+                  <i className="bi bi-journal-text"></i>
+                </div>
+                <div>
+                  <div style={{ fontWeight:800, fontSize:16, color:'#fff' }}>Ledger — {ledgerModal.username}</div>
+                </div>
+              </div>
+              <button className="users-modal-close" onClick={() => setLedgerModal(null)}><i className="bi bi-x-lg"></i></button>
+            </div>
+            <div className="users-modal-body" style={{ padding:'0 0 4px' }}>
+              {ledgerBusy
+                ? <div className="adm-loading"><i className="bi bi-arrow-repeat adm-spin"></i></div>
+                : ledgerItems.length === 0
+                  ? <div className="adm-empty"><i className="bi bi-inbox"></i><span>No transactions</span></div>
+                  : (
+                    <div className="adm-table-wrap" style={{ borderRadius:0, border:'none' }}>
+                      <table className="adm-table" style={{ fontSize:12 }}>
+                        <thead>
+                          <tr>
+                            <th>Date</th><th>Type</th><th>From</th><th>To</th><th>Amount</th><th>Note</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {ledgerItems.map((t) => (
+                            <tr key={t._id}>
+                              <td style={{ color:'#555', whiteSpace:'nowrap' }}>{new Date(t.createdAt).toLocaleDateString('en-PK')}</td>
+                              <td>
+                                <span className={`adm-badge ${t.type==='credit'?'adm-badge-yellow':'adm-badge-blue'}`}>
+                                  {t.type}
+                                </span>
+                              </td>
+                              <td style={{ color:'#aaa' }}>{t.from?.username || '—'}</td>
+                              <td style={{ color:'#aaa' }}>{t.to?.username   || '—'}</td>
+                              <td style={{ color:'#39ff14', fontWeight:700 }}>{fmtN(t.amount)}</td>
+                              <td style={{ color:'#555', maxWidth:140, overflow:'hidden', textOverflow:'ellipsis' }}>{t.note || '—'}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )
+              }
+              {ledgerPages > 1 && (
+                <div className="adm-pagination" style={{ padding:'8px 16px' }}>
+                  <button disabled={ledgerPage<=1} className="adm-page-btn" onClick={() => { openLedger(ledgerModal, ledgerPage-1) }}>
+                    <i className="bi bi-chevron-left"></i>
+                  </button>
+                  <span className="adm-page-info">{ledgerPage} / {ledgerPages}</span>
+                  <button disabled={ledgerPage>=ledgerPages} className="adm-page-btn" onClick={() => { openLedger(ledgerModal, ledgerPage+1) }}>
+                    <i className="bi bi-chevron-right"></i>
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </div>
