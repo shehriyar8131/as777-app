@@ -1,9 +1,9 @@
-import { useEffect, useState, useCallback } from 'react'
+import { useEffect, useState, useCallback, useRef } from 'react'
 import { Outlet, NavLink, useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
 
-const API  = import.meta.env.VITE_API_URL || 'http://localhost:5000'
-const TKEY = 'as777_admin_token'
+const API   = import.meta.env.VITE_API_URL || 'http://localhost:5000'
+const TKEY  = 'as777_admin_token'
 const LOGIN = '/x7k9-panel/login'
 
 export function useAdminAuth() {
@@ -22,18 +22,15 @@ export function useAdminAuth() {
 }
 
 export default function AdminLayout() {
-  const navigate             = useNavigate()
-  const { token, authFetch } = useAdminAuth()
-  const [user, setUser]      = useState(null)
+  const navigate               = useNavigate()
+  const { token, authFetch }   = useAdminAuth()
+  const [user, setUser]        = useState(null)
   const [checking, setChecking] = useState(true)
+  const [dropOpen, setDropOpen] = useState(false)
+  const dropRef                = useRef(null)
 
   useEffect(() => {
-    // No token → go to login immediately, no spinner
-    if (!token) {
-      navigate(LOGIN, { replace: true })
-      return
-    }
-
+    if (!token) { navigate(LOGIN, { replace: true }); return }
     authFetch('/api/auth/me')
       .then(r => r.json())
       .then(d => {
@@ -45,11 +42,19 @@ export default function AdminLayout() {
           navigate(LOGIN, { replace: true })
         }
       })
-      .catch(() => {
-        localStorage.removeItem(TKEY)
-        navigate(LOGIN, { replace: true })
-      })
+      .catch(() => { localStorage.removeItem(TKEY); navigate(LOGIN, { replace: true }) })
   }, []) // eslint-disable-line
+
+  // Close dropdown on outside click
+  useEffect(() => {
+    const handler = (e) => {
+      if (dropRef.current && !dropRef.current.contains(e.target)) {
+        setDropOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', handler)
+    return () => document.removeEventListener('mousedown', handler)
+  }, [])
 
   const handleLogout = () => {
     localStorage.removeItem(TKEY)
@@ -57,7 +62,6 @@ export default function AdminLayout() {
     navigate(LOGIN, { replace: true })
   }
 
-  // Show spinner only while verifying existing token
   if (checking) {
     return (
       <div style={{
@@ -83,6 +87,8 @@ export default function AdminLayout() {
 
   return (
     <div className="adm-shell">
+
+      {/* ── Sidebar ── */}
       <aside className="adm-sidebar">
         <div className="adm-sidebar-logo">
           <i className="bi bi-shield-lock-fill" style={{ color: '#39ff14' }}></i>
@@ -103,16 +109,71 @@ export default function AdminLayout() {
         </button>
       </aside>
 
+      {/* ── Main ── */}
       <main className="adm-main">
         <div className="adm-topbar">
           <span className="adm-topbar-title">
             <i className="bi bi-shield-lock-fill" style={{ color: '#39ff14', marginRight: 8 }}></i>
             Admin Panel
           </span>
-          <span className="adm-admin-name">
-            <i className="bi bi-person-circle"></i> {user.username}
-          </span>
+
+          {/* ── User dropdown ── */}
+          <div className="adm-user-dropdown" ref={dropRef}>
+            <button
+              className="adm-user-btn"
+              onClick={() => setDropOpen(o => !o)}
+            >
+              <div className="adm-user-avatar">
+                <i className="bi bi-person-fill"></i>
+              </div>
+              <div className="adm-user-info">
+                <span className="adm-user-name">{user.username}</span>
+                <span className="adm-user-role">[{user.role}]</span>
+              </div>
+              <i className={`bi bi-chevron-${dropOpen ? 'up' : 'down'} adm-drop-arrow`}></i>
+            </button>
+
+            {dropOpen && (
+              <div className="adm-drop-menu">
+                {/* Profile header */}
+                <div className="adm-drop-header">
+                  <div className="adm-drop-avatar">
+                    <i className="bi bi-person-fill"></i>
+                  </div>
+                  <div>
+                    <div className="adm-drop-uname">{user.username}</div>
+                    <div className="adm-drop-urole">
+                      <span className="adm-badge adm-badge-red" style={{ fontSize: 10 }}>
+                        {user.role}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="adm-drop-divider"></div>
+
+                {/* Profile / Settings link */}
+                <NavLink
+                  to="/x7k9-panel/settings"
+                  className="adm-drop-item"
+                  onClick={() => setDropOpen(false)}
+                >
+                  <i className="bi bi-lock-fill"></i>
+                  Change Password
+                </NavLink>
+
+                <div className="adm-drop-divider"></div>
+
+                {/* Logout */}
+                <button className="adm-drop-item adm-drop-logout" onClick={handleLogout}>
+                  <i className="bi bi-box-arrow-right"></i>
+                  Logout
+                </button>
+              </div>
+            )}
+          </div>
         </div>
+
         <div className="adm-content">
           <Outlet context={{ user, authFetch }} />
         </div>

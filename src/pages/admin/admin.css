@@ -125,6 +125,154 @@
   gap: 6px;
 }
 
+/* ── User dropdown ── */
+.adm-user-dropdown {
+  position: relative;
+}
+
+.adm-user-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #161616;
+  border: 1px solid #39ff1430;
+  border-radius: 10px;
+  padding: 6px 12px 6px 8px;
+  cursor: pointer;
+  transition: border-color 0.18s, background 0.18s;
+  color: #fff;
+}
+.adm-user-btn:hover {
+  border-color: #39ff1460;
+  background: #1a1a1a;
+}
+
+.adm-user-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #39ff1420;
+  border: 1.5px solid #39ff1450;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  color: #39ff14;
+  flex-shrink: 0;
+}
+
+.adm-user-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.2;
+}
+
+.adm-user-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.adm-user-role {
+  font-size: 11px;
+  color: #39ff14;
+  font-weight: 600;
+}
+
+.adm-drop-arrow {
+  font-size: 11px;
+  color: #666;
+  margin-left: 2px;
+  transition: color 0.18s;
+}
+.adm-user-btn:hover .adm-drop-arrow { color: #39ff14; }
+
+.adm-drop-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 220px;
+  background: #111;
+  border: 1px solid #39ff1430;
+  border-radius: 14px;
+  box-shadow: 0 8px 32px #00000080, 0 0 20px #39ff1415;
+  z-index: 999;
+  overflow: hidden;
+  animation: dropFadeIn 0.15s ease;
+}
+
+@keyframes dropFadeIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.adm-drop-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+}
+
+.adm-drop-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #39ff1420;
+  border: 2px solid #39ff1450;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  color: #39ff14;
+  flex-shrink: 0;
+}
+
+.adm-drop-uname {
+  font-size: 14px;
+  font-weight: 800;
+  color: #fff;
+}
+
+.adm-drop-urole { margin-top: 3px; }
+
+.adm-drop-divider {
+  height: 1px;
+  background: #39ff1418;
+}
+
+.adm-drop-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #ccc;
+  text-decoration: none;
+  transition: background 0.15s, color 0.15s;
+  cursor: pointer;
+  width: 100%;
+  background: transparent;
+  border: none;
+  text-align: left;
+}
+.adm-drop-item:hover {
+  background: #39ff1410;
+  color: #fff;
+  text-decoration: none;
+}
+.adm-drop-item i {
+  font-size: 15px;
+  color: #39ff14;
+  width: 18px;
+  flex-shrink: 0;
+}
+
+.adm-drop-logout { color: #ff6b6b; }
+.adm-drop-logout i { color: #ff6b6b; }
+.adm-drop-logout:hover { background: #ff6b6b15; color: #ff6b6b; }
+
 .adm-content {
   padding: 24px;
   flex: 1;
