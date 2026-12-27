@@ -196,7 +196,16 @@ export default function Users() {
             updated.creditRemaining = (u.creditRemaining ?? 0) - Number(txAmount)
             updated.balance         = (u.balance         ?? 0) - Number(txAmount)
           } else {
-            updated.balance = (u.balance ?? 0) - Number(txAmount)
+            // cash withdraw: balance first, then credit
+            const bal      = u.balance        ?? 0
+            const credRem  = u.creditRemaining ?? 0
+            const fromBal  = Math.min(bal, Number(txAmount))
+            const fromCred = Number(txAmount) - fromBal
+            updated.balance         = bal - fromBal
+            if (fromCred > 0) {
+              updated.creditReceived  = (u.creditReceived  ?? 0) - fromCred
+              updated.creditRemaining = (credRem - fromCred)
+            }
           }
         }
         return updated
@@ -658,10 +667,9 @@ export default function Users() {
                 {txDir==='withdraw' && txKind==='cash' && (
                   <>
                     <i className="bi bi-info-circle" style={{ color:'#ff6b6b' }}></i>
-                    Deducts cash from user balance.
-                    Max withdrawable: <b style={{color:'#39ff14'}}>PKR {(txModal.balance ?? 0).toLocaleString()}</b>
-                    &nbsp;(current balance).
-                    {(txModal.creditReceived ?? 0) > 0 && <span style={{color:'#aaa'}}> (This user has credit — balance may include credit funds.)</span>}
+                    Deducts from balance first, then from credit.
+                    Max withdrawable: <b style={{color:'#39ff14'}}>PKR {((txModal.balance ?? 0) + (txModal.creditRemaining ?? 0)).toLocaleString()}</b>
+                    &nbsp;(balance + credit).
                   </>
                 )}
               </div>
@@ -682,10 +690,10 @@ export default function Users() {
                       Max Credit: PKR {Math.min(txModal.creditRemaining ?? 0, txModal.balance ?? 0).toLocaleString()}
                     </button>
                   )}
-                  {txKind === 'cash' && (txModal.balance ?? 0) > 0 && (
+                  {txKind === 'cash' && ((txModal.balance ?? 0) + (txModal.creditRemaining ?? 0)) > 0 && (
                     <button type="button" className="um-search-btn" style={{ padding:'4px 10px', fontSize:11 }}
-                      onClick={() => setTxAmount(String(txModal.balance ?? 0))}>
-                      Max Cash: PKR {(txModal.balance ?? 0).toLocaleString()}
+                      onClick={() => setTxAmount(String((txModal.balance ?? 0) + (txModal.creditRemaining ?? 0)))}>
+                      Max: PKR {((txModal.balance ?? 0) + (txModal.creditRemaining ?? 0)).toLocaleString()}
                     </button>
                   )}
                 </div>

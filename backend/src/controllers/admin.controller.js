@@ -365,17 +365,26 @@ export const creditWithdraw = asyncHandler(async (req, res) => {
     }
 
   } else {
-    // Cash withdraw — just needs balance
-    const bal = target.balance ?? 0
-    if (bal <= 0)
-      throw new ApiError(400, `User has no cash balance to withdraw`)
-    if (amt > bal)
-      throw new ApiError(400, `Max withdrawable cash is PKR ${bal.toLocaleString()}`)
+    // Cash withdraw — use balance first, then cover from credit if needed
+    const bal       = target.balance        ?? 0
+    const creditRem = target.creditRemaining ?? 0
+    const totalAvail = bal + creditRem        // combined withdrawable
 
-    await User.updateOne(
-      { _id: target._id },
-      { $inc: { balance: -amt } }
-    )
+    if (totalAvail <= 0)
+      throw new ApiError(400, 'User has no balance or credit to withdraw')
+    if (amt > totalAvail)
+      throw new ApiError(400, `Max withdrawable is PKR ${totalAvail.toLocaleString()} (balance: ${bal.toLocaleString()} + credit: ${creditRem.toLocaleString()})`)
+
+    // Deduct from balance first, then from credit if balance runs short
+    const fromBalance = Math.min(bal, amt)
+    const fromCredit  = amt - fromBalance
+
+    const inc = { balance: -fromBalance }
+    if (fromCredit > 0) {
+      inc.creditReceived  = -fromCredit
+      inc.creditRemaining = -fromCredit
+    }
+    await User.updateOne({ _id: target._id }, { $inc: inc })
   }
 
   const tAfter = await User.findById(target._id)
