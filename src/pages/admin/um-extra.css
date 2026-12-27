@@ -1,7 +1,8 @@
 /* ════════════════════════════════════════════════
-   USER MANAGEMENT — new design (pic style)
+   USER MANAGEMENT — new design
    ════════════════════════════════════════════════ */
 
+/* ── Stats bar ── */
 .um-stats-bar {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
@@ -14,7 +15,7 @@
 }
 .um-stat { padding: 14px 16px; border-right: 1px solid #ffffff08; }
 .um-stat:last-child { border-right: none; }
-.um-stat-label { font-size: 11px; color: #888; font-weight: 600; margin-bottom: 4px; }
+.um-stat-label { font-size: 11px; color: #888; font-weight: 600; margin-bottom: 4px; white-space: nowrap; }
 .um-stat-val   { font-size: 15px; font-weight: 800; color: #fff; }
 .um-stat-val.pos { color: #39ff14; }
 .um-stat-val.neg { color: #ff6b6b; }
@@ -29,7 +30,7 @@
   .um-stat:nth-child(n+3) { border-top: 1px solid #ffffff08; }
 }
 
-/* Toolbar */
+/* ── Toolbar ── */
 .um-toolbar {
   display: flex;
   align-items: center;
@@ -87,13 +88,13 @@
 .um-leg-a { background: #39ff1420; color: #39ff14; border: 1px solid #39ff1440; }
 .um-leg-d { background: #ff6b6b20; color: #ff6b6b; border: 1px solid #ff6b6b40; }
 
-/* Table */
+/* ── Table ── */
 .um-table-wrap {
-  overflow-x: auto;
   border-radius: 10px;
   border: 1px solid #39ff1420;
   background: #0d0d0d;
   margin-bottom: 16px;
+  overflow-x: auto;
 }
 .um-table {
   width: 100%;
@@ -101,7 +102,7 @@
   font-size: 13px;
 }
 .um-table th {
-  padding: 11px 14px;
+  padding: 11px 12px;
   background: #39ff14;
   color: #000;
   font-weight: 800;
@@ -110,7 +111,7 @@
   font-size: 12px;
 }
 .um-table td {
-  padding: 10px 14px;
+  padding: 10px 12px;
   border-bottom: 1px solid #ffffff06;
   color: #ccc;
   vertical-align: middle;
@@ -119,27 +120,34 @@
 .um-table tr:last-child td { border-bottom: none; }
 .um-table tr:hover td { background: #ffffff05; }
 
+/* Username */
 .um-uname       { font-weight: 700; color: #fff; }
 .um-uname-admin { color: #39ff14; }
-.um-type        { font-size: 11px; color: #888; }
-.um-num         { font-weight: 600; }
-.um-num.pos     { color: #39ff14; }
-.um-num.neg     { color: #ff6b6b; }
 
-/* Options buttons */
+/* Type tag */
+.um-type { font-size: 11px; color: #888; }
+
+/* Numbers */
+.um-num     { font-weight: 600; color: #ccc; }
+.um-num.pos { color: #39ff14; }
+.um-num.neg { color: #ff6b6b; }
+
+/* ── Options buttons ── */
 .um-options { display: flex; gap: 4px; align-items: center; }
 .um-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
+  min-width: 28px;
   height: 28px;
+  padding: 0 6px;
   border-radius: 5px;
   border: none;
   font-size: 12px;
   font-weight: 800;
   cursor: pointer;
   transition: opacity 0.15s;
+  white-space: nowrap;
 }
 .um-btn:hover { opacity: 0.8; }
 .um-btn-c { background: #ffd700; color: #000; }
@@ -148,14 +156,92 @@
 .um-btn-a { background: #39ff14; color: #000; }
 .um-btn-d { background: #ff6b6b; color: #fff; }
 
-.um-exp-col { width: 1px; }
+/* ── Info (i) button column ── */
+.um-exp-th { width: 1px; padding: 0 !important; }
+.um-exp-td { width: 36px; padding: 6px 4px 6px 8px !important; }
 
-/* Responsive */
+/* The "i" button — hidden on desktop, visible on mobile */
+.um-info-btn {
+  display: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1.5px solid #39ff1450;
+  background: #111;
+  color: #39ff14;
+  font-size: 13px;
+  font-weight: 900;
+  font-style: italic;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, box-shadow 0.15s;
+  font-family: Georgia, serif;
+}
+.um-info-btn.open {
+  background: #39ff1420;
+  box-shadow: 0 0 8px #39ff1430;
+}
+
+/* ── Detail row (opens when "i" is clicked on mobile) ── */
+.um-detail-row td {
+  background: #111 !important;
+  border-bottom: 2px solid #39ff1420 !important;
+  padding: 0 8px 10px !important;
+}
+.um-detail-box {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid #39ff1420;
+  background: #0a0a0a;
+}
+.um-detail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 13px;
+  color: #ccc;
+}
+.um-detail-lbl {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: #555;
+}
+.um-detail-actions {
+  grid-column: 1 / -1;
+  flex-direction: row !important;
+  gap: 6px;
+  padding-top: 4px;
+  border-top: 1px solid #ffffff08;
+}
+
+/* ── Responsive breakpoint ──
+   Below 860px: hide all numeric columns, show "i" button.
+   Table becomes: [ i ] [ Username ] [ Options ]
+   No horizontal scroll.
+*/
 @media (max-width: 860px) {
-  .um-table th:nth-child(n+4):not(:last-child),
-  .um-table td:nth-child(n+4):not(:last-child) { display: none; }
-  .um-exp-col { width: 34px; }
+  .um-hide { display: none !important; }
+  .um-info-btn { display: inline-flex; }
   .um-table-wrap { overflow: visible; }
+  .um-table { table-layout: fixed; width: 100%; }
+  .um-exp-th { width: 44px; }
+  /* Username gets remaining space */
+  .um-table th:nth-child(2),
+  .um-table td:nth-child(2) { width: auto; }
+  /* Options col fixed width */
+  .um-table th:last-child,
+  .um-table td:last-child { width: 130px; }
   .um-legend { display: none; }
-  .users-expand-btn { display: inline-flex; }
+  .um-table th, .um-table td { padding: 10px 8px; }
+}
+@media (max-width: 480px) {
+  .um-table th:last-child,
+  .um-table td:last-child { width: 110px; }
+  .um-btn { min-width: 24px; height: 24px; font-size: 11px; }
 }

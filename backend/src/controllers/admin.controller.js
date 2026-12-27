@@ -276,6 +276,40 @@ export const transferToDownline = asyncHandler(async (req, res) => {
   res.status(201).json({ success: true, transaction: ctx[0] })
 })
 
+// POST /api/admin/users/:id/credit-withdraw  { amount, note }
+// Takes back unused credit from a user (reduces their creditRemaining)
+export const creditWithdraw = asyncHandler(async (req, res) => {
+  const { amount, note } = req.body || {}
+  const amt = Number(amount)
+  if (!Number.isFinite(amt) || amt <= 0) throw new ApiError(400, 'Amount must be a positive number')
+
+  const target = await User.findById(req.params.id)
+  if (!target) throw new ApiError(404, 'User not found')
+  if ((target.creditRemaining ?? 0) < amt)
+    throw new ApiError(400, 'User does not have enough credit remaining')
+
+  await User.updateOne(
+    { _id: target._id },
+    { $inc: { creditRemaining: -amt } }
+  )
+
+  const sender = await User.findById(req.user._id)
+  // If sender is not main_account, give credit back to them
+  if (sender && sender.role !== 'main_account') {
+    await User.updateOne({ _id: sender._id }, { $inc: { creditRemaining: amt } })
+  }
+
+  const tAfter = await User.findById(target._id).select('creditReceived creditRemaining balance').lean()
+
+  const ctx = await CreditTransaction.create({
+    from: req.user._id, to: target._id,
+    type: 'credit', amount: -amt, note: note || 'Credit withdrawn by admin',
+    toCreditAfter: tAfter.creditRemaining,
+  })
+
+  res.status(201).json({ success: true, transaction: ctx })
+})
+
 // GET /api/admin/users/:id/credit-history
 export const creditHistory = asyncHandler(async (req, res) => {
   const page  = Math.max(1, parseInt(req.query.page, 10) || 1)

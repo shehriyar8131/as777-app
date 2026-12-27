@@ -88,10 +88,8 @@ export default function AdminLayout() {
 
   // Sidebar nav — no logout, no settings
   const navItems = [
-    { to: '/x7k9-panel/dashboard',    icon: 'bi-speedometer2',      label: 'Dashboard'    },
-    { to: '/x7k9-panel/users',        icon: 'bi-people-fill',       label: 'User Management' },
-    { to: '/x7k9-panel/deposits',     icon: 'bi-arrow-down-circle', label: 'Deposits'     },
-    { to: '/x7k9-panel/withdrawals',  icon: 'bi-arrow-up-circle',   label: 'Withdrawals'  },
+    { to: '/x7k9-panel/dashboard', icon: 'bi-speedometer2',  label: 'Dashboard'       },
+    { to: '/x7k9-panel/users',     icon: 'bi-people-fill',   label: 'User Management' },
   ]
 
   const SidebarContent = () => (

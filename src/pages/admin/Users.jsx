@@ -10,33 +10,33 @@ const fmtN = (n) => {
   return n < 0 ? `-${abs}` : abs
 }
 const numCls = (n) => (!n ? '' : n < 0 ? 'neg' : 'pos')
-
-const fmt = (d) =>
+const fmtDate = (d) =>
   new Date(d).toLocaleString('en-PK', {
     day: '2-digit', month: 'short', year: 'numeric',
     hour: '2-digit', minute: '2-digit', hour12: true,
   })
 
-/* ════════════════════════════════════════════════════════ */
+/* ══════════════════════════════════════════════════════ */
 export default function Users() {
   const { authFetch, user: viewer } = useOutletContext()
 
-  const [users,   setUsers]  = useState([])
-  const [page,    setPage]   = useState(1)
-  const [pages,   setPages]  = useState(1)
-  const [total,   setTotal]  = useState(0)
-  const [totals,  setTotals] = useState({})
-  const [busy,    setBusy]   = useState(true)
-  const [search,  setSearch] = useState('')
-  const [srchTmp, setSrchTmp]= useState('')
+  const [users,    setUsers]   = useState([])
+  const [page,     setPage]    = useState(1)
+  const [pages,    setPages]   = useState(1)
+  const [total,    setTotal]   = useState(0)
+  const [totals,   setTotals]  = useState({})
+  const [busy,     setBusy]    = useState(true)
+  const [search,   setSearch]  = useState('')
+  const [srchTmp,  setSrchTmp] = useState('')
+  const [expId,    setExpId]   = useState(null)   // expanded row id
 
-  /* new user modal */
+  /* new user */
   const [newModal,  setNewModal]  = useState(false)
   const [newForm,   setNewForm]   = useState({ username:'', password:'', phone:'', sharePercent:'' })
   const [showNewPw, setShowNewPw] = useState(false)
   const [newBusy,   setNewBusy]   = useState(false)
 
-  /* edit modal */
+  /* edit */
   const [editModal,  setEditModal]  = useState(null)
   const [editPw,     setEditPw]     = useState('')
   const [editShare,  setEditShare]  = useState('')
@@ -44,33 +44,35 @@ export default function Users() {
   const [editActive, setEditActive] = useState(true)
   const [editBusy,   setEditBusy]   = useState(false)
 
-  /* credit/cash (C) modal */
+  /* C — Cash / Credit transfer modal
+     txDir: 'deposit' = send to user   'withdraw' = take back from user
+     txKind: 'credit' | 'cash'
+  */
   const [txModal,  setTxModal]  = useState(null)
-  const [txType,   setTxType]   = useState('credit')
+  const [txDir,    setTxDir]    = useState('deposit')   // deposit | withdraw
+  const [txKind,   setTxKind]   = useState('credit')    // credit  | cash
   const [txAmount, setTxAmount] = useState('')
   const [txNote,   setTxNote]   = useState('')
   const [txBusy,   setTxBusy]   = useState(false)
 
-  /* ledger modal */
-  const [ledgerModal,  setLedgerModal]  = useState(null)
-  const [ledgerItems,  setLedgerItems]  = useState([])
-  const [ledgerBusy,   setLedgerBusy]   = useState(false)
-  const [ledgerPage,   setLedgerPage]   = useState(1)
-  const [ledgerPages,  setLedgerPages]  = useState(1)
-
-  /* mobile expand */
-  const [expId, setExpId] = useState(null)
+  /* ledger */
+  const [ledgerModal, setLedgerModal] = useState(null)
+  const [ledgerItems, setLedgerItems] = useState([])
+  const [ledgerBusy,  setLedgerBusy]  = useState(false)
+  const [ledgerPage,  setLedgerPage]  = useState(1)
+  const [ledgerPages, setLedgerPages] = useState(1)
 
   /* ── load ── */
   const load = async (p = page, q = search) => {
     setBusy(true)
     try {
-      const res  = await authFetch(`/api/admin/users?page=${p}&limit=50${q ? `&search=${encodeURIComponent(q)}` : ''}`)
-      const data = await res.json()
-      setUsers(data.users   || [])
-      setPages(data.pages   || 1)
-      setTotal(data.total   || 0)
-      setTotals(data.totals || {})
+      const qs  = q ? `&search=${encodeURIComponent(q)}` : ''
+      const res = await authFetch(`/api/admin/users?page=${p}&limit=50${qs}`)
+      const d   = await res.json()
+      setUsers(d.users   || [])
+      setPages(d.pages   || 1)
+      setTotal(d.total   || 0)
+      setTotals(d.totals || {})
     } catch { toast.error('Load failed') }
     finally { setBusy(false) }
   }
@@ -78,7 +80,7 @@ export default function Users() {
 
   const doSearch = () => { setSearch(srchTmp); setPage(1) }
 
-  /* ── create ── */
+  /* ── create user ── */
   const submitNew = async (e) => {
     e.preventDefault()
     if (!newForm.username || !newForm.password) { toast.error('Username & password required'); return }
@@ -88,7 +90,7 @@ export default function Users() {
     }
     setNewBusy(true)
     try {
-      const res  = await authFetch('/api/admin/users/create', {
+      const res = await authFetch('/api/admin/users/create', {
         method: 'POST',
         body: JSON.stringify({
           username:     newForm.username.trim(),
@@ -97,12 +99,12 @@ export default function Users() {
           sharePercent: Number(newForm.sharePercent) || 0,
         }),
       })
-      const data = await res.json()
-      if (!data.success) throw new Error(data.message)
-      toast.success(`User created: ${data.user.username}`)
+      const d = await res.json()
+      if (!d.success) throw new Error(d.message)
+      toast.success(`User created: ${d.user.username}`)
       setNewModal(false)
       setNewForm({ username:'', password:'', phone:'', sharePercent:'' })
-      setPage(1); load(1, search)
+      load(1, search)
     } catch (err) { toast.error(err.message || 'Failed') }
     finally { setNewBusy(false) }
   }
@@ -118,14 +120,14 @@ export default function Users() {
       if (editPw) {
         if (editPw.length < 6) { toast.error('Password min 6 chars'); setEditBusy(false); return }
         const r = await authFetch(`/api/admin/users/${editModal._id}/password`, {
-          method:'PATCH', body: JSON.stringify({ newPassword: editPw }),
+          method: 'PATCH', body: JSON.stringify({ newPassword: editPw }),
         })
         const d = await r.json()
         if (!d.success) throw new Error(d.message)
       }
       if (editActive !== editModal.isActive) {
         const r = await authFetch(`/api/admin/users/${editModal._id}/status`, {
-          method:'PATCH', body: JSON.stringify({ isActive: editActive }),
+          method: 'PATCH', body: JSON.stringify({ isActive: editActive }),
         })
         const d = await r.json()
         if (!d.success) throw new Error(d.message)
@@ -141,20 +143,50 @@ export default function Users() {
     finally { setEditBusy(false) }
   }
 
-  /* ── credit/cash transfer ── */
-  const openTransfer = (u) => { setTxModal(u); setTxType('credit'); setTxAmount(''); setTxNote('') }
+  /* ── C button: open transfer modal ── */
+  const openTransfer = (u) => {
+    setTxModal(u); setTxDir('deposit'); setTxKind('credit')
+    setTxAmount(''); setTxNote('')
+  }
+
+  /* ── submit transfer ──
+   * deposit  credit  → creditReceived++, creditRemaining++
+   * deposit  cash    → user balance++
+   * withdraw credit  → creditRemaining-- (take back unused credit)
+   * withdraw cash    → user balance--
+   * main_account has unlimited credit (no deduction on sender side for credit)
+   */
   const submitTransfer = async () => {
     const amt = Number(txAmount)
     if (!amt || amt <= 0) { toast.error('Enter a valid amount'); return }
     setTxBusy(true)
     try {
-      const res  = await authFetch(`/api/admin/users/${txModal._id}/transfer`, {
-        method: 'POST',
-        body: JSON.stringify({ transferType: txType, amount: amt, note: txNote }),
-      })
-      const data = await res.json()
-      if (!data.success) throw new Error(data.message)
-      toast.success(`${txType === 'credit' ? 'Credit' : 'Cash'} sent ✓`)
+      // For withdraw we use adjustBalance endpoint (negative amount)
+      // For deposit we use transfer endpoint
+      let res
+      if (txDir === 'deposit') {
+        res = await authFetch(`/api/admin/users/${txModal._id}/transfer`, {
+          method: 'POST',
+          body: JSON.stringify({ transferType: txKind, amount: amt, note: txNote }),
+        })
+      } else {
+        // withdraw = take back: negative adjust for cash, negative credit for credit
+        if (txKind === 'cash') {
+          res = await authFetch(`/api/admin/users/${txModal._id}/adjust`, {
+            method: 'POST',
+            body: JSON.stringify({ amount: -amt, note: txNote || 'Cash withdraw by admin' }),
+          })
+        } else {
+          // credit withdraw = reduce creditRemaining
+          res = await authFetch(`/api/admin/users/${txModal._id}/credit-withdraw`, {
+            method: 'POST',
+            body: JSON.stringify({ amount: amt, note: txNote }),
+          })
+        }
+      }
+      const d = await res.json()
+      if (!d.success) throw new Error(d.message)
+      toast.success(`${txKind === 'credit' ? 'Credit' : 'Cash'} ${txDir === 'deposit' ? 'sent' : 'withdrawn'} ✓`)
       setTxModal(null)
       load(page, search)
     } catch (err) { toast.error(err.message || 'Transfer failed') }
@@ -165,19 +197,32 @@ export default function Users() {
   const openLedger = async (u, p = 1) => {
     setLedgerModal(u); setLedgerBusy(true); setLedgerPage(p)
     try {
-      const res  = await authFetch(`/api/admin/users/${u._id}/credit-history?page=${p}&limit=20`)
-      const data = await res.json()
-      setLedgerItems(data.items || [])
-      setLedgerPages(data.pages || 1)
+      const res = await authFetch(`/api/admin/users/${u._id}/credit-history?page=${p}&limit=20`)
+      const d   = await res.json()
+      setLedgerItems(d.items || [])
+      setLedgerPages(d.pages || 1)
     } catch { toast.error('Ledger load failed') }
     finally { setLedgerBusy(false) }
+  }
+
+  /* ── toggle active inline ── */
+  const toggleStatus = async (u) => {
+    try {
+      const r = await authFetch(`/api/admin/users/${u._id}/status`, {
+        method: 'PATCH', body: JSON.stringify({ isActive: !u.isActive }),
+      })
+      const d = await r.json()
+      if (!d.success) throw new Error(d.message)
+      setUsers(prev => prev.map(x => x._id === u._id ? { ...x, isActive: !u.isActive } : x))
+      toast.success(u.isActive ? 'User deactivated' : 'User activated')
+    } catch (err) { toast.error(err.message) }
   }
 
   /* ══════════════════ RENDER ══════════════════ */
   return (
     <div className="users-root">
 
-      {/* ── Header ── */}
+      {/* Header */}
       <div className="adm-page-header">
         <h1 className="adm-page-title">
           <i className="bi bi-funnel-fill" style={{ color:'#39ff14' }}></i>
@@ -191,7 +236,7 @@ export default function Users() {
         </div>
       </div>
 
-      {/* ── Summary stats bar (pic row 1) ── */}
+      {/* Stats bar */}
       <div className="um-stats-bar">
         <div className="um-stat">
           <div className="um-stat-label">Credit Received</div>
@@ -211,7 +256,7 @@ export default function Users() {
         </div>
         <div className="um-stat">
           <div className="um-stat-label">Balance UpLine</div>
-          <div className={`um-stat-val ${numCls(-(totals.balance ?? 0))}`}>{fmtN(-(totals.balance ?? 0))}</div>
+          <div className={`um-stat-val ${numCls(-(totals.balance??0))}`}>{fmtN(-(totals.balance??0))}</div>
         </div>
         <div className="um-stat">
           <div className="um-stat-label">Users</div>
@@ -219,23 +264,19 @@ export default function Users() {
         </div>
       </div>
 
-      {/* ── Search + New User + Legend ── */}
+      {/* Toolbar */}
       <div className="um-toolbar">
-        <div style={{ display:'flex', gap:8, alignItems:'center' }}>
-          <button className="users-new-btn" onClick={() => setNewModal(true)}>
-            <i className="bi bi-plus-lg"></i> New User
-          </button>
-        </div>
-        {/* search */}
+        <button className="users-new-btn" onClick={() => setNewModal(true)}>
+          <i className="bi bi-plus-lg"></i> New User
+        </button>
         <div className="um-search-row">
-          <input className="um-search-input" placeholder="Username" value={srchTmp}
-            onChange={e => setSrchTmp(e.target.value)}
+          <input className="um-search-input" placeholder="Username"
+            value={srchTmp} onChange={e => setSrchTmp(e.target.value)}
             onKeyDown={e => e.key === 'Enter' && doSearch()} />
           <button className="um-search-btn" onClick={doSearch}>
             <i className="bi bi-search"></i> Search
           </button>
         </div>
-        {/* legend */}
         <div className="um-legend">
           <span className="um-leg um-leg-c">C</span><span>Cash/Credit</span>
           <span className="um-leg um-leg-e"><i className="bi bi-pencil-fill"></i></span><span>Edit</span>
@@ -245,7 +286,7 @@ export default function Users() {
         </div>
       </div>
 
-      {/* ── Table ── */}
+      {/* Table */}
       {busy
         ? <div className="adm-loading"><i className="bi bi-arrow-repeat adm-spin"></i></div>
         : users.length === 0
@@ -256,63 +297,55 @@ export default function Users() {
                 <table className="um-table">
                   <thead>
                     <tr>
-                      <th className="um-exp-col"></th>
+                      {/* info button col — always visible on mobile */}
+                      <th className="um-exp-th"></th>
                       <th>Username</th>
-                      <th>Type</th>
-                      <th>Credit</th>
-                      <th>Balance</th>
-                      <th>Client (P/L)</th>
-                      <th>Share</th>
-                      <th>Exposure</th>
-                      <th>Available Balance</th>
+                      <th className="um-hide">Type</th>
+                      <th className="um-hide">Credit</th>
+                      <th className="um-hide">Balance</th>
+                      <th className="um-hide">Client (P/L)</th>
+                      <th className="um-hide">Share</th>
+                      <th className="um-hide">Exposure</th>
+                      <th className="um-hide">Avail. Balance</th>
                       <th>Options</th>
                     </tr>
                   </thead>
                   <tbody>
                     {users.map((u) => {
-                      const open = expId === u._id
+                      const open    = expId === u._id
                       const isAdmin = ['admin','main_account'].includes(u.role)
                       return (
                         <Fragment key={u._id}>
                           <tr>
-                            {/* expand btn (mobile) */}
-                            <td className="um-exp-col">
-                              <button type="button"
-                                className={`users-expand-btn${open?' open':''}`}
-                                onClick={() => setExpId(open ? null : u._id)}>
-                                <i className="bi bi-info-circle-fill"></i>
+                            {/* ── info (i) button — mobile only ── */}
+                            <td className="um-exp-td">
+                              <button
+                                type="button"
+                                className={`um-info-btn${open ? ' open' : ''}`}
+                                onClick={() => setExpId(open ? null : u._id)}
+                                aria-label="Details"
+                              >
+                                i
                               </button>
                             </td>
 
-                            {/* Username — green if admin */}
+                            {/* Username */}
                             <td>
-                              <span className={`um-uname${isAdmin?' um-uname-admin':''}`}>
+                              <span className={`um-uname${isAdmin ? ' um-uname-admin' : ''}`}>
                                 {u.username}
                               </span>
                             </td>
 
-                            {/* Type */}
-                            <td><span className="um-type">{isAdmin ? 'Admin' : 'Bettor'}</span></td>
+                            {/* hidden on small screens */}
+                            <td className="um-hide"><span className="um-type">{isAdmin ? 'Admin' : 'Bettor'}</span></td>
+                            <td className="um-hide"><span className={`um-num ${numCls(u.creditReceived)}`}>{fmtN(u.creditReceived)}</span></td>
+                            <td className="um-hide"><span className="um-num">{fmtN(u.balance)}</span></td>
+                            <td className="um-hide"><span className={`um-num ${numCls(u._cash)}`}>{fmtN(u._cash)}</span></td>
+                            <td className="um-hide"><span className="um-num">{u.sharePercent ?? 0}</span></td>
+                            <td className="um-hide"><span className={`um-num ${numCls(u._exposure)}`}>{fmtN(u._exposure)}</span></td>
+                            <td className="um-hide"><span className={`um-num ${numCls(u._availableBalance)}`}>{fmtN(u._availableBalance)}</span></td>
 
-                            {/* Credit */}
-                            <td><span className={`um-num ${numCls(u.creditReceived)}`}>{fmtN(u.creditReceived)}</span></td>
-
-                            {/* Balance */}
-                            <td><span className="um-num">{fmtN(u.balance)}</span></td>
-
-                            {/* Client P/L */}
-                            <td><span className={`um-num ${numCls(u._cash)}`}>{fmtN(u._cash)}</span></td>
-
-                            {/* Share */}
-                            <td><span className="um-num">{u.sharePercent ?? 0}</span></td>
-
-                            {/* Exposure */}
-                            <td><span className={`um-num ${numCls(u._exposure)}`}>{fmtN(u._exposure)}</span></td>
-
-                            {/* Available Balance */}
-                            <td><span className={`um-num ${numCls(u._availableBalance)}`}>{fmtN(u._availableBalance)}</span></td>
-
-                            {/* Options: C  Edit  L  A/D */}
+                            {/* Options */}
                             <td>
                               <div className="um-options">
                                 <button className="um-btn um-btn-c" title="Cash / Credit" onClick={() => openTransfer(u)}>C</button>
@@ -322,73 +355,70 @@ export default function Users() {
                                 <button className="um-btn um-btn-l" title="Ledger" onClick={() => openLedger(u)}>L</button>
                                 <button
                                   className={`um-btn ${u.isActive ? 'um-btn-a' : 'um-btn-d'}`}
-                                  title={u.isActive ? 'Active (click to deactivate)' : 'Inactive (click to activate)'}
-                                  onClick={async () => {
-                                    try {
-                                      const r = await authFetch(`/api/admin/users/${u._id}/status`, {
-                                        method:'PATCH', body: JSON.stringify({ isActive: !u.isActive }),
-                                      })
-                                      const d = await r.json()
-                                      if (!d.success) throw new Error(d.message)
-                                      setUsers(prev => prev.map(x => x._id === u._id ? { ...x, isActive: !u.isActive } : x))
-                                      toast.success(u.isActive ? 'User deactivated' : 'User activated')
-                                    } catch (err) { toast.error(err.message) }
-                                  }}>
+                                  title={u.isActive ? 'Active — click to deactivate' : 'Inactive — click to activate'}
+                                  onClick={() => toggleStatus(u)}
+                                >
                                   {u.isActive ? 'A' : 'D'}
                                 </button>
                               </div>
                             </td>
                           </tr>
 
-                          {/* Mobile detail box */}
+                          {/* ── Detail row (shows on mobile when "i" clicked) ── */}
                           {open && (
-                            <tr className="users-detail-row">
+                            <tr className="um-detail-row">
                               <td colSpan={10}>
-                                <div className="users-detail-box">
-                                  <div className="users-detail-item">
-                                    <span className="users-detail-label">WhatsApp</span>
+                                <div className="um-detail-box">
+                                  <div className="um-detail-item">
+                                    <span className="um-detail-lbl">Type</span>
+                                    <span className="um-type">{isAdmin ? 'Admin' : 'Bettor'}</span>
+                                  </div>
+                                  <div className="um-detail-item">
+                                    <span className="um-detail-lbl">WhatsApp</span>
                                     <span style={{ color:'#ccc' }}>{u.phone || '—'}</span>
                                   </div>
-                                  <div className="users-detail-item">
-                                    <span className="users-detail-label">Credit</span>
+                                  <div className="um-detail-item">
+                                    <span className="um-detail-lbl">Credit</span>
                                     <span className={`um-num ${numCls(u.creditReceived)}`}>{fmtN(u.creditReceived)}</span>
                                   </div>
-                                  <div className="users-detail-item">
-                                    <span className="users-detail-label">Balance</span>
+                                  <div className="um-detail-item">
+                                    <span className="um-detail-lbl">Balance</span>
                                     <span className="um-num">{fmtN(u.balance)}</span>
                                   </div>
-                                  <div className="users-detail-item">
-                                    <span className="users-detail-label">Client P/L</span>
+                                  <div className="um-detail-item">
+                                    <span className="um-detail-lbl">Client P/L</span>
                                     <span className={`um-num ${numCls(u._cash)}`}>{fmtN(u._cash)}</span>
                                   </div>
-                                  <div className="users-detail-item">
-                                    <span className="users-detail-label">Share</span>
+                                  <div className="um-detail-item">
+                                    <span className="um-detail-lbl">Share %</span>
                                     <span className="um-num">{u.sharePercent ?? 0}</span>
                                   </div>
-                                  <div className="users-detail-item">
-                                    <span className="users-detail-label">Exposure</span>
+                                  <div className="um-detail-item">
+                                    <span className="um-detail-lbl">Exposure</span>
                                     <span className={`um-num ${numCls(u._exposure)}`}>{fmtN(u._exposure)}</span>
                                   </div>
-                                  <div className="users-detail-item">
-                                    <span className="users-detail-label">Available Bal</span>
+                                  <div className="um-detail-item">
+                                    <span className="um-detail-lbl">Avail. Bal</span>
                                     <span className={`um-num ${numCls(u._availableBalance)}`}>{fmtN(u._availableBalance)}</span>
                                   </div>
-                                  <div className="users-detail-item">
-                                    <span className="users-detail-label">Status</span>
-                                    <span className={`adm-badge ${u.isActive?'adm-badge-green':'adm-badge-red'}`}>
+                                  <div className="um-detail-item">
+                                    <span className="um-detail-lbl">Status</span>
+                                    <span className={`adm-badge ${u.isActive ? 'adm-badge-green' : 'adm-badge-red'}`}>
                                       {u.isActive ? 'Active' : 'Inactive'}
                                     </span>
                                   </div>
-                                  <div className="users-detail-item">
-                                    <span className="users-detail-label">Registered</span>
-                                    <span style={{ fontSize:11, color:'#888' }}>{fmt(u.createdAt)}</span>
+                                  <div className="um-detail-item">
+                                    <span className="um-detail-lbl">Registered</span>
+                                    <span style={{ fontSize:11, color:'#888' }}>{fmtDate(u.createdAt)}</span>
                                   </div>
-                                  <div className="users-detail-item" style={{ gridColumn:'1/-1' }}>
-                                    <div className="um-options">
-                                      <button className="um-btn um-btn-c" onClick={() => openTransfer(u)}>C</button>
-                                      <button className="um-btn um-btn-e" onClick={() => openEdit(u)}><i className="bi bi-pencil-fill"></i></button>
-                                      <button className="um-btn um-btn-l" onClick={() => openLedger(u)}>L</button>
-                                    </div>
+                                  {/* action buttons inside detail box too */}
+                                  <div className="um-detail-item um-detail-actions">
+                                    <button className="um-btn um-btn-c" onClick={() => openTransfer(u)}>C</button>
+                                    <button className="um-btn um-btn-e" onClick={() => openEdit(u)}><i className="bi bi-pencil-fill"></i></button>
+                                    <button className="um-btn um-btn-l" onClick={() => openLedger(u)}>L</button>
+                                    <button className={`um-btn ${u.isActive ? 'um-btn-a' : 'um-btn-d'}`} onClick={() => toggleStatus(u)}>
+                                      {u.isActive ? 'A' : 'D'}
+                                    </button>
                                   </div>
                                 </div>
                               </td>
@@ -526,53 +556,80 @@ export default function Users() {
         </div>
       )}
 
-      {/* ══════════ C — CREDIT / CASH MODAL ══════════ */}
+      {/* ══════════ C — CASH / CREDIT MODAL ══════════ */}
       {txModal && (
         <div className="users-modal-overlay" onClick={() => setTxModal(null)}>
           <div className="users-modal" onClick={e => e.stopPropagation()}>
             <div className="users-modal-header">
               <div className="users-modal-title">
                 <div className="users-modal-icon" style={{ background:'#ffd70020', color:'#ffd700', borderColor:'#ffd70030' }}>
-                  <i className="bi bi-currency-dollar"></i>
+                  C
                 </div>
                 <div>
                   <div style={{ fontWeight:800, fontSize:16, color:'#fff' }}>Cash / Credit — {txModal.username}</div>
-                  <div style={{ fontSize:12, color:'#555', marginTop:2 }}>Transfer to this account</div>
+                  <div style={{ fontSize:12, color:'#555', marginTop:2 }}>Deposit or Withdraw</div>
                 </div>
               </div>
               <button className="users-modal-close" onClick={() => setTxModal(null)}><i className="bi bi-x-lg"></i></button>
             </div>
+
             <div className="users-modal-body">
-              <div className="users-field-label">Type</div>
+
+              {/* Row 1: Deposit / Withdraw */}
+              <div className="users-field-label">Direction</div>
               <div className="users-type-toggle" style={{ gridTemplateColumns:'1fr 1fr' }}>
                 <button type="button"
-                  className={`users-type-btn${txType==='credit'?' active-company':''}`}
-                  onClick={()=>setTxType('credit')}>
+                  className={`users-type-btn${txDir==='deposit'?' active-user':''}`}
+                  onClick={()=>setTxDir('deposit')}>
+                  <i className="bi bi-arrow-down-circle-fill"></i> Deposit
+                </button>
+                <button type="button"
+                  className={`users-type-btn${txDir==='withdraw'?' active-company':''}`}
+                  onClick={()=>setTxDir('withdraw')}>
+                  <i className="bi bi-arrow-up-circle-fill"></i> Withdraw
+                </button>
+              </div>
+
+              {/* Row 2: Credit / Cash */}
+              <div className="users-field-label" style={{ marginTop:14 }}>Type</div>
+              <div className="users-type-toggle" style={{ gridTemplateColumns:'1fr 1fr' }}>
+                <button type="button"
+                  className={`users-type-btn${txKind==='credit'?' active-company':''}`}
+                  onClick={()=>setTxKind('credit')}>
                   <i className="bi bi-award-fill"></i> Credit
                 </button>
                 <button type="button"
-                  className={`users-type-btn${txType==='cash'?' active-user':''}`}
-                  onClick={()=>setTxType('cash')}>
+                  className={`users-type-btn${txKind==='cash'?' active-agent':''}`}
+                  onClick={()=>setTxKind('cash')}>
                   <i className="bi bi-cash-coin"></i> Cash
                 </button>
               </div>
-              <div className="users-tx-info">
-                {txType==='credit'
-                  ? <><i className="bi bi-info-circle" style={{ color:'#ffd700' }}></i> Credit increases Credit Received &amp; Remaining (chip limit).</>
-                  : <><i className="bi bi-info-circle" style={{ color:'#5bc8f5' }}></i> Cash moves real balance from your account.</>}
+
+              {/* Info */}
+              <div className="users-tx-info" style={{ marginTop:10 }}>
+                {txDir==='deposit' && txKind==='credit' && <><i className="bi bi-info-circle" style={{ color:'#ffd700' }}></i> Adds credit limit to this account (Credit Received &amp; Remaining increase).</>}
+                {txDir==='deposit' && txKind==='cash'   && <><i className="bi bi-info-circle" style={{ color:'#5bc8f5' }}></i> Adds real cash balance to this account.</>}
+                {txDir==='withdraw' && txKind==='credit' && <><i className="bi bi-info-circle" style={{ color:'#ffd700' }}></i> Takes back unused credit from this account (Credit Remaining decreases).</>}
+                {txDir==='withdraw' && txKind==='cash'   && <><i className="bi bi-info-circle" style={{ color:'#ff6b6b' }}></i> Deducts cash balance from this account.</>}
               </div>
+
+              {/* Amount */}
               <div className="users-field-label" style={{ marginTop:16 }}>Amount</div>
               <div className="adm-field">
                 <i className="bi bi-currency-rupee adm-field-icon" style={{ color:'#39ff14' }}></i>
                 <input className="adm-input" type="number" min="1" placeholder="Enter amount"
                   value={txAmount} onChange={e=>setTxAmount(e.target.value)} />
               </div>
+
+              {/* Note */}
               <div className="users-field-label">Note <span style={{ color:'#555', textTransform:'none' }}>(optional)</span></div>
               <div className="adm-field">
                 <i className="bi bi-chat-left-text adm-field-icon"></i>
                 <input className="adm-input" type="text" placeholder="e.g. Weekly top-up"
                   value={txNote} onChange={e=>setTxNote(e.target.value)} />
               </div>
+
+              {/* Current stats */}
               <div className="users-tx-stats">
                 <div className="users-tx-stat">
                   <span>Credit Received</span>
@@ -588,13 +645,22 @@ export default function Users() {
                 </div>
               </div>
             </div>
+
             <div className="users-modal-footer">
               <button className="adm-btn-neutral" onClick={() => setTxModal(null)}>Cancel</button>
               <button className="users-create-btn" disabled={txBusy} onClick={submitTransfer}
-                style={{ background:'linear-gradient(135deg,#ffd700,#b8860b)', boxShadow:'0 0 14px #ffd70030', color:'#000' }}>
+                style={{
+                  background: txDir==='deposit'
+                    ? 'linear-gradient(135deg,#39ff14,#1a7a1a)'
+                    : 'linear-gradient(135deg,#ff6b6b,#9a1a1a)',
+                  boxShadow: txDir==='deposit' ? '0 0 14px #39ff1430' : '0 0 14px #ff6b6b30',
+                  color:'#000',
+                }}>
                 {txBusy
-                  ? <><i className="bi bi-arrow-repeat adm-spin"></i> Sending…</>
-                  : <><i className="bi bi-send-fill"></i> Send {txType==='credit'?'Credit':'Cash'}</>}
+                  ? <><i className="bi bi-arrow-repeat adm-spin"></i> Processing…</>
+                  : txDir==='deposit'
+                    ? <><i className="bi bi-arrow-down-circle-fill"></i> Deposit {txKind==='credit'?'Credit':'Cash'}</>
+                    : <><i className="bi bi-arrow-up-circle-fill"></i> Withdraw {txKind==='credit'?'Credit':'Cash'}</>}
               </button>
             </div>
           </div>
@@ -626,7 +692,7 @@ export default function Users() {
                       <table className="adm-table" style={{ fontSize:12 }}>
                         <thead>
                           <tr>
-                            <th>Date</th><th>Type</th><th>From</th><th>To</th><th>Amount</th><th>Note</th>
+                            <th>Date</th><th>Type</th><th>Dir</th><th>From</th><th>To</th><th>Amount</th><th>Note</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -638,10 +704,15 @@ export default function Users() {
                                   {t.type}
                                 </span>
                               </td>
+                              <td>
+                                <span className={`adm-badge ${t.amount>0?'adm-badge-green':'adm-badge-red'}`}>
+                                  {t.amount > 0 ? 'deposit' : 'withdraw'}
+                                </span>
+                              </td>
                               <td style={{ color:'#aaa' }}>{t.from?.username || '—'}</td>
                               <td style={{ color:'#aaa' }}>{t.to?.username   || '—'}</td>
-                              <td style={{ color:'#39ff14', fontWeight:700 }}>{fmtN(t.amount)}</td>
-                              <td style={{ color:'#555', maxWidth:140, overflow:'hidden', textOverflow:'ellipsis' }}>{t.note || '—'}</td>
+                              <td style={{ color:'#39ff14', fontWeight:700 }}>{fmtN(Math.abs(t.amount))}</td>
+                              <td style={{ color:'#555' }}>{t.note || '—'}</td>
                             </tr>
                           ))}
                         </tbody>
@@ -651,11 +722,11 @@ export default function Users() {
               }
               {ledgerPages > 1 && (
                 <div className="adm-pagination" style={{ padding:'8px 16px' }}>
-                  <button disabled={ledgerPage<=1} className="adm-page-btn" onClick={() => { openLedger(ledgerModal, ledgerPage-1) }}>
+                  <button disabled={ledgerPage<=1} className="adm-page-btn" onClick={() => openLedger(ledgerModal, ledgerPage-1)}>
                     <i className="bi bi-chevron-left"></i>
                   </button>
                   <span className="adm-page-info">{ledgerPage} / {ledgerPages}</span>
-                  <button disabled={ledgerPage>=ledgerPages} className="adm-page-btn" onClick={() => { openLedger(ledgerModal, ledgerPage+1) }}>
+                  <button disabled={ledgerPage>=ledgerPages} className="adm-page-btn" onClick={() => openLedger(ledgerModal, ledgerPage+1)}>
                     <i className="bi bi-chevron-right"></i>
                   </button>
                 </div>
