@@ -625,8 +625,23 @@ export default function Users() {
               <div className="users-tx-info" style={{ marginTop:10 }}>
                 {txDir==='deposit' && txKind==='credit' && <><i className="bi bi-info-circle" style={{ color:'#ffd700' }}></i> Adds credit limit to this account (Credit Received &amp; Remaining increase).</>}
                 {txDir==='deposit' && txKind==='cash'   && <><i className="bi bi-info-circle" style={{ color:'#5bc8f5' }}></i> Adds real cash balance to this account.</>}
-                {txDir==='withdraw' && txKind==='credit' && <><i className="bi bi-info-circle" style={{ color:'#ffd700' }}></i> Takes back unused credit from this account (Credit Remaining decreases).</>}
-                {txDir==='withdraw' && txKind==='cash'   && <><i className="bi bi-info-circle" style={{ color:'#ff6b6b' }}></i> Deducts cash balance from this account.</>}
+                {txDir==='withdraw' && txKind==='credit' && (
+                  <>
+                    <i className="bi bi-info-circle" style={{ color:'#ffd700' }}></i>
+                    Takes back <b style={{color:'#ffd700'}}>unused credit only</b>.
+                    Max withdrawable: <b style={{color:'#39ff14'}}>PKR {(txModal.creditRemaining ?? 0).toLocaleString()}</b>
+                    &nbsp;(creditRemaining).
+                  </>
+                )}
+                {txDir==='withdraw' && txKind==='cash' && (
+                  <>
+                    <i className="bi bi-info-circle" style={{ color:'#ff6b6b' }}></i>
+                    Deducts cash from user balance.
+                    Max withdrawable: <b style={{color:'#39ff14'}}>PKR {(txModal.balance ?? 0).toLocaleString()}</b>
+                    &nbsp;(current balance).
+                    {(txModal.creditReceived ?? 0) > 0 && <span style={{color:'#aaa'}}> (This user has credit — balance may include credit funds.)</span>}
+                  </>
+                )}
               </div>
 
               {/* Amount */}
@@ -636,6 +651,23 @@ export default function Users() {
                 <input className="adm-input" type="number" min="1" placeholder="Enter amount"
                   value={txAmount} onChange={e=>setTxAmount(e.target.value)} />
               </div>
+              {/* Quick max button */}
+              {txDir === 'withdraw' && (
+                <div style={{ marginTop:4, display:'flex', gap:8, flexWrap:'wrap' }}>
+                  {txKind === 'credit' && (txModal.creditRemaining ?? 0) > 0 && (
+                    <button type="button" className="um-search-btn" style={{ padding:'4px 10px', fontSize:11 }}
+                      onClick={() => setTxAmount(String(txModal.creditRemaining ?? 0))}>
+                      Max Credit: PKR {(txModal.creditRemaining ?? 0).toLocaleString()}
+                    </button>
+                  )}
+                  {txKind === 'cash' && (txModal.balance ?? 0) > 0 && (
+                    <button type="button" className="um-search-btn" style={{ padding:'4px 10px', fontSize:11 }}
+                      onClick={() => setTxAmount(String(txModal.balance ?? 0))}>
+                      Max Cash: PKR {(txModal.balance ?? 0).toLocaleString()}
+                    </button>
+                  )}
+                </div>
+              )}
 
               {/* Note */}
               <div className="users-field-label">Note <span style={{ color:'#555', textTransform:'none' }}>(optional)</span></div>
