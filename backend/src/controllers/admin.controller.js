@@ -107,7 +107,49 @@ export const toggleUserStatus = asyncHandler(async (req, res) => {
   res.json({ success: true, user })
 })
 
-// POST /api/admin/users/:id/adjust  { amount: +100 / -50, note }
+// POST /api/admin/users/create  { username, password, phone, accountType }
+// accountType: 'user' | 'company'  (stored as role for now, company = special user)
+export const createUser = asyncHandler(async (req, res) => {
+  const { username, password, phone, accountType = 'user' } = req.body || {}
+
+  if (!username || !password) throw new ApiError(400, 'Username and password are required')
+  if (password.length < 6) throw new ApiError(400, 'Password must be at least 6 characters')
+  if (phone && !/^[0-9]{10,15}$/.test(phone)) throw new ApiError(400, 'Phone must be 10-15 digits')
+
+  const user = await User.create({
+    username: username.trim(),
+    password,
+    phone: phone?.trim() || undefined,
+    role: accountType === 'company' ? 'company' : 'user',
+    isActive: true,
+  })
+
+  res.status(201).json({
+    success: true,
+    user: {
+      _id: user._id,
+      username: user.username,
+      phone: user.phone,
+      role: user.role,
+      isActive: user.isActive,
+      createdAt: user.createdAt,
+    },
+  })
+})
+
+// PATCH /api/admin/users/:id/change-password  { newPassword }
+export const changeUserPassword = asyncHandler(async (req, res) => {
+  const { newPassword } = req.body || {}
+  if (!newPassword || newPassword.length < 6) throw new ApiError(400, 'Password must be at least 6 characters')
+
+  const user = await User.findById(req.params.id)
+  if (!user) throw new ApiError(404, 'User not found')
+
+  user.password = newPassword
+  await user.save()
+
+  res.json({ success: true, message: 'Password updated' })
+})
 export const adjustBalance = asyncHandler(async (req, res) => {
   const { amount, note } = req.body || {}
   const amt = Number(amount)

@@ -8,6 +8,8 @@ import {
   listUsers,
   toggleUserStatus,
   adjustBalance,
+  createUser,
+  changeUserPassword,
 } from '../controllers/admin.controller.js'
 import { protect, adminOnly } from '../middleware/auth.middleware.js'
 
@@ -18,12 +20,14 @@ router.use(protect, adminOnly)
 router.get('/pending', listPending)
 
 router.patch('/deposit/:id/approve', approveDeposit)
-router.patch('/deposit/:id/reject', rejectDeposit)
+router.patch('/deposit/:id/reject',  rejectDeposit)
 router.patch('/withdraw/:id/approve', approveWithdraw)
-router.patch('/withdraw/:id/reject', rejectWithdraw)
+router.patch('/withdraw/:id/reject',  rejectWithdraw)
 
-router.get('/users', listUsers)
-router.patch('/users/:id/status', toggleUserStatus)
-router.post('/users/:id/adjust', adjustBalance)
+router.get('/users',                listUsers)
+router.post('/users/create',        createUser)
+router.patch('/users/:id/status',   toggleUserStatus)
+router.patch('/users/:id/password', changeUserPassword)
+router.post('/users/:id/adjust',    adjustBalance)
 
 export default router
