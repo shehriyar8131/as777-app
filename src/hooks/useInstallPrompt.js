@@ -18,12 +18,22 @@ export default function useInstallPrompt() {
 
   // If already installed (standalone) OR previously installed in this session,
   // start as hidden immediately — no flash
-  const [installed, setInstalled] = useState(
-    () => isRunningAsStandalone() || localStorage.getItem(STORAGE_KEY) === '1'
-  )
+  const [installed, setInstalled] = useState(() => {
+    // If currently running as standalone → definitely installed, keep flag
+    if (isRunningAsStandalone()) {
+      localStorage.setItem(STORAGE_KEY, '1')
+      return true
+    }
+    // Running in normal browser tab:
+    // If the flag exists it means the app WAS installed before but now it's
+    // opened in a tab → user uninstalled it → clear the flag so banner shows again
+    if (localStorage.getItem(STORAGE_KEY) === '1') {
+      localStorage.removeItem(STORAGE_KEY)
+    }
+    return false
+  })
 
   useEffect(() => {
-    // Re-check on mount in case user reopened from home screen
     if (isRunningAsStandalone()) {
       setInstalled(true)
       localStorage.setItem(STORAGE_KEY, '1')
