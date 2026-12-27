@@ -343,28 +343,34 @@ export const creditWithdraw = asyncHandler(async (req, res) => {
   if (!target) throw new ApiError(404, 'User not found')
 
   if (withdrawType === 'credit') {
-    const avail = target.creditRemaining ?? 0
-    const bal   = target.balance ?? 0
-    // Can only withdraw as much as is both creditRemaining AND still in balance
-    const maxWithdrawable = Math.min(avail, bal)
-    if (maxWithdrawable < amt)
-      throw new ApiError(400, `Only PKR ${maxWithdrawable.toLocaleString()} credit withdrawable (creditRemaining: ${avail.toLocaleString()}, balance: ${bal.toLocaleString()})`)
+    const creditRem = target.creditRemaining ?? 0
+    const balance   = target.balance ?? 0
+    // Withdrawable = how much credit is still in the user's balance
+    // (can't take back credit the user has already spent)
+    const withdrawable = Math.min(creditRem, balance)
+    if (withdrawable <= 0)
+      throw new ApiError(400, `No credit available to withdraw. creditRemaining: PKR ${creditRem.toLocaleString()}, balance: PKR ${balance.toLocaleString()}`)
+    if (amt > withdrawable)
+      throw new ApiError(400, `Max withdrawable credit is PKR ${withdrawable.toLocaleString()} (creditRemaining: ${creditRem.toLocaleString()}, balance: ${balance.toLocaleString()})`)
 
-    // Reduce credit fields AND balance
     await User.updateOne(
       { _id: target._id },
       { $inc: { creditReceived: -amt, creditRemaining: -amt, balance: -amt } }
     )
 
-    // If sender is not main_account, restore their creditRemaining
+    // Restore sender's creditRemaining if not main_account
     const sender = await User.findById(req.user._id)
     if (sender && sender.role !== 'main_account') {
       await User.updateOne({ _id: sender._id }, { $inc: { creditRemaining: amt } })
     }
+
   } else {
-    // Cash withdraw from user balance
-    if ((target.balance ?? 0) < amt)
-      throw new ApiError(400, `Only PKR ${(target.balance ?? 0).toLocaleString()} cash balance available`)
+    // Cash withdraw — just needs balance
+    const bal = target.balance ?? 0
+    if (bal <= 0)
+      throw new ApiError(400, `User has no cash balance to withdraw`)
+    if (amt > bal)
+      throw new ApiError(400, `Max withdrawable cash is PKR ${bal.toLocaleString()}`)
 
     await User.updateOne(
       { _id: target._id },

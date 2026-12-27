@@ -176,10 +176,32 @@ export default function Users() {
         })
       }
       const d = await res.json()
-      if (!d.success) throw new Error(d.message)
+      if (!d.success) throw new Error(d.message || 'Request failed')
       toast.success(`${txKind === 'credit' ? 'Credit' : 'Cash'} ${txDir === 'deposit' ? 'sent' : 'withdrawn'} ✓`)
+      // Update the local user row immediately
+      setUsers(prev => prev.map(u => {
+        if (u._id !== txModal._id) return u
+        const updated = { ...u }
+        if (txDir === 'deposit') {
+          if (txKind === 'credit') {
+            updated.creditReceived  = (u.creditReceived  ?? 0) + Number(txAmount)
+            updated.creditRemaining = (u.creditRemaining ?? 0) + Number(txAmount)
+            updated.balance         = (u.balance         ?? 0) + Number(txAmount)
+          } else {
+            updated.balance = (u.balance ?? 0) + Number(txAmount)
+          }
+        } else {
+          if (txKind === 'credit') {
+            updated.creditReceived  = (u.creditReceived  ?? 0) - Number(txAmount)
+            updated.creditRemaining = (u.creditRemaining ?? 0) - Number(txAmount)
+            updated.balance         = (u.balance         ?? 0) - Number(txAmount)
+          } else {
+            updated.balance = (u.balance ?? 0) - Number(txAmount)
+          }
+        }
+        return updated
+      }))
       setTxModal(null)
-      load(page, search)
     } catch (err) { toast.error(err.message || 'Transfer failed') }
     finally { setTxBusy(false) }
   }
