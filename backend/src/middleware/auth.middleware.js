@@ -27,7 +27,8 @@ export const protect = async (req, res, next) => {
 }
 
 export const adminOnly = (req, res, next) => {
-  if (req.user?.role !== 'admin') {
+  const allowed = ['admin', 'main_account']
+  if (!allowed.includes(req.user?.role)) {
     return next(new ApiError(403, 'Admin access only'))
   }
   next()

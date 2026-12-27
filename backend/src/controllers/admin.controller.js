@@ -107,32 +107,38 @@ export const toggleUserStatus = asyncHandler(async (req, res) => {
   res.json({ success: true, user })
 })
 
-// POST /api/admin/users/create  { username, password, phone, accountType }
-// accountType: 'user' | 'company'  (stored as role for now, company = special user)
+// POST /api/admin/users/create  { username, password, phone, accountType, sharePercent }
 export const createUser = asyncHandler(async (req, res) => {
-  const { username, password, phone, accountType = 'user' } = req.body || {}
+  const { username, password, phone, accountType = 'user', sharePercent = 0 } = req.body || {}
 
   if (!username || !password) throw new ApiError(400, 'Username and password are required')
-  if (password.length < 6) throw new ApiError(400, 'Password must be at least 6 characters')
-  if (phone && !/^[0-9]{10,15}$/.test(phone)) throw new ApiError(400, 'Phone must be 10-15 digits')
+  if (password.length < 6)    throw new ApiError(400, 'Password must be at least 6 characters')
+  if (phone && !/^[0-9]{10,15}$/.test(phone.trim())) throw new ApiError(400, 'Phone must be 10-15 digits')
+
+  const validRoles = ['user', 'company']
+  const role = validRoles.includes(accountType) ? accountType : 'user'
+
+  const share = role === 'company' ? Math.min(100, Math.max(0, Number(sharePercent) || 0)) : 0
 
   const user = await User.create({
-    username: username.trim(),
+    username:     username.trim(),
     password,
-    phone: phone?.trim() || undefined,
-    role: accountType === 'company' ? 'company' : 'user',
-    isActive: true,
+    phone:        phone?.trim() || undefined,
+    role,
+    sharePercent: share,
+    isActive:     true,
   })
 
   res.status(201).json({
     success: true,
     user: {
-      _id: user._id,
-      username: user.username,
-      phone: user.phone,
-      role: user.role,
-      isActive: user.isActive,
-      createdAt: user.createdAt,
+      _id:          user._id,
+      username:     user.username,
+      phone:        user.phone,
+      role:         user.role,
+      sharePercent: user.sharePercent,
+      isActive:     user.isActive,
+      createdAt:    user.createdAt,
     },
   })
 })

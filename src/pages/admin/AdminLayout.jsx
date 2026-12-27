@@ -36,7 +36,7 @@ export default function AdminLayout() {
     authFetch('/api/auth/me')
       .then(r => r.json())
       .then(d => {
-        if (d.success && d.user?.role === 'admin') {
+        if (d.success && ['admin', 'main_account'].includes(d.user?.role)) {
           setUser(d.user)
           setChecking(false)
         } else {

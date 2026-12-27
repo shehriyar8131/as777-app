@@ -31,7 +31,7 @@ export default function AdminLogin() {
         toast.error(data.message || 'Login failed')
         return
       }
-      if (data.user?.role !== 'admin') {
+      if (!['admin', 'main_account'].includes(data.user?.role)) {
         toast.error('Access denied — not an admin account')
         return
       }

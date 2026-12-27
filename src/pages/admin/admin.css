@@ -1083,6 +1083,73 @@ input.adm-input:not(.adm-field .adm-input):focus { border-color: #39ff14; outlin
 .users-role-dot.company { background: #ffd700; box-shadow: 0 0 6px #ffd700; }
 .users-role-dot.user    { background: #5bc8f5; box-shadow: 0 0 6px #5bc8f5; }
 
+/* Main account row highlight */
+.users-main-row td {
+  background: #39ff1406 !important;
+}
+.users-main-row:hover td {
+  background: #39ff140a !important;
+}
+
+/* Main tag */
+.users-main-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: #39ff1420;
+  border: 1px solid #39ff1440;
+  color: #39ff14;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 20px;
+}
+
+/* ID cell */
+.users-id-cell {
+  font-size: 11px;
+  color: #555;
+  font-family: monospace;
+  letter-spacing: 0.5px;
+}
+
+/* Share pill */
+.share-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 800;
+}
+.share-main {
+  background: #39ff1420;
+  border: 1px solid #39ff1450;
+  color: #39ff14;
+  box-shadow: 0 0 8px #39ff1430;
+}
+.share-company {
+  background: #ffd70018;
+  border: 1px solid #ffd70045;
+  color: #ffd700;
+}
+
+/* Share hint */
+.users-share-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 11px;
+  color: #666;
+  background: #ffd70008;
+  border: 1px solid #ffd70015;
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin-top: 8px;
+  line-height: 1.5;
+}
+
 /* Edit button */
 .users-edit-btn {
   background: #ffffff0a;

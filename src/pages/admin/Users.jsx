@@ -2,22 +2,39 @@ import { useEffect, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import toast from 'react-hot-toast'
 
-/* ── helpers ── */
+/* ── date formatter ── */
 const fmt = (d) =>
   new Date(d).toLocaleString('en-PK', {
     day: '2-digit', month: 'short', year: 'numeric',
-    hour: '2-digit', minute: '2-digit',
+    hour: '2-digit', minute: '2-digit', hour12: true,
   })
 
-const ROLE_BADGE = {
-  admin:   'adm-badge-red',
-  company: 'adm-badge-yellow',
-  user:    'adm-badge-blue',
+/* ── role config ── */
+const ROLE_CFG = {
+  main_account: { label: 'Main Account', badgeCls: 'adm-badge-green',  icon: 'bi-star-fill',         dot: '#39ff14' },
+  admin:        { label: 'Admin',        badgeCls: 'adm-badge-red',    icon: 'bi-shield-fill-check', dot: '#ff6b6b' },
+  company:      { label: 'Company',      badgeCls: 'adm-badge-yellow', icon: 'bi-building',          dot: '#ffd700' },
+  user:         { label: 'User',         badgeCls: 'adm-badge-blue',   icon: 'bi-person-fill',       dot: '#5bc8f5' },
 }
-const ROLE_ICON = {
-  admin:   'bi-shield-fill-check',
-  company: 'bi-building',
-  user:    'bi-person-fill',
+const cfg = (role) => ROLE_CFG[role] || ROLE_CFG.user
+
+/* ── Share pill ── */
+function SharePill({ role, share }) {
+  if (role === 'main_account') {
+    return (
+      <span className="share-pill share-main">
+        <i className="bi bi-graph-up-arrow"></i> 100%
+      </span>
+    )
+  }
+  if (role === 'company') {
+    return (
+      <span className="share-pill share-company">
+        <i className="bi bi-pie-chart-fill"></i> {share ?? 0}%
+      </span>
+    )
+  }
+  return <span style={{ color: '#333' }}>—</span>
 }
 
 /* ════════════════════════════════════════ */
@@ -31,14 +48,16 @@ export default function Users() {
   const [busy, setBusy]     = useState(true)
   const [search, setSearch] = useState('')
 
-  // New user modal
+  /* new modal */
   const [newModal, setNewModal]   = useState(false)
-  const [newForm, setNewForm]     = useState({ username: '', password: '', phone: '', accountType: 'user' })
+  const [newForm, setNewForm]     = useState({
+    username: '', password: '', phone: '', accountType: 'user', sharePercent: '',
+  })
   const [showNewPw, setShowNewPw] = useState(false)
   const [newBusy, setNewBusy]     = useState(false)
 
-  // Edit modal (password change + status)
-  const [editModal, setEditModal]   = useState(null)   // { _id, username, isActive }
+  /* edit modal */
+  const [editModal, setEditModal]   = useState(null)
   const [editPw, setEditPw]         = useState('')
   const [showEditPw, setShowEditPw] = useState(false)
   const [editActive, setEditActive] = useState(true)
@@ -48,7 +67,7 @@ export default function Users() {
   const load = async (p = page) => {
     setBusy(true)
     try {
-      const res  = await authFetch(`/api/admin/users?page=${p}&limit=15`)
+      const res  = await authFetch(`/api/admin/users?page=${p}&limit=20`)
       const data = await res.json()
       setUsers(data.users || [])
       setPages(data.pages || 1)
@@ -58,28 +77,40 @@ export default function Users() {
   }
   useEffect(() => { load() }, [page]) // eslint-disable-line
 
-  /* ── create new user ── */
+  /* ── create ── */
   const submitNew = async (e) => {
     e.preventDefault()
     if (!newForm.username || !newForm.password) { toast.error('Username & password required'); return }
-    if (newForm.password.length < 6) { toast.error('Password min 6 chars'); return }
+    if (newForm.password.length < 6)             { toast.error('Password min 6 chars'); return }
+    if (newForm.accountType === 'company') {
+      const s = Number(newForm.sharePercent)
+      if (!newForm.sharePercent || isNaN(s) || s < 0 || s > 100) {
+        toast.error('Enter share % between 0 and 100'); return
+      }
+    }
     setNewBusy(true)
     try {
       const res  = await authFetch('/api/admin/users/create', {
         method: 'POST',
-        body: JSON.stringify(newForm),
+        body: JSON.stringify({
+          username:     newForm.username.trim(),
+          password:     newForm.password,
+          phone:        newForm.phone.trim() || undefined,
+          accountType:  newForm.accountType,
+          sharePercent: newForm.accountType === 'company' ? Number(newForm.sharePercent) : 0,
+        }),
       })
       const data = await res.json()
       if (!data.success) throw new Error(data.message)
       toast.success(`Account created: ${data.user.username}`)
       setNewModal(false)
-      setNewForm({ username: '', password: '', phone: '', accountType: 'user' })
-      load(1); setPage(1)
+      setNewForm({ username: '', password: '', phone: '', accountType: 'user', sharePercent: '' })
+      setPage(1); load(1)
     } catch (err) { toast.error(err.message || 'Failed') }
     finally { setNewBusy(false) }
   }
 
-  /* ── edit (password + status) ── */
+  /* ── edit ── */
   const openEdit = (u) => {
     setEditModal(u)
     setEditPw('')
@@ -88,10 +119,8 @@ export default function Users() {
   }
 
   const submitEdit = async () => {
-    if (!editModal) return
     setEditBusy(true)
     try {
-      // Change password if filled
       if (editPw) {
         if (editPw.length < 6) { toast.error('Password min 6 chars'); setEditBusy(false); return }
         const r = await authFetch(`/api/admin/users/${editModal._id}/password`, {
@@ -101,7 +130,6 @@ export default function Users() {
         const d = await r.json()
         if (!d.success) throw new Error(d.message)
       }
-      // Toggle status if changed
       if (editActive !== editModal.isActive) {
         const r = await authFetch(`/api/admin/users/${editModal._id}/status`, {
           method: 'PATCH',
@@ -111,9 +139,7 @@ export default function Users() {
         if (!d.success) throw new Error(d.message)
       }
       toast.success('User updated ✓')
-      setUsers(prev => prev.map(u =>
-        u._id === editModal._id ? { ...u, isActive: editActive } : u
-      ))
+      setUsers(prev => prev.map(u => u._id === editModal._id ? { ...u, isActive: editActive } : u))
       setEditModal(null)
     } catch (err) { toast.error(err.message || 'Failed') }
     finally { setEditBusy(false) }
@@ -122,21 +148,22 @@ export default function Users() {
   const filtered = search
     ? users.filter(u =>
         u.username.toLowerCase().includes(search.toLowerCase()) ||
-        (u.phone || '').includes(search))
+        (u.phone || '').includes(search) ||
+        u._id.toString().includes(search))
     : users
 
   /* ══════════════════ RENDER ══════════════════ */
   return (
     <div className="users-root">
 
-      {/* ── Header ── */}
+      {/* Header */}
       <div className="adm-page-header">
         <h1 className="adm-page-title">
           <i className="bi bi-people-fill" style={{ color: '#39ff14' }}></i>
           User Management
           <span className="adm-count-badge">{total}</span>
         </h1>
-        <div style={{ display: 'flex', gap: 10 }}>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
           <button className="adm-refresh-btn" onClick={() => load(page)} disabled={busy}>
             <i className={`bi bi-arrow-clockwise${busy ? ' adm-spin' : ''}`}></i> Refresh
           </button>
@@ -146,18 +173,18 @@ export default function Users() {
         </div>
       </div>
 
-      {/* ── Search ── */}
+      {/* Search */}
       <div className="users-search-wrap">
         <i className="bi bi-search users-search-icon"></i>
         <input
           className="users-search-input"
-          placeholder="Search username or WhatsApp number…"
+          placeholder="Search username, WhatsApp or ID…"
           value={search}
           onChange={e => setSearch(e.target.value)}
         />
       </div>
 
-      {/* ── Table ── */}
+      {/* Table */}
       {busy
         ? <div className="adm-loading"><i className="bi bi-arrow-repeat adm-spin"></i></div>
         : filtered.length === 0
@@ -170,54 +197,110 @@ export default function Users() {
                     <tr>
                       <th>#</th>
                       <th>Username</th>
+                      <th>Account ID</th>
                       <th>WhatsApp</th>
-                      <th>Account Type</th>
+                      <th>Type</th>
+                      <th>Share</th>
                       <th>Status</th>
                       <th>Created</th>
                       <th>Edit</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {filtered.map((u, idx) => (
-                      <tr key={u._id}>
-                        <td style={{ color: '#444', fontSize: 12 }}>
-                          {(page - 1) * 15 + idx + 1}
-                        </td>
-                        <td>
-                          <div className="users-name-cell">
-                            <div className={`users-role-dot ${u.role}`}></div>
-                            <span>{u.username}</span>
-                          </div>
-                        </td>
-                        <td style={{ color: '#888', fontSize: 13 }}>
-                          {u.phone
-                            ? <><i className="bi bi-whatsapp" style={{ color: '#25d366', marginRight: 5 }}></i>{u.phone}</>
-                            : <span style={{ color: '#333' }}>—</span>}
-                        </td>
-                        <td>
-                          <span className={`adm-badge ${ROLE_BADGE[u.role] || 'adm-badge-blue'}`}>
-                            <i className={`bi ${ROLE_ICON[u.role] || 'bi-person-fill'}`} style={{ marginRight: 4 }}></i>
-                            {u.role === 'company' ? 'Company' : u.role === 'admin' ? 'Admin' : 'User'}
-                          </span>
-                        </td>
-                        <td>
-                          <span className={`adm-badge ${u.isActive ? 'adm-badge-green' : 'adm-badge-red'}`}>
-                            <i className={`bi ${u.isActive ? 'bi-circle-fill' : 'bi-circle'}`}
-                              style={{ fontSize: 7, marginRight: 5 }}></i>
-                            {u.isActive ? 'Active' : 'Inactive'}
-                          </span>
-                        </td>
-                        <td style={{ fontSize: 12, color: '#666', whiteSpace: 'nowrap' }}>
-                          <i className="bi bi-clock" style={{ marginRight: 5, color: '#444' }}></i>
-                          {fmt(u.createdAt)}
-                        </td>
-                        <td>
-                          <button className="users-edit-btn" onClick={() => openEdit(u)}>
-                            <i className="bi bi-pencil-fill"></i>
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
+                    {filtered.map((u, idx) => {
+                      const r = cfg(u.role)
+                      const isMain = u.role === 'main_account'
+                      return (
+                        <tr key={u._id} className={isMain ? 'users-main-row' : ''}>
+
+                          {/* # */}
+                          <td style={{ color: '#444', fontSize: 12 }}>
+                            {(page - 1) * 20 + idx + 1}
+                          </td>
+
+                          {/* Username */}
+                          <td>
+                            <div className="users-name-cell">
+                              <span
+                                className="users-role-dot"
+                                style={{ background: r.dot, boxShadow: `0 0 6px ${r.dot}` }}
+                              ></span>
+                              <span style={{ fontWeight: 700, color: isMain ? '#39ff14' : '#fff' }}>
+                                {u.username}
+                              </span>
+                              {isMain && (
+                                <span className="users-main-tag">
+                                  <i className="bi bi-star-fill"></i> Main
+                                </span>
+                              )}
+                            </div>
+                          </td>
+
+                          {/* ID */}
+                          <td>
+                            <span className="users-id-cell" title={u._id}>
+                              <i className="bi bi-fingerprint" style={{ color: '#444', marginRight: 5 }}></i>
+                              {u._id.toString().slice(-8).toUpperCase()}
+                            </span>
+                          </td>
+
+                          {/* WhatsApp */}
+                          <td style={{ fontSize: 13 }}>
+                            {u.phone
+                              ? (
+                                <span style={{ color: '#ccc', display: 'flex', alignItems: 'center', gap: 5 }}>
+                                  <i className="bi bi-whatsapp" style={{ color: '#25d366' }}></i>
+                                  {u.phone}
+                                </span>
+                              )
+                              : <span style={{ color: '#333' }}>—</span>
+                            }
+                          </td>
+
+                          {/* Type badge */}
+                          <td>
+                            <span className={`adm-badge ${r.badgeCls}`}>
+                              <i className={`bi ${r.icon}`} style={{ marginRight: 4 }}></i>
+                              {r.label}
+                            </span>
+                          </td>
+
+                          {/* Share */}
+                          <td>
+                            <SharePill role={u.role} share={u.sharePercent} />
+                          </td>
+
+                          {/* Status */}
+                          <td>
+                            <span className={`adm-badge ${u.isActive ? 'adm-badge-green' : 'adm-badge-red'}`}>
+                              <i
+                                className="bi bi-circle-fill"
+                                style={{ fontSize: 7, marginRight: 5 }}
+                              ></i>
+                              {u.isActive ? 'Active' : 'Inactive'}
+                            </span>
+                          </td>
+
+                          {/* Created */}
+                          <td style={{ fontSize: 11, color: '#555', whiteSpace: 'nowrap' }}>
+                            <i className="bi bi-calendar3" style={{ marginRight: 5, color: '#444' }}></i>
+                            {fmt(u.createdAt)}
+                          </td>
+
+                          {/* Edit — main_account cannot be edited */}
+                          <td>
+                            {isMain
+                              ? <span style={{ color: '#333', fontSize: 12 }}>—</span>
+                              : (
+                                <button className="users-edit-btn" onClick={() => openEdit(u)}>
+                                  <i className="bi bi-pencil-fill"></i>
+                                </button>
+                              )
+                            }
+                          </td>
+                        </tr>
+                      )
+                    })}
                   </tbody>
                 </table>
               </div>
@@ -236,7 +319,7 @@ export default function Users() {
           )
       }
 
-      {/* ══════════ NEW USER MODAL ══════════ */}
+      {/* ══════════ NEW ACCOUNT MODAL ══════════ */}
       {newModal && (
         <div className="users-modal-overlay" onClick={() => setNewModal(false)}>
           <div className="users-modal" onClick={e => e.stopPropagation()}>
@@ -247,10 +330,8 @@ export default function Users() {
                   <i className="bi bi-person-plus-fill"></i>
                 </div>
                 <div>
-                  <div style={{ fontWeight: 800, fontSize: 16 }}>Create New Account</div>
-                  <div style={{ fontSize: 12, color: '#666', marginTop: 2 }}>
-                    Fill in the details below
-                  </div>
+                  <div style={{ fontWeight: 800, fontSize: 16, color: '#fff' }}>Create New Account</div>
+                  <div style={{ fontSize: 12, color: '#555', marginTop: 2 }}>Fill in the details below</div>
                 </div>
               </div>
               <button className="users-modal-close" onClick={() => setNewModal(false)}>
@@ -267,7 +348,7 @@ export default function Users() {
                   <button
                     type="button"
                     className={`users-type-btn${newForm.accountType === 'user' ? ' active-user' : ''}`}
-                    onClick={() => setNewForm(f => ({ ...f, accountType: 'user' }))}
+                    onClick={() => setNewForm(f => ({ ...f, accountType: 'user', sharePercent: '' }))}
                   >
                     <i className="bi bi-person-fill"></i> User Account
                   </button>
@@ -312,7 +393,9 @@ export default function Users() {
                 </div>
 
                 {/* WhatsApp */}
-                <div className="users-field-label">WhatsApp Number <span style={{ color: '#444' }}>(optional)</span></div>
+                <div className="users-field-label">
+                  WhatsApp Number <span style={{ color: '#444', textTransform: 'none' }}>(optional)</span>
+                </div>
                 <div className="adm-field">
                   <i className="bi bi-whatsapp adm-field-icon" style={{ color: '#25d366' }}></i>
                   <input
@@ -323,6 +406,32 @@ export default function Users() {
                     onChange={e => setNewForm(f => ({ ...f, phone: e.target.value }))}
                   />
                 </div>
+
+                {/* Share % — only for company */}
+                {newForm.accountType === 'company' && (
+                  <>
+                    <div className="users-field-label" style={{ marginTop: 2 }}>
+                      Downline Share %
+                    </div>
+                    <div className="adm-field">
+                      <i className="bi bi-pie-chart-fill adm-field-icon" style={{ color: '#ffd700' }}></i>
+                      <input
+                        className="adm-input"
+                        type="number"
+                        min="0"
+                        max="100"
+                        placeholder="e.g. 30 (means 30%)"
+                        value={newForm.sharePercent}
+                        onChange={e => setNewForm(f => ({ ...f, sharePercent: e.target.value }))}
+                      />
+                      <span style={{ color: '#ffd700', fontWeight: 800, paddingRight: 10, fontSize: 16 }}>%</span>
+                    </div>
+                    <div className="users-share-hint">
+                      <i className="bi bi-info-circle" style={{ color: '#ffd700' }}></i>
+                      This percentage will be shown in the user table under Share column.
+                    </div>
+                  </>
+                )}
 
               </div>
 
@@ -349,13 +458,15 @@ export default function Users() {
 
             <div className="users-modal-header">
               <div className="users-modal-title">
-                <div className="users-modal-icon" style={{ background: '#5bc8f520', color: '#5bc8f5' }}>
+                <div className="users-modal-icon" style={{ background: '#5bc8f520', color: '#5bc8f5', borderColor: '#5bc8f530' }}>
                   <i className="bi bi-pencil-fill"></i>
                 </div>
                 <div>
-                  <div style={{ fontWeight: 800, fontSize: 16 }}>Edit — {editModal.username}</div>
-                  <div style={{ fontSize: 12, color: '#666', marginTop: 2 }}>
-                    Change password or toggle status
+                  <div style={{ fontWeight: 800, fontSize: 16, color: '#fff' }}>
+                    Edit — {editModal.username}
+                  </div>
+                  <div style={{ fontSize: 12, color: '#555', marginTop: 2 }}>
+                    Change password or toggle account status
                   </div>
                 </div>
               </div>
@@ -366,8 +477,10 @@ export default function Users() {
 
             <div className="users-modal-body">
 
-              {/* New password */}
-              <div className="users-field-label">New Password <span style={{ color: '#444' }}>(leave blank to keep)</span></div>
+              {/* New Password */}
+              <div className="users-field-label">
+                New Password <span style={{ color: '#444', textTransform: 'none' }}>(leave blank to keep current)</span>
+              </div>
               <div className="adm-field">
                 <i className="bi bi-lock-fill adm-field-icon"></i>
                 <input
@@ -383,7 +496,7 @@ export default function Users() {
                 </button>
               </div>
 
-              {/* Status toggle */}
+              {/* Status */}
               <div className="users-field-label" style={{ marginTop: 18 }}>Account Status</div>
               <div className="users-status-toggle">
                 <button
@@ -406,8 +519,12 @@ export default function Users() {
 
             <div className="users-modal-footer">
               <button className="adm-btn-neutral" onClick={() => setEditModal(null)}>Cancel</button>
-              <button className="users-create-btn" disabled={editBusy} onClick={submitEdit}
-                style={{ background: 'linear-gradient(135deg,#5bc8f5,#1a7a9a)' }}>
+              <button
+                className="users-create-btn"
+                disabled={editBusy}
+                onClick={submitEdit}
+                style={{ background: 'linear-gradient(135deg,#5bc8f5,#1a7a9a)', boxShadow: '0 0 14px #5bc8f530' }}
+              >
                 {editBusy
                   ? <><i className="bi bi-arrow-repeat adm-spin"></i> Saving…</>
                   : <><i className="bi bi-check-lg"></i> Save Changes</>

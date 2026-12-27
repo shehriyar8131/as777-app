@@ -62,8 +62,15 @@ const userSchema = new mongoose.Schema({
   },
   role: {
     type: String,
-    enum: ['user', 'admin', 'company'],
+    enum: ['user', 'admin', 'company', 'main_account'],
     default: 'user',
+  },
+  // Company downline share percentage (0-100), only relevant for role=company
+  sharePercent: {
+    type: Number,
+    default: 0,
+    min: 0,
+    max: 100,
   },
   lastLogin: Date,
 }, {
