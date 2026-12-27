@@ -1,11 +1,8 @@
 import { useState, useEffect } from 'react'
 
-// Key stored in localStorage so the banner stays hidden after install
 const STORAGE_KEY = 'as777_pwa_installed'
 
-function isRunningAsStandalone() {
-  // Covers: Android Chrome TWA/standalone, iOS Safari "Add to Home Screen",
-  // desktop PWA window, and Samsung Internet standalone mode
+function isStandalone() {
   return (
     window.matchMedia('(display-mode: standalone)').matches ||
     window.navigator.standalone === true ||
@@ -14,48 +11,43 @@ function isRunningAsStandalone() {
 }
 
 export default function useInstallPrompt() {
-  const [prompt, setPrompt] = useState(null)
-
-  // If already installed (standalone) OR previously installed in this session,
-  // start as hidden immediately — no flash
-  const [installed, setInstalled] = useState(() => {
-    // If currently running as standalone → definitely installed, keep flag
-    if (isRunningAsStandalone()) {
-      localStorage.setItem(STORAGE_KEY, '1')
-      return true
-    }
-    // Running in normal browser tab:
-    // If the flag exists it means the app WAS installed before but now it's
-    // opened in a tab → user uninstalled it → clear the flag so banner shows again
-    if (localStorage.getItem(STORAGE_KEY) === '1') {
-      localStorage.removeItem(STORAGE_KEY)
-    }
-    return false
-  })
+  const [prompt, setPrompt]       = useState(null)
+  const [installed, setInstalled] = useState(
+    // Hide banner immediately if currently running as PWA
+    // OR if localStorage says it was installed (and beforeinstallprompt
+    // has not fired yet this session — meaning it's still installed)
+    () => isStandalone() || localStorage.getItem(STORAGE_KEY) === '1'
+  )
 
   useEffect(() => {
-    if (isRunningAsStandalone()) {
-      setInstalled(true)
-      localStorage.setItem(STORAGE_KEY, '1')
-      return
-    }
+    // Already running as standalone — nothing to do
+    if (isStandalone()) return
 
     const handlePrompt = (e) => {
+      // Browser fires this only when app is NOT installed.
+      // If user had installed before and then uninstalled, this fires again.
       e.preventDefault()
+      // Clear the installed flag — app is not installed anymore
+      localStorage.removeItem(STORAGE_KEY)
+      setInstalled(false)
       setPrompt(e)
     }
 
     const handleInstalled = () => {
+      // Fired right after user accepts the install prompt
+      localStorage.setItem(STORAGE_KEY, '1')
       setInstalled(true)
       setPrompt(null)
-      localStorage.setItem(STORAGE_KEY, '1')
     }
 
-    // Also listen to display-mode change — covers the moment Chrome switches
-    // the tab into standalone after install without a full page reload
+    // display-mode changes to standalone the moment Chrome opens the PWA window
     const mql = window.matchMedia('(display-mode: standalone)')
     const handleMql = (e) => {
-      if (e.matches) handleInstalled()
+      if (e.matches) {
+        localStorage.setItem(STORAGE_KEY, '1')
+        setInstalled(true)
+        setPrompt(null)
+      }
     }
 
     window.addEventListener('beforeinstallprompt', handlePrompt)
@@ -74,8 +66,8 @@ export default function useInstallPrompt() {
     prompt.prompt()
     const { outcome } = await prompt.userChoice
     if (outcome === 'accepted') {
-      setInstalled(true)
       localStorage.setItem(STORAGE_KEY, '1')
+      setInstalled(true)
     }
     setPrompt(null)
   }
