@@ -10,6 +10,8 @@ import {
   adjustBalance,
   createUser,
   changeUserPassword,
+  transferToDownline,
+  creditHistory,
 } from '../controllers/admin.controller.js'
 import { protect, adminOnly } from '../middleware/auth.middleware.js'
 
@@ -29,5 +31,7 @@ router.post('/users/create',        createUser)
 router.patch('/users/:id/status',   toggleUserStatus)
 router.patch('/users/:id/password', changeUserPassword)
 router.post('/users/:id/adjust',    adjustBalance)
+router.post('/users/:id/transfer',  transferToDownline)
+router.get('/users/:id/credit-history', creditHistory)
 
 export default router

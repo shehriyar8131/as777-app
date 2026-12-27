@@ -1300,6 +1300,11 @@ input.adm-input:not(.adm-field .adm-input):focus { border-color: #39ff14; outlin
   border-color: #ff6b6b60;
   color: #ff6b6b;
 }
+.users-type-btn.active-agent {
+  background: #a78bfa15;
+  border-color: #a78bfa60;
+  color: #a78bfa;
+}
 
 /* Clickable company username → downline drill-in */
 .users-drill-link {
@@ -1323,11 +1328,70 @@ input.adm-input:not(.adm-field .adm-input):focus { border-color: #39ff14; outlin
   box-shadow: 0 0 10px #ffd70030;
 }
 
-/* Agent account type toggle */
-.users-type-btn.active-agent {
-  background: #a78bfa15;
-  border-color: #a78bfa60;
-  color: #a78bfa;
+/* ── C (transfer) button ── */
+.users-credit-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1.5px solid #ffd70060;
+  background: #ffd70015;
+  color: #ffd700;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.15s, box-shadow 0.15s;
+}
+.users-credit-btn:hover {
+  background: #ffd70030;
+  box-shadow: 0 0 10px #ffd70040;
+}
+
+/* ── Credit/Cash columns ── */
+.cr-col { text-align: right; white-space: nowrap; font-size: 12px; }
+.cr-received  { color: #39ff14; }
+.cr-remaining { }
+.cr-cash      { }
+.cr-pl        { }
+.cr-upline    { }
+.cr-users     { color: #5bc8f5; }
+
+/* ── Transfer modal helpers ── */
+.users-tx-info {
+  margin-top: 14px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #111;
+  border: 1px solid #ffffff10;
+  font-size: 12px;
+  color: #888;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  line-height: 1.6;
+}
+.users-tx-stats {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.users-tx-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #111;
+  border: 1px solid #ffffff08;
+  font-size: 12px;
+}
+.users-tx-stat span:first-child { color: #555; font-size: 10px; text-transform: uppercase; letter-spacing: 0.4px; }
+.users-tx-stat span:last-child  { font-weight: 700; font-size: 14px; }
+@media (max-width: 480px) {
+  .users-tx-stats { grid-template-columns: 1fr 1fr; }
 }
 
 /* ── Responsive users table ──

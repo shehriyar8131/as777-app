@@ -79,6 +79,11 @@ const userSchema = new mongoose.Schema({
     min: 0,
     max: 100,
   },
+  // Credit system —————————————————————————————
+  // Total credit ever received from upline (cumulative, never decreases)
+  creditReceived: { type: Number, default: 0, min: 0 },
+  // Credit currently available to distribute to downline
+  creditRemaining: { type: Number, default: 0, min: 0 },
   lastLogin: Date,
 }, {
   timestamps: true,
