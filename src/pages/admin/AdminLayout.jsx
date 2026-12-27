@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback, useRef } from 'react'
-import { Outlet, NavLink, useNavigate } from 'react-router-dom'
+import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom'
 import toast from 'react-hot-toast'
 
 const API   = import.meta.env.VITE_API_URL || 'http://localhost:5000'
@@ -22,12 +22,14 @@ export function useAdminAuth() {
 }
 
 export default function AdminLayout() {
-  const navigate               = useNavigate()
-  const { token, authFetch }   = useAdminAuth()
-  const [user, setUser]        = useState(null)
+  const navigate              = useNavigate()
+  const location              = useLocation()
+  const { token, authFetch }  = useAdminAuth()
+  const [user, setUser]       = useState(null)
   const [checking, setChecking] = useState(true)
   const [dropOpen, setDropOpen] = useState(false)
-  const dropRef                = useRef(null)
+  const [sideOpen, setSideOpen] = useState(false)
+  const dropRef               = useRef(null)
 
   useEffect(() => {
     if (!token) { navigate(LOGIN, { replace: true }); return }
@@ -47,14 +49,21 @@ export default function AdminLayout() {
 
   // Close dropdown on outside click
   useEffect(() => {
-    const handler = (e) => {
-      if (dropRef.current && !dropRef.current.contains(e.target)) {
-        setDropOpen(false)
-      }
+    const fn = (e) => {
+      if (dropRef.current && !dropRef.current.contains(e.target)) setDropOpen(false)
     }
-    document.addEventListener('mousedown', handler)
-    return () => document.removeEventListener('mousedown', handler)
+    document.addEventListener('mousedown', fn)
+    return () => document.removeEventListener('mousedown', fn)
   }, [])
+
+  // Auto-close sidebar on route change (mobile)
+  useEffect(() => { setSideOpen(false) }, [location.pathname])
+
+  // Lock body scroll when mobile sidebar open
+  useEffect(() => {
+    document.body.style.overflow = sideOpen ? 'hidden' : ''
+    return () => { document.body.style.overflow = '' }
+  }, [sideOpen])
 
   const handleLogout = () => {
     localStorage.removeItem(TKEY)
@@ -85,44 +94,69 @@ export default function AdminLayout() {
     { to: '/x7k9-panel/settings',    icon: 'bi-gear-fill',         label: 'Settings'    },
   ]
 
+  const SidebarContent = () => (
+    <>
+      <div className="adm-sidebar-logo">
+        <i className="bi bi-shield-lock-fill" style={{ color: '#39ff14' }}></i>
+        <span>AS777</span>
+        {/* Close button — only visible on mobile */}
+        <button className="adm-sidebar-close" onClick={() => setSideOpen(false)}>
+          <i className="bi bi-x-lg"></i>
+        </button>
+      </div>
+      <nav className="adm-nav">
+        {navItems.map(item => (
+          <NavLink key={item.to} to={item.to}
+            className={({ isActive }) => `adm-nav-item${isActive ? ' active' : ''}`}>
+            <i className={`bi ${item.icon}`}></i>
+            <span>{item.label}</span>
+          </NavLink>
+        ))}
+      </nav>
+      <button className="adm-logout-btn" onClick={handleLogout}>
+        <i className="bi bi-box-arrow-left"></i>
+        <span>Logout</span>
+      </button>
+    </>
+  )
+
   return (
     <div className="adm-shell">
 
-      {/* ── Sidebar ── */}
-      <aside className="adm-sidebar">
-        <div className="adm-sidebar-logo">
-          <i className="bi bi-shield-lock-fill" style={{ color: '#39ff14' }}></i>
-          <span>AS777</span>
-        </div>
-        <nav className="adm-nav">
-          {navItems.map(item => (
-            <NavLink key={item.to} to={item.to}
-              className={({ isActive }) => `adm-nav-item${isActive ? ' active' : ''}`}>
-              <i className={`bi ${item.icon}`}></i>
-              <span>{item.label}</span>
-            </NavLink>
-          ))}
-        </nav>
-        <button className="adm-logout-btn" onClick={handleLogout}>
-          <i className="bi bi-box-arrow-left"></i>
-          <span>Logout</span>
-        </button>
+      {/* ── Mobile overlay backdrop ── */}
+      {sideOpen && (
+        <div className="adm-backdrop" onClick={() => setSideOpen(false)} />
+      )}
+
+      {/* ── Desktop sidebar ── */}
+      <aside className="adm-sidebar adm-sidebar-desktop">
+        <SidebarContent />
+      </aside>
+
+      {/* ── Mobile sidebar drawer ── */}
+      <aside className={`adm-sidebar adm-sidebar-mobile${sideOpen ? ' open' : ''}`}>
+        <SidebarContent />
       </aside>
 
       {/* ── Main ── */}
       <main className="adm-main">
-        <div className="adm-topbar">
-          <span className="adm-topbar-title">
-            <i className="bi bi-shield-lock-fill" style={{ color: '#39ff14', marginRight: 8 }}></i>
-            Admin Panel
-          </span>
 
-          {/* ── User dropdown ── */}
+        {/* Topbar */}
+        <div className="adm-topbar">
+          <div className="adm-topbar-left">
+            {/* Hamburger — only on tablet/mobile */}
+            <button className="adm-hamburger" onClick={() => setSideOpen(o => !o)}>
+              <i className={`bi ${sideOpen ? 'bi-x-lg' : 'bi-list'}`}></i>
+            </button>
+            <span className="adm-topbar-title">
+              <i className="bi bi-shield-lock-fill" style={{ color: '#39ff14' }}></i>
+              Admin Panel
+            </span>
+          </div>
+
+          {/* User dropdown */}
           <div className="adm-user-dropdown" ref={dropRef}>
-            <button
-              className="adm-user-btn"
-              onClick={() => setDropOpen(o => !o)}
-            >
+            <button className="adm-user-btn" onClick={() => setDropOpen(o => !o)}>
               <div className="adm-user-avatar">
                 <i className="bi bi-person-fill"></i>
               </div>
@@ -135,7 +169,6 @@ export default function AdminLayout() {
 
             {dropOpen && (
               <div className="adm-drop-menu">
-                {/* Profile header */}
                 <div className="adm-drop-header">
                   <div className="adm-drop-avatar">
                     <i className="bi bi-person-fill"></i>
@@ -149,22 +182,13 @@ export default function AdminLayout() {
                     </div>
                   </div>
                 </div>
-
                 <div className="adm-drop-divider"></div>
-
-                {/* Profile / Settings link */}
-                <NavLink
-                  to="/x7k9-panel/settings"
-                  className="adm-drop-item"
-                  onClick={() => setDropOpen(false)}
-                >
+                <NavLink to="/x7k9-panel/settings" className="adm-drop-item"
+                  onClick={() => setDropOpen(false)}>
                   <i className="bi bi-lock-fill"></i>
                   Change Password
                 </NavLink>
-
                 <div className="adm-drop-divider"></div>
-
-                {/* Logout */}
                 <button className="adm-drop-item adm-drop-logout" onClick={handleLogout}>
                   <i className="bi bi-box-arrow-right"></i>
                   Logout
@@ -178,6 +202,7 @@ export default function AdminLayout() {
           <Outlet context={{ user, authFetch }} />
         </div>
       </main>
+
     </div>
   )
 }
