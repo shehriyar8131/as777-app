@@ -15,7 +15,21 @@ export default function AdminLayout() {
     }
   }, [user, loading, navigate])
 
-  if (loading || !user || user.role !== 'admin') return null
+  // Show spinner while verifying token — prevents blank flash
+  if (loading) {
+    return (
+      <div style={{
+        minHeight: '100vh', background: '#000',
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        color: '#39ff14', fontSize: 32,
+      }}>
+        <i className="bi bi-arrow-repeat adm-spin"></i>
+      </div>
+    )
+  }
+
+  // Not admin → redirect handled by useEffect above, render nothing meanwhile
+  if (!user || user.role !== 'admin') return null
 
   const handleLogout = () => {
     logout()
@@ -24,11 +38,11 @@ export default function AdminLayout() {
   }
 
   const navItems = [
-    { to: `${BASE}/dashboard`,    icon: 'bi-speedometer2',      label: 'Dashboard'  },
-    { to: `${BASE}/deposits`,     icon: 'bi-arrow-down-circle', label: 'Deposits'   },
-    { to: `${BASE}/withdrawals`,  icon: 'bi-arrow-up-circle',   label: 'Withdrawals'},
-    { to: `${BASE}/users`,        icon: 'bi-people-fill',       label: 'Users'      },
-    { to: `${BASE}/settings`,     icon: 'bi-gear-fill',         label: 'Settings'   },
+    { to: `${BASE}/dashboard`,   icon: 'bi-speedometer2',      label: 'Dashboard'   },
+    { to: `${BASE}/deposits`,    icon: 'bi-arrow-down-circle', label: 'Deposits'    },
+    { to: `${BASE}/withdrawals`, icon: 'bi-arrow-up-circle',   label: 'Withdrawals' },
+    { to: `${BASE}/users`,       icon: 'bi-people-fill',       label: 'Users'       },
+    { to: `${BASE}/settings`,    icon: 'bi-gear-fill',         label: 'Settings'    },
   ]
 
   return (
@@ -59,7 +73,7 @@ export default function AdminLayout() {
         </button>
       </aside>
 
-      {/* Main */}
+      {/* Main content */}
       <main className="adm-main">
         <div className="adm-topbar">
           <span className="adm-topbar-title">Admin Panel</span>

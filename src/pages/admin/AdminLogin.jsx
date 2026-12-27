@@ -1,14 +1,21 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import toast from 'react-hot-toast'
 
 export default function AdminLogin() {
   const navigate = useNavigate()
-  const { login } = useAuth()
-  const [form, setForm]       = useState({ username: '', password: '' })
+  const { login, user, loading } = useAuth()
+  const [form, setForm]         = useState({ username: '', password: '' })
   const [showPass, setShowPass] = useState(false)
-  const [busy, setBusy]       = useState(false)
+  const [busy, setBusy]         = useState(false)
+
+  // Already logged in as admin → go straight to dashboard
+  useEffect(() => {
+    if (!loading && user?.role === 'admin') {
+      navigate('/x7k9-panel/dashboard', { replace: true })
+    }
+  }, [user, loading, navigate])
 
   const handle = e => setForm(f => ({ ...f, [e.target.name]: e.target.value }))
 
@@ -17,8 +24,8 @@ export default function AdminLogin() {
     if (!form.username || !form.password) { toast.error('Fill all fields'); return }
     setBusy(true)
     try {
-      const user = await login(form.username, form.password)
-      if (user.role !== 'admin') {
+      const u = await login(form.username, form.password)
+      if (u.role !== 'admin') {
         toast.error('Access denied')
         return
       }
@@ -29,6 +36,17 @@ export default function AdminLogin() {
     } finally {
       setBusy(false)
     }
+  }
+
+  // Show spinner while checking existing token
+  if (loading) {
+    return (
+      <main className="adm-login-page">
+        <div style={{ color: '#39ff14', fontSize: 32 }}>
+          <i className="bi bi-arrow-repeat adm-spin"></i>
+        </div>
+      </main>
+    )
   }
 
   return (

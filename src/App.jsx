@@ -28,15 +28,15 @@ import Users       from './pages/admin/Users'
 import Settings    from './pages/admin/Settings'
 import './pages/admin/admin.css'
 
-/* ── Shell wrapper used only for user-facing pages ─────── */
+/* ── Shell wrapper for user-facing pages ── */
 function UserShell() {
   return (
     <div className="app-shell">
+      <PageLoader />
       <div className="sticky-header">
         <DownloadBanner />
         <TopNav />
       </div>
-
       <Routes>
         <Route path="/"              element={<Home />} />
         <Route path="/Home"          element={<Home />} />
@@ -49,7 +49,6 @@ function UserShell() {
         <Route path="/User/Withdraw" element={<Withdraw />} />
         <Route path="*"              element={<NotFound />} />
       </Routes>
-
       <Footer />
       <BottomNav />
     </div>
@@ -78,19 +77,16 @@ export default function App() {
         }}
       />
 
-      <PageLoader />
-
       <Routes>
-        {/* ── Hidden admin panel — no link anywhere in user UI ── */}
-        <Route path="/x7k9-panel" element={<AdminLogin />} />
-        <Route path="/x7k9-panel/" element={<AdminLogin />} />
-        <Route path="/x7k9-panel/*" element={<AdminLayout />}>
-          <Route path="dashboard"   element={<Dashboard />} />
-          <Route path="deposits"    element={<Deposits />} />
-          <Route path="withdrawals" element={<Withdrawals />} />
-          <Route path="users"       element={<Users />} />
-          <Route path="settings"    element={<Settings />} />
-          <Route index              element={<Dashboard />} />
+        {/* ── Hidden admin panel ── */}
+        <Route path="/x7k9-panel"          element={<AdminLogin />} />
+        <Route path="/x7k9-panel/*"        element={<AdminLayout />}>
+          <Route index                     element={<Dashboard />} />
+          <Route path="dashboard"          element={<Dashboard />} />
+          <Route path="deposits"           element={<Deposits />} />
+          <Route path="withdrawals"        element={<Withdrawals />} />
+          <Route path="users"              element={<Users />} />
+          <Route path="settings"           element={<Settings />} />
         </Route>
 
         {/* ── All user-facing routes ── */}
