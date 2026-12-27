@@ -27,7 +27,8 @@ export const protect = async (req, res, next) => {
 }
 
 export const adminOnly = (req, res, next) => {
-  const allowed = ['admin', 'main_account']
+  // All non-user account types can access the admin panel
+  const allowed = ['admin', 'main_account', 'company', 'agent']
   if (!allowed.includes(req.user?.role)) {
     return next(new ApiError(403, 'Admin access only'))
   }

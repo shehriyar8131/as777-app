@@ -525,6 +525,7 @@
 .adm-badge-green  { background: #39ff1422; color: #39ff14; border: 1px solid #39ff1440; }
 .adm-badge-red    { background: #ff6b6b22; color: #ff6b6b; border: 1px solid #ff6b6b40; }
 .adm-badge-purple { background: #a78bfa22; color: #a78bfa; border: 1px solid #a78bfa40; }
+.adm-badge-purple { background: #a78bfa22; color: #a78bfa; border: 1px solid #a78bfa40; }
 
 /* ── Action buttons ── */
 .adm-actions-cell {
@@ -1134,6 +1135,11 @@ input.adm-input:not(.adm-field .adm-input):focus { border-color: #39ff14; outlin
   border: 1px solid #ffd70045;
   color: #ffd700;
 }
+.share-agent {
+  background: #a78bfa18;
+  border: 1px solid #a78bfa45;
+  color: #a78bfa;
+}
 
 /* Share hint */
 .users-share-hint {
@@ -1260,7 +1266,7 @@ input.adm-input:not(.adm-field .adm-input):focus { border-color: #39ff14; outlin
 /* Account type toggle */
 .users-type-toggle {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr 1fr 1fr;
   gap: 8px;
 }
 .users-type-btn {
@@ -1288,6 +1294,107 @@ input.adm-input:not(.adm-field .adm-input):focus { border-color: #39ff14; outlin
   background: #ffd70015;
   border-color: #ffd70060;
   color: #ffd700;
+}
+.users-type-btn.active-admin {
+  background: #ff6b6b15;
+  border-color: #ff6b6b60;
+  color: #ff6b6b;
+}
+
+/* Clickable company username → downline drill-in */
+.users-drill-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 6px;
+  margin-left: -6px;
+  border: none;
+  border-radius: 8px;
+  background: #ffd70010;
+  color: #ffd700;
+  font-weight: 700;
+  font-size: inherit;
+  cursor: pointer;
+  transition: background 0.15s, box-shadow 0.15s;
+}
+.users-drill-link i { font-size: 10px; opacity: 0.7; }
+.users-drill-link:hover {
+  background: #ffd70022;
+  box-shadow: 0 0 10px #ffd70030;
+}
+
+/* Agent account type toggle */
+.users-type-btn.active-agent {
+  background: #a78bfa15;
+  border-color: #a78bfa60;
+  color: #a78bfa;
+}
+
+/* ── Responsive users table ──
+ * Tablet: detail-heavy columns collapse, an "i" button per row opens a
+ * detail box underneath. Phone: only Username + the "i" button remain,
+ * no horizontal scroller at all.
+ */
+.users-expand-col { width: 1px; }
+.users-expand-btn {
+  display: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid #39ff1430;
+  background: #111;
+  color: #39ff14;
+  font-size: 15px;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, box-shadow 0.15s;
+}
+.users-expand-btn.open {
+  background: #39ff1420;
+  box-shadow: 0 0 10px #39ff1430;
+}
+.users-detail-row td {
+  background: #111 !important;
+  border-bottom: 1px solid #ffffff10;
+  padding: 0 12px 12px;
+}
+.users-detail-box {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid #39ff1420;
+  background: #0d0d0d;
+}
+.users-detail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 13px;
+  color: #ccc;
+}
+.users-detail-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: #555;
+}
+
+@media (max-width: 920px) {
+  .adm-table .hide-md { display: none; }
+  .users-expand-col { width: 34px; }
+  .users-expand-btn { display: inline-flex; }
+  .adm-table-wrap { overflow: visible; border-radius: 12px; }
+  .adm-table th, .adm-table td { padding: 10px 10px; }
+}
+@media (max-width: 700px) {
+  .adm-table .hide-sm { display: none; }
+  .adm-table-wrap { overflow: visible; }
+  .adm-table { font-size: 12px; width: 100%; }
+  .adm-table th, .adm-table td { white-space: normal; }
 }
 
 /* Status toggle */

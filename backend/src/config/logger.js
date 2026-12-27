@@ -1,8 +1,14 @@
 import winston from 'winston'
-import fs from 'fs'
 
-// Make sure the log directory exists before file transports start writing
-fs.mkdirSync('logs', { recursive: true })
+// File transports only where the filesystem is writable (local dev / Render).
+// On Vercel the lambda filesystem is read-only, so we log to console only.
+const transports = [new winston.transports.Console()]
+if (!process.env.VERCEL) {
+  transports.push(
+    new winston.transports.File({ filename: 'logs/error.log', level: 'error' }),
+    new winston.transports.File({ filename: 'logs/combined.log' })
+  )
+}
 
 const logger = winston.createLogger({
   level: process.env.NODE_ENV === 'production' ? 'warn' : 'debug',
@@ -14,11 +20,7 @@ const logger = winston.createLogger({
       stack ? `${timestamp} [${level}]: ${message}\n${stack}` : `${timestamp} [${level}]: ${message}`
     )
   ),
-  transports: [
-    new winston.transports.Console(),
-    new winston.transports.File({ filename: 'logs/error.log', level: 'error' }),
-    new winston.transports.File({ filename: 'logs/combined.log' }),
-  ],
+  transports,
 })
 
 export default logger

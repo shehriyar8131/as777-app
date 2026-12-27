@@ -52,6 +52,13 @@ const userSchema = new mongoose.Schema({
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',
   },
+  // Downline owner: which admin/company account created this account.
+  // Company accounts only see/manage accounts they created themselves.
+  createdBy: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'User',
+    index: true,
+  },
   referralCount: {
     type: Number,
     default: 0,
@@ -62,10 +69,10 @@ const userSchema = new mongoose.Schema({
   },
   role: {
     type: String,
-    enum: ['user', 'admin', 'company', 'main_account'],
+    enum: ['user', 'agent', 'company', 'admin', 'main_account'],
     default: 'user',
   },
-  // Company downline share percentage (0-100), only relevant for role=company
+  // Downline share percentage (0-100), used by role=company and role=agent
   sharePercent: {
     type: Number,
     default: 0,

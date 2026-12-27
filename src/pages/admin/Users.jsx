@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import toast from 'react-hot-toast'
 
@@ -13,7 +13,8 @@ const fmt = (d) =>
 const ROLE_CFG = {
   main_account: { label: 'Main Account', badgeCls: 'adm-badge-green',  icon: 'bi-star-fill',         dot: '#39ff14' },
   admin:        { label: 'Admin',        badgeCls: 'adm-badge-red',    icon: 'bi-shield-fill-check', dot: '#ff6b6b' },
-  company:      { label: 'Company',      badgeCls: 'adm-badge-yellow', icon: 'bi-building',          dot: '#ffd700' },
+  company:      { label: 'Company',      badgeCls: 'adm-badge-yellow', icon: 'bi-building',         dot: '#ffd700', name: '#ffd700' },
+  agent:        { label: 'Agent',       badgeCls: 'adm-badge-purple', icon: 'bi-person-badge-fill', dot: '#a78bfa', name: '#a78bfa' },
   user:         { label: 'User',         badgeCls: 'adm-badge-blue',   icon: 'bi-person-fill',       dot: '#5bc8f5' },
 }
 const cfg = (role) => ROLE_CFG[role] || ROLE_CFG.user
@@ -34,12 +35,24 @@ function SharePill({ role, share }) {
       </span>
     )
   }
+  if (role === 'agent') {
+    return (
+      <span className="share-pill share-agent">
+        <i className="bi bi-pie-chart-fill"></i> {share ?? 0}%
+      </span>
+    )
+  }
   return <span style={{ color: '#333' }}>—</span>
 }
 
 /* ════════════════════════════════════════ */
 export default function Users() {
-  const { authFetch } = useOutletContext()
+  const { authFetch, user } = useOutletContext()
+  const viewerRole       = user?.role || 'user'
+  const isScoped         = ['company', 'agent'].includes(viewerRole)
+  const canMakeAgent     = ['company', 'admin', 'main_account'].includes(viewerRole)
+  const canMakeCompany   = ['admin', 'main_account'].includes(viewerRole)
+  const canMakeAdmin     = ['admin', 'main_account'].includes(viewerRole)
 
   const [users, setUsers]   = useState([])
   const [page, setPage]     = useState(1)
@@ -47,6 +60,12 @@ export default function Users() {
   const [total, setTotal]   = useState(0)
   const [busy, setBusy]     = useState(true)
   const [search, setSearch] = useState('')
+
+  /* drill-in: company/agent account whose downline is being viewed */
+  const [drill, setDrill]    = useState(null)
+
+  /* responsive: expanded detail row id */
+  const [expandedId, setExpandedId] = useState(null)
 
   /* new modal */
   const [newModal, setNewModal]   = useState(false)
@@ -67,7 +86,8 @@ export default function Users() {
   const load = async (p = page) => {
     setBusy(true)
     try {
-      const res  = await authFetch(`/api/admin/users?page=${p}&limit=20`)
+      const companyQ = drill ? `&company=${drill._id}` : ''
+      const res  = await authFetch(`/api/admin/users?page=${p}&limit=20${companyQ}`)
       const data = await res.json()
       setUsers(data.users || [])
       setPages(data.pages || 1)
@@ -75,14 +95,27 @@ export default function Users() {
     } catch { toast.error('Load failed') }
     finally { setBusy(false) }
   }
-  useEffect(() => { load() }, [page]) // eslint-disable-line
+  useEffect(() => { load() }, [page, drill]) // eslint-disable-line
+
+  /* ── drill-in / back ── */
+  const openDownline = (u) => {
+    setDrill(u)
+    setPage(1)
+  }
+  const backToMain = () => {
+    setDrill(null)
+    setPage(1)
+  }
 
   /* ── create ── */
   const submitNew = async (e) => {
     e.preventDefault()
     if (!newForm.username || !newForm.password) { toast.error('Username & password required'); return }
     if (newForm.password.length < 6)             { toast.error('Password min 6 chars'); return }
-    if (newForm.accountType === 'company') {
+    if (!newForm.phone || !/^[0-9]{10,15}$/.test(newForm.phone.trim())) {
+      toast.error('WhatsApp number is required (10-15 digits)'); return
+    }
+    if (['company', 'agent'].includes(newForm.accountType)) {
       const s = Number(newForm.sharePercent)
       if (!newForm.sharePercent || isNaN(s) || s < 0 || s > 100) {
         toast.error('Enter share % between 0 and 100'); return
@@ -95,9 +128,11 @@ export default function Users() {
         body: JSON.stringify({
           username:     newForm.username.trim(),
           password:     newForm.password,
-          phone:        newForm.phone.trim() || undefined,
+          phone:        newForm.phone.trim(),
           accountType:  newForm.accountType,
-          sharePercent: newForm.accountType === 'company' ? Number(newForm.sharePercent) : 0,
+          sharePercent: ['company', 'agent'].includes(newForm.accountType)
+            ? Number(newForm.sharePercent)
+            : 0,
         }),
       })
       const data = await res.json()
@@ -159,17 +194,25 @@ export default function Users() {
       {/* Header */}
       <div className="adm-page-header">
         <h1 className="adm-page-title">
-          <i className="bi bi-people-fill" style={{ color: '#39ff14' }}></i>
-          User Management
+          {drill
+            ? <><i className="bi bi-building" style={{ color: '#ffd700' }}></i> {drill.username} — Downline</>
+            : <><i className="bi bi-people-fill" style={{ color: '#39ff14' }}></i> User Management</>}
           <span className="adm-count-badge">{total}</span>
         </h1>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          {drill && (
+            <button className="adm-refresh-btn" style={{ color: '#39ff14' }} onClick={backToMain}>
+              <i className="bi bi-arrow-left"></i> Back to Main
+            </button>
+          )}
           <button className="adm-refresh-btn" onClick={() => load(page)} disabled={busy}>
             <i className={`bi bi-arrow-clockwise${busy ? ' adm-spin' : ''}`}></i> Refresh
           </button>
-          <button className="users-new-btn" onClick={() => setNewModal(true)}>
-            <i className="bi bi-plus-lg"></i> New Account
-          </button>
+          {!drill && (
+            <button className="users-new-btn" onClick={() => setNewModal(true)}>
+              <i className="bi bi-plus-lg"></i> New Account
+            </button>
+          )}
         </div>
       </div>
 
@@ -195,39 +238,73 @@ export default function Users() {
                 <table className="adm-table">
                   <thead>
                     <tr>
-                      <th>#</th>
+                      <th className="users-expand-col"></th>
+                      <th className="hide-sm">#</th>
                       <th>Username</th>
-                      <th>Account ID</th>
-                      <th>WhatsApp</th>
-                      <th>Type</th>
-                      <th>Share</th>
-                      <th>Status</th>
-                      <th>Created</th>
-                      <th>Edit</th>
+                      <th className="hide-md">Account ID</th>
+                      <th className="hide-md">WhatsApp</th>
+                      <th className="hide-sm">Type</th>
+                      {!isScoped && <th className="hide-md">Share</th>}
+                      <th className="hide-sm">Status</th>
+                      <th className="hide-md">Created</th>
+                      <th className="hide-sm">Edit</th>
                     </tr>
                   </thead>
                   <tbody>
                     {filtered.map((u, idx) => {
                       const r = cfg(u.role)
                       const isMain = u.role === 'main_account'
+                      const drillable = !isScoped && ['company', 'agent'].includes(u.role)
+                      const open = expandedId === u._id
                       return (
-                        <tr key={u._id} className={isMain ? 'users-main-row' : ''}>
+                        <Fragment key={u._id}>
+                        <tr className={isMain ? 'users-main-row' : ''}>
+
+                          {/* Expand (mobile only) — "i" info button */}
+                          <td className="users-expand-col">
+                            <button
+                              type="button"
+                              className={`users-expand-btn${open ? ' open' : ''}`}
+                              aria-label="Show details"
+                              onClick={() => setExpandedId(open ? null : u._id)}
+                            >
+                              <i className="bi bi-info-circle-fill"></i>
+                            </button>
+                          </td>
 
                           {/* # */}
-                          <td style={{ color: '#444', fontSize: 12 }}>
+                          <td className="hide-sm" style={{ color: '#444', fontSize: 12 }}>
                             {(page - 1) * 20 + idx + 1}
                           </td>
 
-                          {/* Username */}
+                          {/* Username — company/agent accounts are clickable to view their downline */}
                           <td>
                             <div className="users-name-cell">
                               <span
                                 className="users-role-dot"
                                 style={{ background: r.dot, boxShadow: `0 0 6px ${r.dot}` }}
                               ></span>
-                              <span style={{ fontWeight: 700, color: isMain ? '#39ff14' : '#fff' }}>
-                                {u.username}
-                              </span>
+                              {drillable ? (
+                                <button
+                                  type="button"
+                                  className="users-drill-link"
+                                  style={{ color: r.name || '#ffd700' }}
+                                  title={`View accounts created by ${u.username}`}
+                                  onClick={() => openDownline(u)}
+                                >
+                                  {u.username}
+                                  <i className="bi bi-chevron-right"></i>
+                                </button>
+                              ) : (
+                                <span
+                                  style={{
+                                    fontWeight: 700,
+                                    color: isMain ? '#39ff14' : r.name || '#fff',
+                                  }}
+                                >
+                                  {u.username}
+                                </span>
+                              )}
                               {isMain && (
                                 <span className="users-main-tag">
                                   <i className="bi bi-star-fill"></i> Main
@@ -237,7 +314,7 @@ export default function Users() {
                           </td>
 
                           {/* ID */}
-                          <td>
+                          <td className="hide-md">
                             <span className="users-id-cell" title={u._id}>
                               <i className="bi bi-fingerprint" style={{ color: '#444', marginRight: 5 }}></i>
                               {u._id.toString().slice(-8).toUpperCase()}
@@ -245,7 +322,7 @@ export default function Users() {
                           </td>
 
                           {/* WhatsApp */}
-                          <td style={{ fontSize: 13 }}>
+                          <td className="hide-md" style={{ fontSize: 13 }}>
                             {u.phone
                               ? (
                                 <span style={{ color: '#ccc', display: 'flex', alignItems: 'center', gap: 5 }}>
@@ -258,7 +335,7 @@ export default function Users() {
                           </td>
 
                           {/* Type badge */}
-                          <td>
+                          <td className="hide-sm">
                             <span className={`adm-badge ${r.badgeCls}`}>
                               <i className={`bi ${r.icon}`} style={{ marginRight: 4 }}></i>
                               {r.label}
@@ -266,12 +343,14 @@ export default function Users() {
                           </td>
 
                           {/* Share */}
-                          <td>
-                            <SharePill role={u.role} share={u.sharePercent} />
-                          </td>
+                          {!isScoped && (
+                            <td className="hide-md">
+                              <SharePill role={u.role} share={u.sharePercent} />
+                            </td>
+                          )}
 
                           {/* Status */}
-                          <td>
+                          <td className="hide-sm">
                             <span className={`adm-badge ${u.isActive ? 'adm-badge-green' : 'adm-badge-red'}`}>
                               <i
                                 className="bi bi-circle-fill"
@@ -282,13 +361,13 @@ export default function Users() {
                           </td>
 
                           {/* Created */}
-                          <td style={{ fontSize: 11, color: '#555', whiteSpace: 'nowrap' }}>
+                          <td className="hide-md" style={{ fontSize: 11, color: '#555', whiteSpace: 'nowrap' }}>
                             <i className="bi bi-calendar3" style={{ marginRight: 5, color: '#444' }}></i>
                             {fmt(u.createdAt)}
                           </td>
 
                           {/* Edit — main_account cannot be edited */}
-                          <td>
+                          <td className="hide-sm">
                             {isMain
                               ? <span style={{ color: '#333', fontSize: 12 }}>—</span>
                               : (
@@ -299,6 +378,59 @@ export default function Users() {
                             }
                           </td>
                         </tr>
+
+                        {/* Mobile detail box */}
+                        {open && (
+                          <tr className="users-detail-row">
+                            <td colSpan={10}>
+                              <div className="users-detail-box">
+                                <div className="users-detail-item">
+                                  <span className="users-detail-label">Account ID</span>
+                                  <span className="users-id-cell">{u._id.toString().slice(-8).toUpperCase()}</span>
+                                </div>
+                                <div className="users-detail-item">
+                                  <span className="users-detail-label">WhatsApp</span>
+                                  <span style={{ display: 'flex', alignItems: 'center', gap: 5, color: '#ccc' }}>
+                                    <i className="bi bi-whatsapp" style={{ color: '#25d366' }}></i>
+                                    {u.phone || '—'}
+                                  </span>
+                                </div>
+                                <div className="users-detail-item">
+                                  <span className="users-detail-label">Type</span>
+                                  <span className={`adm-badge ${r.badgeCls}`}>
+                                    <i className={`bi ${r.icon}`} style={{ marginRight: 4 }}></i>
+                                    {r.label}
+                                  </span>
+                                </div>
+                                {!isScoped && (
+                                  <div className="users-detail-item">
+                                    <span className="users-detail-label">Share</span>
+                                    <SharePill role={u.role} share={u.sharePercent} />
+                                  </div>
+                                )}
+                                <div className="users-detail-item">
+                                  <span className="users-detail-label">Status</span>
+                                  <span className={`adm-badge ${u.isActive ? 'adm-badge-green' : 'adm-badge-red'}`}>
+                                    {u.isActive ? 'Active' : 'Inactive'}
+                                  </span>
+                                </div>
+                                <div className="users-detail-item">
+                                  <span className="users-detail-label">Created</span>
+                                  <span style={{ fontSize: 11, color: '#888' }}>{fmt(u.createdAt)}</span>
+                                </div>
+                                {!isMain && (
+                                  <div className="users-detail-item">
+                                    <span className="users-detail-label">Edit</span>
+                                    <button className="users-edit-btn" onClick={() => openEdit(u)}>
+                                      <i className="bi bi-pencil-fill"></i>
+                                    </button>
+                                  </div>
+                                )}
+                              </div>
+                            </td>
+                          </tr>
+                        )}
+                        </Fragment>
                       )
                     })}
                   </tbody>
@@ -342,9 +474,17 @@ export default function Users() {
             <form onSubmit={submitNew} autoComplete="off" noValidate>
               <div className="users-modal-body">
 
-                {/* Account Type */}
+                {/* Account Type — scoped accounts create users/agents only */}
                 <div className="users-field-label">Account Type</div>
-                <div className="users-type-toggle">
+                <div
+                  className="users-type-toggle"
+                  style={{
+                    gridTemplateColumns:
+                      canMakeAdmin ? '1fr 1fr'
+                      : canMakeAgent ? '1fr 1fr'
+                      : '1fr',
+                  }}
+                >
                   <button
                     type="button"
                     className={`users-type-btn${newForm.accountType === 'user' ? ' active-user' : ''}`}
@@ -352,13 +492,33 @@ export default function Users() {
                   >
                     <i className="bi bi-person-fill"></i> User Account
                   </button>
-                  <button
-                    type="button"
-                    className={`users-type-btn${newForm.accountType === 'company' ? ' active-company' : ''}`}
-                    onClick={() => setNewForm(f => ({ ...f, accountType: 'company' }))}
-                  >
-                    <i className="bi bi-building"></i> Company Account
-                  </button>
+                  {canMakeAgent && (
+                    <button
+                      type="button"
+                      className={`users-type-btn${newForm.accountType === 'agent' ? ' active-agent' : ''}`}
+                      onClick={() => setNewForm(f => ({ ...f, accountType: 'agent' }))}
+                    >
+                      <i className="bi bi-person-badge-fill"></i> Agent Account
+                    </button>
+                  )}
+                  {canMakeCompany && (
+                    <button
+                      type="button"
+                      className={`users-type-btn${newForm.accountType === 'company' ? ' active-company' : ''}`}
+                      onClick={() => setNewForm(f => ({ ...f, accountType: 'company' }))}
+                    >
+                      <i className="bi bi-building"></i> Company Account
+                    </button>
+                  )}
+                  {canMakeAdmin && (
+                    <button
+                      type="button"
+                      className={`users-type-btn${newForm.accountType === 'admin' ? ' active-admin' : ''}`}
+                      onClick={() => setNewForm(f => ({ ...f, accountType: 'admin', sharePercent: '' }))}
+                    >
+                      <i className="bi bi-shield-fill-check"></i> Admin Account
+                    </button>
+                  )}
                 </div>
 
                 {/* Username */}
@@ -394,7 +554,7 @@ export default function Users() {
 
                 {/* WhatsApp */}
                 <div className="users-field-label">
-                  WhatsApp Number <span style={{ color: '#444', textTransform: 'none' }}>(optional)</span>
+                  WhatsApp Number <span style={{ color: '#ff6b6b', textTransform: 'none' }}>*</span>
                 </div>
                 <div className="adm-field">
                   <i className="bi bi-whatsapp adm-field-icon" style={{ color: '#25d366' }}></i>
@@ -407,8 +567,8 @@ export default function Users() {
                   />
                 </div>
 
-                {/* Share % — only for company */}
-                {newForm.accountType === 'company' && (
+                {/* Share % — for company and agent accounts */}
+                {['company', 'agent'].includes(newForm.accountType) && (
                   <>
                     <div className="users-field-label" style={{ marginTop: 2 }}>
                       Downline Share %

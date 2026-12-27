@@ -31,7 +31,8 @@ export default function AdminLogin() {
         toast.error(data.message || 'Login failed')
         return
       }
-      if (!['admin', 'main_account'].includes(data.user?.role)) {
+      // All non-user accounts (admin, main_account, company, agent) may sign in here
+      if (!['admin', 'main_account', 'company', 'agent'].includes(data.user?.role)) {
         toast.error('Access denied — not an admin account')
         return
       }
@@ -68,7 +69,7 @@ export default function AdminLogin() {
               placeholder="Username"
               value={form.username}
               onChange={handle}
-              autoComplete="new-password"
+              autoComplete="username"
             />
           </div>
 
@@ -81,7 +82,7 @@ export default function AdminLogin() {
               placeholder="Password"
               value={form.password}
               onChange={handle}
-              autoComplete="new-password"
+              autoComplete="current-password"
             />
             <button type="button" className="adm-eye" onClick={() => setShowPass(s => !s)}>
               <i className={`bi bi-eye${showPass ? '' : '-slash'}`}></i>
