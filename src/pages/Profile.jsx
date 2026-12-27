@@ -1,35 +1,41 @@
 import { useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
+import { useAuth } from '../context/AuthContext'
 
-const soon = (label) => toast.error(`"${label}" is under development. Coming soon!`)
+const soon = (label) => toast(`"${label}" coming soon!`)
 
 const menuGroup1 = [
-  { icon: 'bi-camera-reels-fill', label: 'My Records',         sub: 'Details, records, reports, recover balance', color: '#e63946' },
-  { icon: 'bi-credit-card-2-front-fill', label: 'Manage withdrawal', sub: null, color: '#e63946' },
+  { icon: 'bi-camera-reels-fill',         label: 'My Records',          sub: 'Details, records, reports, recover balance', color: '#e63946' },
+  { icon: 'bi-credit-card-2-front-fill',  label: 'Manage withdrawal',   sub: null,                                          color: '#e63946' },
 ]
-
 const menuGroup2 = [
-  { icon: 'bi-person-plus-fill',    label: 'Invite',          right: 'Get Rs 600',            color: '#39ff14' },
-  { icon: 'bi-compass-fill',        label: 'Discover',        right: null,                    color: '#5bc8f5' },
-  { icon: 'bi-person-badge-fill',   label: 'Profile',         right: null,                    color: '#a78bfa' },
-  { icon: 'bi-shield-fill-check',   label: 'Security Center', right: null, gift: true,        color: '#ffd700' },
-  { icon: 'bi-search',              label: 'Find us',         right: 'Prevent it from opening', color: '#888' },
-  { icon: 'bi-globe2',              label: 'Language',        right: 'English',               color: '#5bc8f5' },
-  { icon: 'bi-question-circle-fill',label: 'FAQ',             right: null,                    color: '#888' },
-  { icon: 'bi-pencil-square',       label: 'Reward Feedback', right: null,                    color: '#ffa500' },
-  { icon: 'bi-tablet-fill',         label: 'Login device',    right: null,                    color: '#888' },
-  { icon: 'bi-moon-stars-fill',     label: 'Night mode',      right: null,                    color: '#a78bfa' },
+  { icon: 'bi-person-plus-fill',    label: 'Invite',          right: 'Get Rs 600',              color: '#39ff14' },
+  { icon: 'bi-compass-fill',        label: 'Discover',        right: null,                      color: '#5bc8f5' },
+  { icon: 'bi-person-badge-fill',   label: 'Profile',         right: null,                      color: '#a78bfa' },
+  { icon: 'bi-shield-fill-check',   label: 'Security Center', right: null,  gift: true,         color: '#ffd700' },
+  { icon: 'bi-search',              label: 'Find us',         right: 'Prevent it from opening', color: '#888'    },
+  { icon: 'bi-globe2',              label: 'Language',        right: 'English',                 color: '#5bc8f5' },
+  { icon: 'bi-question-circle-fill',label: 'FAQ',             right: null,                      color: '#888'    },
+  { icon: 'bi-pencil-square',       label: 'Reward Feedback', right: null,                      color: '#ffa500' },
+  { icon: 'bi-tablet-fill',         label: 'Login device',    right: null,                      color: '#888'    },
+  { icon: 'bi-moon-stars-fill',     label: 'Night mode',      right: null,                      color: '#a78bfa' },
 ]
 
 export default function Profile() {
-  const navigate = useNavigate()
+  const navigate       = useNavigate()
+  const { user, logout } = useAuth()
+
+  const handleLogout = () => {
+    logout()
+    toast.success('Logged out')
+    navigate('/', { replace: true })
+  }
 
   return (
     <main className="profile-page">
 
-      {/* ── Premium Header ── */}
+      {/* ── Header ── */}
       <div className="pf-premium-header">
-        {/* Top bar */}
         <div className="pf-top-bar">
           <button className="pf-back-btn" onClick={() => navigate(-1)} aria-label="Back">
             <i className="bi bi-chevron-left"></i>
@@ -38,51 +44,60 @@ export default function Profile() {
           <span className="online-badge" style={{ fontSize: 10 }}>20-999</span>
         </div>
 
-        {/* Avatar + info row */}
+        {/* Identity row */}
         <div className="pf-identity-row">
           <div className="pf-avatar-premium">
             <i className="bi bi-person-fill"></i>
-            <div className="pf-vip-crown">
-              <i className="bi bi-crown-fill"></i>
-            </div>
+            <div className="pf-vip-crown"><i className="bi bi-crown-fill"></i></div>
           </div>
 
           <div className="pf-identity-info">
-            <div className="pf-username">Guest User</div>
+            <div className="pf-username">{user ? user.username : 'Guest User'}</div>
             <div className="pf-vip-tag">
-              <i className="bi bi-gem"></i> VIP 0
+              <i className="bi bi-gem"></i> VIP {user?.vipLevel ?? 0}
             </div>
-            <div className="pf-uid">UID: —</div>
+            <div className="pf-uid">UID: {user ? user.id?.toString().slice(-8).toUpperCase() : '—'}</div>
           </div>
 
+          {/* Login/Register for guests, Logout for logged-in */}
           <div className="pf-identity-btns">
-            <button className="pf-login-btn" onClick={() => navigate('/User/Login')}>
-              <i className="bi bi-box-arrow-in-right"></i> Login
-            </button>
-            <button className="pf-register-btn" onClick={() => navigate('/User/Register')}>
-              <i className="bi bi-person-plus-fill"></i> Register
-            </button>
+            {user ? (
+              <button className="pf-logout-btn" onClick={handleLogout}>
+                <i className="bi bi-box-arrow-right"></i> Logout
+              </button>
+            ) : (
+              <>
+                <button className="pf-login-btn" onClick={() => navigate('/User/Login')}>
+                  <i className="bi bi-box-arrow-in-right"></i> Login
+                </button>
+                <button className="pf-register-btn" onClick={() => navigate('/User/Register')}>
+                  <i className="bi bi-person-plus-fill"></i> Register
+                </button>
+              </>
+            )}
           </div>
         </div>
 
         {/* Balance card */}
         <div className="pf-balance-card">
           <div className="pf-balance-item">
-            <span className="pf-balance-val">0.00</span>
+            <span className="pf-balance-val">
+              {user ? (user.balance ?? 0).toFixed(2) : '0.00'}
+            </span>
             <span className="pf-balance-label">
               <i className="bi bi-currency-rupee"></i> Balance
             </span>
           </div>
           <div className="pf-balance-divider"></div>
           <div className="pf-balance-item">
-            <span className="pf-balance-val">0</span>
+            <span className="pf-balance-val">{user?.points ?? 0}</span>
             <span className="pf-balance-label">
               <i className="bi bi-trophy-fill"></i> Points
             </span>
           </div>
           <div className="pf-balance-divider"></div>
           <div className="pf-balance-item">
-            <span className="pf-balance-val">0</span>
+            <span className="pf-balance-val">{user?.referralCount ?? 0}</span>
             <span className="pf-balance-label">
               <i className="bi bi-people-fill"></i> Referrals
             </span>
@@ -131,7 +146,8 @@ export default function Profile() {
         {menuGroup2.map((item, i) => (
           <div key={i} className="pf-row" onClick={() => soon(item.label)}>
             <div className="pf-row-left">
-              <div className="pf-row-icon-circle" style={{ background: item.color + '22', border: `1px solid ${item.color}44` }}>
+              <div className="pf-row-icon-circle"
+                style={{ background: item.color + '22', border: `1px solid ${item.color}44` }}>
                 <i className={`bi ${item.icon}`} style={{ color: item.color, fontSize: 16 }}></i>
               </div>
               <span className="pf-row-label">{item.label}</span>

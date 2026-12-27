@@ -33,11 +33,15 @@ const sendTokenResponse = (res, user, statusCode = 200) => {
 export const register = asyncHandler(async (req, res) => {
   const { username, password, phone, referralCode } = req.body || {}
 
-  if (!username || !password) {
-    throw new ApiError(400, 'Username and password are required')
-  }
+  // Require either username or phone — not both mandatory, but at least one
+  if (!password) throw new ApiError(400, 'Password is required')
+  if (!username && !phone) throw new ApiError(400, 'Username or phone number is required')
 
-  // Resolve referrer (if a referral code was supplied)
+  // If only phone provided, derive a username from it
+  const finalUsername = username?.trim() || `user${phone.trim().slice(-6)}`
+  const finalPhone    = phone?.trim() || undefined
+
+  // Resolve referrer
   let referredBy
   if (referralCode) {
     const referrer = await User.findOne({ referralCode: referralCode.toUpperCase() })
@@ -46,9 +50,9 @@ export const register = asyncHandler(async (req, res) => {
   }
 
   const user = await User.create({
-    username,
+    username:   finalUsername,
     password,
-    phone: phone || undefined,
+    phone:      finalPhone,
     referredBy,
   })
 
@@ -64,12 +68,19 @@ export const login = asyncHandler(async (req, res) => {
   const { username, password } = req.body || {}
 
   if (!username || !password) {
-    throw new ApiError(400, 'Username and password are required')
+    throw new ApiError(400, 'Username/phone and password are required')
   }
 
-  const user = await User.findOne({ username }).select('+password')
+  // Allow login with username OR phone number
+  const user = await User.findOne({
+    $or: [
+      { username: username.trim() },
+      { phone:    username.trim() },
+    ],
+  }).select('+password')
+
   if (!user || !(await user.comparePassword(password))) {
-    throw new ApiError(401, 'Invalid username or password')
+    throw new ApiError(401, 'Invalid username/phone or password')
   }
   if (!user.isActive) throw new ApiError(403, 'Account is deactivated')
 

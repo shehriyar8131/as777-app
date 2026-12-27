@@ -32,55 +32,49 @@ export default function Register() {
   const navigate     = useNavigate()
   const { login }    = useAuth()
 
-  const [form, setForm]         = useState({ username:'', phone:'', password:'', confirm:'' })
-  const [showPass, setShowPass] = useState(false)
-  const [showConf, setShowConf] = useState(false)
-  const [agreed, setAgreed]     = useState(false)
-  const [busy, setBusy]         = useState(false)
-
-  const handle = e => setForm(f => ({ ...f, [e.target.name]: e.target.value }))
+  // idType: 'username' | 'phone'
+  const [idType,    setIdType]    = useState('username')
+  const [idValue,   setIdValue]   = useState('')
+  const [password,  setPassword]  = useState('')
+  const [confirm,   setConfirm]   = useState('')
+  const [showPass,  setShowPass]  = useState(false)
+  const [showConf,  setShowConf]  = useState(false)
+  const [agreed,    setAgreed]    = useState(false)
+  const [busy,      setBusy]      = useState(false)
 
   const submit = async e => {
     e.preventDefault()
 
-    if (!form.username)                 { toast.error('Username required'); return }
-    if (!form.phone)                    { toast.error('Phone / WhatsApp required'); return }
-    if (!/^[0-9]{10,15}$/.test(form.phone.trim())) {
+    if (!idValue.trim())          { toast.error(idType === 'username' ? 'Username required' : 'WhatsApp number required'); return }
+    if (idType === 'phone' && !/^[0-9]{10,15}$/.test(idValue.trim())) {
       toast.error('Phone must be 10-15 digits'); return
     }
-    if (!form.password)                 { toast.error('Password required'); return }
-    if (form.password.length < 6)       { toast.error('Password must be at least 6 characters'); return }
-    if (form.password !== form.confirm) { toast.error('Passwords do not match'); return }
-    if (!agreed)                        { toast.error('Please agree to the User Agreement'); return }
+    if (!password)                { toast.error('Password required'); return }
+    if (password.length < 6)      { toast.error('Password must be at least 6 characters'); return }
+    if (password !== confirm)     { toast.error('Passwords do not match'); return }
+    if (!agreed)                  { toast.error('Please agree to the User Agreement'); return }
+
+    const body = { password }
+    if (idType === 'username') body.username = idValue.trim()
+    else                       body.phone    = idValue.trim()
 
     setBusy(true)
     try {
       const res  = await fetch(`${API}/api/auth/register`, {
         method:  'POST',
         headers: { 'Content-Type': 'application/json' },
-        body:    JSON.stringify({
-          username: form.username.trim(),
-          password: form.password,
-          phone:    form.phone.trim(),
-        }),
+        body:    JSON.stringify(body),
       })
       const data = await res.json()
 
-      if (!data.success) {
-        toast.error(data.message || 'Registration failed')
-        return
-      }
+      if (!data.success) { toast.error(data.message || 'Registration failed'); return }
 
-      // Log in automatically with the returned token
-      if (data.token) {
-        localStorage.setItem('as777_token', data.token)
-        // Use the login function to sync state, but credentials are already set
-        // so just call refreshUser indirectly via navigate
-      }
+      // Auto-login: use login() so AuthContext syncs immediately — no page reload needed
+      const identifier = idType === 'username' ? idValue.trim() : (data.user?.username || idValue.trim())
+      await login(identifier, password)
 
       toast.success('Account created! Welcome 🎉')
       navigate('/', { replace: true })
-      window.location.reload()          // refresh to sync AuthContext with new token
 
     } catch {
       toast.error('Cannot connect to server')
@@ -116,48 +110,46 @@ export default function Register() {
 
       <form onSubmit={submit} noValidate className="auth-form" autoComplete="off">
 
-        {/* Username */}
-        <label className="auth-label">
-          <i className="bi bi-person-fill"></i> Username
-        </label>
-        <div className="auth-input-row">
-          <div className="auth-prefix-icon">
-            <i className="bi bi-person-fill" style={{ color:'#888' }}></i>
-          </div>
-          <input
-            type="text"
-            name="username"
-            className="auth-input"
-            placeholder="Enter username"
-            value={form.username}
-            onChange={handle}
-            autoComplete="off"
-          />
+        {/* Toggle: Username or WhatsApp */}
+        <div className="auth-id-toggle">
+          <button
+            type="button"
+            className={`auth-id-btn${idType === 'username' ? ' active' : ''}`}
+            onClick={() => { setIdType('username'); setIdValue('') }}
+          >
+            <i className="bi bi-person-fill"></i> Username
+          </button>
+          <button
+            type="button"
+            className={`auth-id-btn${idType === 'phone' ? ' active' : ''}`}
+            onClick={() => { setIdType('phone'); setIdValue('') }}
+          >
+            <i className="bi bi-whatsapp" style={{ color: idType==='phone'?'#25d366':'inherit' }}></i> WhatsApp
+          </button>
         </div>
 
-        {/* Phone / WhatsApp */}
-        <label className="auth-label" style={{ marginTop:12 }}>
-          <i className="bi bi-whatsapp" style={{ color:'#25d366' }}></i> WhatsApp / Phone Number
-        </label>
-        <div className="auth-input-row">
+        {/* ID field */}
+        <div className="auth-input-row" style={{ marginTop:12 }}>
           <div className="auth-prefix-icon">
-            <i className="bi bi-whatsapp" style={{ color:'#25d366' }}></i>
+            {idType === 'username'
+              ? <i className="bi bi-person-fill" style={{ color:'#888' }}></i>
+              : <i className="bi bi-whatsapp" style={{ color:'#25d366' }}></i>
+            }
           </div>
           <input
-            type="tel"
-            name="phone"
+            type={idType === 'phone' ? 'tel' : 'text'}
             className="auth-input"
-            placeholder="e.g. 03001234567"
-            value={form.phone}
-            onChange={handle}
-            autoComplete="off"
+            placeholder={idType === 'username' ? 'Enter username (min 3 chars)' : 'e.g. 03001234567'}
+            value={idValue}
+            onChange={e => setIdValue(e.target.value)}
+            autoComplete="new-password"
           />
         </div>
 
         {/* Password */}
-        <div className="auth-pass-label-row" style={{ marginTop:12 }}>
+        <div className="auth-pass-label-row">
           <span className="auth-pass-opt active">
-            <i className="bi bi-lock-fill"></i> Password
+            <i className="bi bi-lock-fill"></i> Password registration
           </span>
         </div>
 
@@ -167,37 +159,33 @@ export default function Register() {
           </div>
           <input
             type={showPass ? 'text' : 'password'}
-            name="password"
             className="auth-input"
             placeholder="Enter password (min 6)"
-            value={form.password}
-            onChange={handle}
+            value={password}
+            onChange={e => setPassword(e.target.value)}
             autoComplete="new-password"
           />
-          <button type="button" className="auth-eye-btn"
-            onClick={() => setShowPass(s => !s)} aria-label="Toggle password">
+          <button type="button" className="auth-eye-btn" onClick={() => setShowPass(s=>!s)}>
             <i className={`bi ${showPass ? 'bi-eye' : 'bi-eye-slash'}`}></i>
           </button>
         </div>
 
-        <PasswordStrength password={form.password} />
+        <PasswordStrength password={password} />
 
-        {/* Confirm Password */}
+        {/* Confirm */}
         <div className="auth-input-row" style={{ marginTop:10 }}>
           <div className="auth-prefix-icon">
             <i className="bi bi-lock-fill" style={{ color:'#888' }}></i>
           </div>
           <input
             type={showConf ? 'text' : 'password'}
-            name="confirm"
             className="auth-input"
             placeholder="Confirm password"
-            value={form.confirm}
-            onChange={handle}
+            value={confirm}
+            onChange={e => setConfirm(e.target.value)}
             autoComplete="new-password"
           />
-          <button type="button" className="auth-eye-btn"
-            onClick={() => setShowConf(s => !s)} aria-label="Toggle confirm">
+          <button type="button" className="auth-eye-btn" onClick={() => setShowConf(s=>!s)}>
             <i className={`bi ${showConf ? 'bi-eye' : 'bi-eye-slash'}`}></i>
           </button>
         </div>
@@ -206,11 +194,11 @@ export default function Register() {
         <label className="auth-remember" style={{ marginTop:14, alignItems:'flex-start', gap:10 }}>
           <div
             className={`auth-check${agreed ? ' checked' : ''}`}
-            onClick={() => setAgreed(a => !a)}
+            onClick={() => setAgreed(a=>!a)}
             role="checkbox"
             aria-checked={agreed}
             tabIndex={0}
-            onKeyDown={e => e.key === 'Enter' && setAgreed(a => !a)}
+            onKeyDown={e => e.key==='Enter' && setAgreed(a=>!a)}
             style={{ flexShrink:0, marginTop:2 }}
           >
             {agreed && <i className="bi bi-check-lg"></i>}
@@ -226,12 +214,12 @@ export default function Register() {
 
         {/* Submit */}
         <div style={{ position:'relative', marginTop:14 }}>
-          <span className="online-badge" style={{
-            position:'absolute', top:-12, right:10, fontSize:10, zIndex:2,
-          }}>20-999</span>
+          <span className="online-badge" style={{ position:'absolute', top:-12, right:10, fontSize:10, zIndex:2 }}>
+            20-999
+          </span>
           <button type="submit" className="auth-submit-btn" disabled={busy}>
             {busy
-              ? <><i className="bi bi-arrow-repeat" style={{ animation:'spin 1s linear infinite' }}></i> Registering…</>
+              ? <><i className="bi bi-arrow-repeat adm-spin"></i> Registering…</>
               : 'Register'
             }
           </button>
