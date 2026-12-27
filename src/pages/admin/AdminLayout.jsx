@@ -30,6 +30,7 @@ export default function AdminLayout() {
 
   useEffect(() => {
     if (!token) {
+      setChecking(false)
       navigate(BASE, { replace: true })
       return
     }
@@ -45,6 +46,7 @@ export default function AdminLayout() {
         }
       })
       .catch(() => {
+        localStorage.removeItem(TKEY)
         navigate(BASE, { replace: true })
       })
       .finally(() => setChecking(false))
