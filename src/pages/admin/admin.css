@@ -1016,3 +1016,111 @@ input.adm-input:not(.adm-field .adm-input):focus { border-color: #39ff14; outlin
 .adm-spin { display: inline-block; animation: admSpin 0.8s linear infinite; }
 
 /* ── Old responsive (replaced above) ── */
+
+/* ══════════════════════════════════════
+   ADMIN PROFILE PAGE
+══════════════════════════════════════ */
+.adm-profile-root { display: flex; flex-direction: column; gap: 24px; }
+
+.adm-profile-grid {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+@media (max-width: 860px) {
+  .adm-profile-grid { grid-template-columns: 1fr; }
+}
+
+.adm-profile-card {
+  background: #0d0d0d;
+  border: 1px solid #39ff1420;
+  border-radius: 20px;
+  padding: 32px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.adm-profile-avatar-wrap {
+  position: relative;
+  width: 90px;
+  height: 90px;
+  margin-bottom: 4px;
+}
+
+.adm-profile-avatar-big {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  background: #39ff1418;
+  border: 2.5px solid #39ff1450;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 42px;
+  color: #39ff14;
+  position: relative;
+  z-index: 1;
+}
+
+.adm-profile-avatar-glow {
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #39ff1420 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.adm-profile-name {
+  font-size: 20px;
+  font-weight: 800;
+  color: #fff;
+  margin-top: 4px;
+}
+
+.adm-profile-role-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.adm-profile-info-list {
+  width: 100%;
+  margin-top: 8px;
+  border-top: 1px solid #39ff1415;
+  padding-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.adm-profile-info-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid #ffffff06;
+  font-size: 13px;
+}
+.adm-profile-info-item:last-child { border-bottom: none; }
+.adm-profile-info-item > i:first-child {
+  color: #39ff14;
+  font-size: 14px;
+  width: 18px;
+  flex-shrink: 0;
+}
+
+.adm-profile-info-label {
+  color: #666;
+  flex: 1;
+  text-align: left;
+  font-weight: 500;
+}
+
+.adm-profile-info-val {
+  color: #fff;
+  font-weight: 700;
+}

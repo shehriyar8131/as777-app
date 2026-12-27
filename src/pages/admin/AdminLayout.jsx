@@ -86,12 +86,12 @@ export default function AdminLayout() {
 
   if (!user) return null
 
+  // Sidebar nav — no logout, no settings
   const navItems = [
-    { to: '/x7k9-panel/dashboard',   icon: 'bi-speedometer2',      label: 'Dashboard'   },
-    { to: '/x7k9-panel/deposits',    icon: 'bi-arrow-down-circle', label: 'Deposits'    },
-    { to: '/x7k9-panel/withdrawals', icon: 'bi-arrow-up-circle',   label: 'Withdrawals' },
-    { to: '/x7k9-panel/users',       icon: 'bi-people-fill',       label: 'Users'       },
-    { to: '/x7k9-panel/settings',    icon: 'bi-gear-fill',         label: 'Settings'    },
+    { to: '/x7k9-panel/dashboard',    icon: 'bi-speedometer2',      label: 'Dashboard'    },
+    { to: '/x7k9-panel/users',        icon: 'bi-people-fill',       label: 'User Management' },
+    { to: '/x7k9-panel/deposits',     icon: 'bi-arrow-down-circle', label: 'Deposits'     },
+    { to: '/x7k9-panel/withdrawals',  icon: 'bi-arrow-up-circle',   label: 'Withdrawals'  },
   ]
 
   const SidebarContent = () => (
@@ -99,11 +99,11 @@ export default function AdminLayout() {
       <div className="adm-sidebar-logo">
         <i className="bi bi-shield-lock-fill" style={{ color: '#39ff14' }}></i>
         <span>AS777</span>
-        {/* Close button — only visible on mobile */}
         <button className="adm-sidebar-close" onClick={() => setSideOpen(false)}>
           <i className="bi bi-x-lg"></i>
         </button>
       </div>
+
       <nav className="adm-nav">
         {navItems.map(item => (
           <NavLink key={item.to} to={item.to}
@@ -113,38 +113,29 @@ export default function AdminLayout() {
           </NavLink>
         ))}
       </nav>
-      <button className="adm-logout-btn" onClick={handleLogout}>
-        <i className="bi bi-box-arrow-left"></i>
-        <span>Logout</span>
-      </button>
     </>
   )
 
   return (
     <div className="adm-shell">
 
-      {/* ── Mobile overlay backdrop ── */}
-      {sideOpen && (
-        <div className="adm-backdrop" onClick={() => setSideOpen(false)} />
-      )}
+      {/* Mobile backdrop */}
+      {sideOpen && <div className="adm-backdrop" onClick={() => setSideOpen(false)} />}
 
-      {/* ── Desktop sidebar ── */}
+      {/* Desktop sidebar */}
       <aside className="adm-sidebar adm-sidebar-desktop">
         <SidebarContent />
       </aside>
 
-      {/* ── Mobile sidebar drawer ── */}
+      {/* Mobile drawer */}
       <aside className={`adm-sidebar adm-sidebar-mobile${sideOpen ? ' open' : ''}`}>
         <SidebarContent />
       </aside>
 
-      {/* ── Main ── */}
+      {/* Main */}
       <main className="adm-main">
-
-        {/* Topbar */}
         <div className="adm-topbar">
           <div className="adm-topbar-left">
-            {/* Hamburger — only on tablet/mobile */}
             <button className="adm-hamburger" onClick={() => setSideOpen(o => !o)}>
               <i className={`bi ${sideOpen ? 'bi-x-lg' : 'bi-list'}`}></i>
             </button>
@@ -154,7 +145,7 @@ export default function AdminLayout() {
             </span>
           </div>
 
-          {/* User dropdown */}
+          {/* Top-right user dropdown */}
           <div className="adm-user-dropdown" ref={dropRef}>
             <button className="adm-user-btn" onClick={() => setDropOpen(o => !o)}>
               <div className="adm-user-avatar">
@@ -169,6 +160,7 @@ export default function AdminLayout() {
 
             {dropOpen && (
               <div className="adm-drop-menu">
+                {/* Profile header */}
                 <div className="adm-drop-header">
                   <div className="adm-drop-avatar">
                     <i className="bi bi-person-fill"></i>
@@ -182,13 +174,22 @@ export default function AdminLayout() {
                     </div>
                   </div>
                 </div>
+
                 <div className="adm-drop-divider"></div>
-                <NavLink to="/x7k9-panel/settings" className="adm-drop-item"
-                  onClick={() => setDropOpen(false)}>
-                  <i className="bi bi-lock-fill"></i>
-                  Change Password
+
+                {/* Profile → change password */}
+                <NavLink
+                  to="/x7k9-panel/profile"
+                  className="adm-drop-item"
+                  onClick={() => setDropOpen(false)}
+                >
+                  <i className="bi bi-person-circle"></i>
+                  Profile
                 </NavLink>
+
                 <div className="adm-drop-divider"></div>
+
+                {/* Logout */}
                 <button className="adm-drop-item adm-drop-logout" onClick={handleLogout}>
                   <i className="bi bi-box-arrow-right"></i>
                   Logout
@@ -202,7 +203,6 @@ export default function AdminLayout() {
           <Outlet context={{ user, authFetch }} />
         </div>
       </main>
-
     </div>
   )
 }

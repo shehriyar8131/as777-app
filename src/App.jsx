@@ -19,13 +19,14 @@ import Withdraw from './pages/Withdraw'
 import NotFound from './pages/NotFound'
 
 // Admin pages
-import AdminLogin  from './pages/admin/AdminLogin'
-import AdminLayout from './pages/admin/AdminLayout'
-import Dashboard   from './pages/admin/Dashboard'
-import Deposits    from './pages/admin/Deposits'
-import Withdrawals from './pages/admin/Withdrawals'
-import Users       from './pages/admin/Users'
-import Settings    from './pages/admin/Settings'
+import AdminLogin   from './pages/admin/AdminLogin'
+import AdminLayout  from './pages/admin/AdminLayout'
+import Dashboard    from './pages/admin/Dashboard'
+import Deposits     from './pages/admin/Deposits'
+import Withdrawals  from './pages/admin/Withdrawals'
+import Users        from './pages/admin/Users'
+import Settings     from './pages/admin/Settings'
+import AdminProfile from './pages/admin/AdminProfile'
 import './pages/admin/admin.css'
 
 function UserShell() {
@@ -82,12 +83,13 @@ export default function App() {
 
         {/* Admin dashboard routes — guard AdminLayout ke andar */}
         <Route path="/x7k9-panel" element={<AdminLayout />}>
-          <Route index                 element={<Dashboard />} />
-          <Route path="dashboard"      element={<Dashboard />} />
-          <Route path="deposits"       element={<Deposits />} />
-          <Route path="withdrawals"    element={<Withdrawals />} />
-          <Route path="users"          element={<Users />} />
-          <Route path="settings"       element={<Settings />} />
+          <Route index                   element={<Dashboard />} />
+          <Route path="dashboard"        element={<Dashboard />} />
+          <Route path="users"            element={<Users />} />
+          <Route path="deposits"         element={<Deposits />} />
+          <Route path="withdrawals"      element={<Withdrawals />} />
+          <Route path="settings"         element={<Settings />} />
+          <Route path="profile"          element={<AdminProfile />} />
         </Route>
 
         {/* User facing routes */}
