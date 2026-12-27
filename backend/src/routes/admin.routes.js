@@ -1,0 +1,29 @@
+import { Router } from 'express'
+import {
+  listPending,
+  approveDeposit,
+  rejectDeposit,
+  approveWithdraw,
+  rejectWithdraw,
+  listUsers,
+  toggleUserStatus,
+  adjustBalance,
+} from '../controllers/admin.controller.js'
+import { protect, adminOnly } from '../middleware/auth.middleware.js'
+
+const router = Router()
+
+router.use(protect, adminOnly)
+
+router.get('/pending', listPending)
+
+router.patch('/deposit/:id/approve', approveDeposit)
+router.patch('/deposit/:id/reject', rejectDeposit)
+router.patch('/withdraw/:id/approve', approveWithdraw)
+router.patch('/withdraw/:id/reject', rejectWithdraw)
+
+router.get('/users', listUsers)
+router.patch('/users/:id/status', toggleUserStatus)
+router.post('/users/:id/adjust', adjustBalance)
+
+export default router

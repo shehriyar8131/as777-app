@@ -1,0 +1,117 @@
+import User from '../models/User.model.js'
+import Transaction from '../models/Transaction.model.js'
+import ApiError from '../utils/apiError.js'
+import asyncHandler from '../utils/asyncHandler.js'
+import { getBalances } from '../services/wallet.service.js'
+
+// PATCH /api/users/profile  (phone update)
+export const updateProfile = asyncHandler(async (req, res) => {
+  const { phone } = req.body || {}
+
+  if (phone !== undefined && !/^[0-9]{10,15}$/.test(phone)) {
+    throw new ApiError(400, 'Phone must be 10-15 digits')
+  }
+
+  const user = await User.findByIdAndUpdate(
+    req.user._id,
+    { $set: phone !== undefined ? { phone } : {} },
+    { new: true, runValidators: true }
+  )
+
+  res.json({ success: true, user })
+})
+
+// PATCH /api/users/change-password
+export const changePassword = asyncHandler(async (req, res) => {
+  const { currentPassword, newPassword } = req.body || {}
+
+  if (!currentPassword || !newPassword) {
+    throw new ApiError(400, 'Current and new password are required')
+  }
+  if (newPassword.length < 6) {
+    throw new ApiError(400, 'New password must be at least 6 characters')
+  }
+
+  const user = await User.findById(req.user._id).select('+password')
+  if (!(await user.comparePassword(currentPassword))) {
+    throw new ApiError(401, 'Current password is incorrect')
+  }
+
+  user.password = newPassword
+  await user.save()
+
+  res.json({ success: true, message: 'Password updated' })
+})
+
+// PATCH /api/users/withdraw-password  (set or change the withdrawal PIN)
+export const setWithdrawPassword = asyncHandler(async (req, res) => {
+  const { password, withdrawPassword } = req.body || {}
+
+  if (!withdrawPassword) throw new ApiError(400, 'Withdraw password is required')
+  if (!/^[0-9]{4,6}$/.test(withdrawPassword)) {
+    throw new ApiError(400, 'Withdraw password must be 4-6 digits')
+  }
+
+  const user = await User.findById(req.user._id).select('+password')
+  if (!(await user.comparePassword(password))) {
+    throw new ApiError(401, 'Login password is incorrect')
+  }
+
+  user.withdrawPassword = withdrawPassword
+  await user.save()
+
+  res.json({ success: true, message: 'Withdraw password saved' })
+})
+
+// GET /api/users/balance
+export const getBalance = asyncHandler(async (req, res) => {
+  const balances = await getBalances(req.user._id)
+  res.json({ success: true, ...balances })
+})
+
+// GET /api/users/transactions?page=1&limit=20&type=deposit
+export const myTransactions = asyncHandler(async (req, res) => {
+  const page = Math.max(1, parseInt(req.query.page, 10) || 1)
+  const limit = Math.min(50, parseInt(req.query.limit, 10) || 20)
+
+  const filter = { user: req.user._id }
+  if (req.query.type) filter.type = req.query.type
+  if (req.query.status) filter.status = req.query.status
+
+  const [items, total] = await Promise.all([
+    Transaction.find(filter)
+      .sort({ createdAt: -1 })
+      .skip((page - 1) * limit)
+      .limit(limit)
+      .select('-adminNote -processedBy')
+      .lean(),
+    Transaction.countDocuments(filter),
+  ])
+
+  res.json({
+    success: true,
+    items,
+    page,
+    pages: Math.ceil(total / limit),
+    total,
+  })
+})
+
+// GET /api/users/referrals
+export const myReferrals = asyncHandler(async (req, res) => {
+  const [referrals, total] = await Promise.all([
+    User.find({ referredBy: req.user._id })
+      .sort({ createdAt: -1 })
+      .limit(100)
+      .select('username createdAt')
+      .lean(),
+    User.countDocuments({ referredBy: req.user._id }),
+  ])
+
+  res.json({
+    success: true,
+    referralCode: req.user.referralCode,
+    referralCount: total,
+    referrals,
+  })
+})
