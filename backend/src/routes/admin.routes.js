@@ -21,6 +21,7 @@ import {
   updateBanner,
   deleteBanner,
 } from '../controllers/banner.controller.js'
+import { uploadBanner } from '../config/cloudinary.js'
 import { protect, adminOnly } from '../middleware/auth.middleware.js'
 
 const router = Router()
@@ -45,8 +46,8 @@ router.get('/users/:id/credit-history',  creditHistory)
 
 // Promo banners
 router.get('/banners',          listBanners)
-router.post('/banners',         createBanner)
-router.patch('/banners/:id',    updateBanner)
+router.post('/banners',         uploadBanner.single('image'), createBanner)
+router.patch('/banners/:id',    uploadBanner.single('image'), updateBanner)
 router.delete('/banners/:id',   deleteBanner)
 
 export default router

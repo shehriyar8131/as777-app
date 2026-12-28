@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import toast from 'react-hot-toast'
 
-const EMPTY = { title:'', imageUrl:'', link:'', order:'0', isActive:true }
+const EMPTY = { title:'', link:'', order:'0', isActive:true }
 
 export default function PromoBanners() {
   const { authFetch } = useOutletContext()
@@ -12,9 +12,12 @@ export default function PromoBanners() {
 
   /* add / edit modal */
   const [modal,    setModal]   = useState(false)
-  const [editing,  setEditing] = useState(null)   // null = new
+  const [editing,  setEditing] = useState(null)
   const [form,     setForm]    = useState(EMPTY)
+  const [file,     setFile]    = useState(null)       // File object
+  const [preview,  setPreview] = useState('')         // local preview URL
   const [saving,   setSaving]  = useState(false)
+  const fileRef                = useRef()
 
   /* delete confirm */
   const [delModal, setDelModal] = useState(null)
@@ -33,32 +36,50 @@ export default function PromoBanners() {
   useEffect(() => { load() }, []) // eslint-disable-line
 
   /* ── open modal ── */
-  const openNew  = () => { setEditing(null); setForm(EMPTY); setModal(true) }
+  const openNew = () => {
+    setEditing(null); setForm(EMPTY); setFile(null); setPreview(''); setModal(true)
+  }
   const openEdit = (b) => {
     setEditing(b)
-    setForm({ title: b.title||'', imageUrl: b.imageUrl||'', link: b.link||'', order: String(b.order??0), isActive: b.isActive })
-    setModal(true)
+    setForm({ title: b.title||'', link: b.link||'', order: String(b.order??0), isActive: b.isActive })
+    setFile(null); setPreview(b.imageUrl||''); setModal(true)
+  }
+
+  /* ── file pick ── */
+  const onFileChange = (e) => {
+    const f = e.target.files?.[0]
+    if (!f) return
+    setFile(f)
+    setPreview(URL.createObjectURL(f))
   }
 
   /* ── save ── */
   const save = async (e) => {
     e.preventDefault()
-    if (!form.imageUrl.trim()) { toast.error('Image URL is required'); return }
+    if (!file && !editing) { toast.error('Please select an image'); return }
+
     setSaving(true)
     try {
-      const body = {
-        title:    form.title.trim(),
-        imageUrl: form.imageUrl.trim(),
-        link:     form.link.trim(),
-        order:    Number(form.order) || 0,
-        isActive: form.isActive,
-      }
-      let res
-      if (editing) {
-        res = await authFetch(`/api/admin/banners/${editing._id}`, { method:'PATCH', body: JSON.stringify(body) })
-      } else {
-        res = await authFetch('/api/admin/banners', { method:'POST', body: JSON.stringify(body) })
-      }
+      // Build FormData so we can send file + text fields together
+      const fd = new FormData()
+      if (file)              fd.append('image',    file)
+      fd.append('title',    form.title)
+      fd.append('link',     form.link)
+      fd.append('order',    form.order)
+      fd.append('isActive', String(form.isActive))
+
+      // authFetch uses JSON Content-Type header by default — override for FormData
+      const token = localStorage.getItem('as777_admin_token')
+      const API   = import.meta.env.VITE_API_URL || 'http://localhost:5000'
+      const url   = editing
+        ? `${API}/api/admin/banners/${editing._id}`
+        : `${API}/api/admin/banners`
+
+      const res = await fetch(url, {
+        method: editing ? 'PATCH' : 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+        body: fd,
+      })
       const d = await res.json()
       if (!d.success) throw new Error(d.message)
       toast.success(editing ? 'Banner updated ✓' : 'Banner added ✓')
@@ -85,8 +106,14 @@ export default function PromoBanners() {
   /* ── quick toggle active ── */
   const toggleActive = async (b) => {
     try {
-      const res = await authFetch(`/api/admin/banners/${b._id}`, {
-        method: 'PATCH', body: JSON.stringify({ isActive: !b.isActive }),
+      const token = localStorage.getItem('as777_admin_token')
+      const API   = import.meta.env.VITE_API_URL || 'http://localhost:5000'
+      const fd    = new FormData()
+      fd.append('isActive', String(!b.isActive))
+      const res = await fetch(`${API}/api/admin/banners/${b._id}`, {
+        method: 'PATCH',
+        headers: { Authorization: `Bearer ${token}` },
+        body: fd,
       })
       const d = await res.json()
       if (!d.success) throw new Error(d.message)
@@ -118,7 +145,7 @@ export default function PromoBanners() {
       {/* Info */}
       <div style={{ background:'#111', border:'1px solid #39ff1420', borderRadius:10, padding:'10px 16px', marginBottom:16, fontSize:12, color:'#888' }}>
         <i className="bi bi-info-circle" style={{ color:'#39ff14', marginRight:6 }}></i>
-        Enter a public image URL (e.g. from Imgur, Cloudinary, or your CDN). Banners show on the home page slider. Click on a banner opens the Link in a new tab.
+        Upload banner images (JPG, PNG, WebP, GIF — max 5MB). Set a click link to open when user taps the banner.
       </div>
 
       {/* Grid */}
@@ -130,36 +157,29 @@ export default function PromoBanners() {
             <div className="pb-grid">
               {banners.map((b) => (
                 <div key={b._id} className={`pb-card${b.isActive ? '' : ' pb-inactive'}`}>
-
-                  {/* Preview image */}
                   <div className="pb-img-wrap">
-                    <img src={b.imageUrl} alt={b.title || 'banner'} className="pb-img"
-                      onError={e => { e.target.src = 'https://placehold.co/600x200/111/39ff14?text=Image+Error' }} />
-                    <span className={`pb-status-dot ${b.isActive ? 'pb-dot-on' : 'pb-dot-off'}`}></span>
+                    <img src={b.imageUrl} alt={b.title||'banner'} className="pb-img"
+                      onError={e => { e.target.src='https://placehold.co/600x200/111/39ff14?text=Image' }} />
+                    <span className={`pb-status-dot ${b.isActive?'pb-dot-on':'pb-dot-off'}`}></span>
                   </div>
-
-                  {/* Info */}
                   <div className="pb-info">
                     <div className="pb-title">{b.title || <span style={{color:'#555'}}>No title</span>}</div>
                     {b.link
                       ? <a href={b.link} target="_blank" rel="noreferrer" className="pb-link">
-                          <i className="bi bi-link-45deg"></i> {b.link.length > 40 ? b.link.slice(0,40)+'…' : b.link}
+                          <i className="bi bi-link-45deg"></i>
+                          {b.link.length>40 ? b.link.slice(0,40)+'…' : b.link}
                         </a>
-                      : <span style={{color:'#444', fontSize:11}}>No link</span>
+                      : <span style={{color:'#444',fontSize:11}}>No link set</span>
                     }
-                    <div style={{ fontSize:11, color:'#555', marginTop:4 }}>Order: {b.order}</div>
+                    <div style={{fontSize:11,color:'#555',marginTop:4}}>Order: {b.order}</div>
                   </div>
-
-                  {/* Actions */}
                   <div className="pb-actions">
                     <button className="um-btn um-btn-e" title="Edit" onClick={() => openEdit(b)}>
                       <i className="bi bi-pencil-fill"></i>
                     </button>
-                    <button
-                      className={`um-btn ${b.isActive ? 'um-btn-a' : 'um-btn-d'}`}
-                      title={b.isActive ? 'Active — click to hide' : 'Hidden — click to show'}
-                      onClick={() => toggleActive(b)}
-                    >
+                    <button className={`um-btn ${b.isActive?'um-btn-a':'um-btn-d'}`}
+                      title={b.isActive?'Visible — click to hide':'Hidden — click to show'}
+                      onClick={() => toggleActive(b)}>
                       {b.isActive ? 'ON' : 'OFF'}
                     </button>
                     <button className="um-btn um-btn-del" title="Delete" onClick={() => setDelModal(b)}>
@@ -186,37 +206,56 @@ export default function PromoBanners() {
                     {editing ? 'Edit Banner' : 'Add New Banner'}
                   </div>
                   <div style={{ fontSize:12, color:'#555', marginTop:2 }}>
-                    Use a public image URL
+                    Upload an image (max 5MB)
                   </div>
                 </div>
               </div>
-              <button className="users-modal-close" onClick={() => setModal(false)}><i className="bi bi-x-lg"></i></button>
+              <button className="users-modal-close" onClick={() => setModal(false)}>
+                <i className="bi bi-x-lg"></i>
+              </button>
             </div>
 
             <form onSubmit={save} autoComplete="off" noValidate>
               <div className="users-modal-body">
 
-                {/* Image URL */}
+                {/* Image Upload */}
                 <div className="users-field-label">
-                  Image URL <span style={{ color:'#ff6b6b', textTransform:'none' }}>*</span>
-                </div>
-                <div className="adm-field">
-                  <i className="bi bi-image adm-field-icon" style={{ color:'#39ff14' }}></i>
-                  <input className="adm-input" type="url" placeholder="https://example.com/banner.jpg"
-                    value={form.imageUrl} onChange={e=>setForm(f=>({...f,imageUrl:e.target.value}))} />
+                  Banner Image {!editing && <span style={{color:'#ff6b6b',textTransform:'none'}}>*</span>}
+                  {editing && <span style={{color:'#555',textTransform:'none'}}> (leave empty to keep current)</span>}
                 </div>
 
-                {/* Live preview */}
-                {form.imageUrl && (
-                  <div style={{ marginTop:8, borderRadius:8, overflow:'hidden', border:'1px solid #39ff1430' }}>
-                    <img src={form.imageUrl} alt="preview" style={{ width:'100%', maxHeight:160, objectFit:'cover', display:'block' }}
-                      onError={e => { e.target.style.display='none' }} />
-                  </div>
-                )}
+                {/* Drop zone / preview */}
+                <div
+                  className="pb-upload-zone"
+                  onClick={() => fileRef.current?.click()}
+                  style={{ cursor:'pointer' }}
+                >
+                  {preview ? (
+                    <div style={{ position:'relative' }}>
+                      <img src={preview} alt="preview" className="pb-upload-preview" />
+                      <div className="pb-upload-overlay">
+                        <i className="bi bi-camera-fill"></i> Change Image
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="pb-upload-placeholder">
+                      <i className="bi bi-cloud-arrow-up-fill"></i>
+                      <span>Click to upload image</span>
+                      <span style={{fontSize:11,color:'#555'}}>JPG, PNG, WebP, GIF — max 5MB</span>
+                    </div>
+                  )}
+                </div>
+                <input
+                  ref={fileRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/gif"
+                  style={{ display:'none' }}
+                  onChange={onFileChange}
+                />
 
                 {/* Title */}
                 <div className="users-field-label" style={{ marginTop:16 }}>
-                  Title <span style={{ color:'#555', textTransform:'none' }}>(optional)</span>
+                  Title <span style={{color:'#555',textTransform:'none'}}>(optional)</span>
                 </div>
                 <div className="adm-field">
                   <i className="bi bi-type adm-field-icon"></i>
@@ -226,16 +265,16 @@ export default function PromoBanners() {
 
                 {/* Link */}
                 <div className="users-field-label">
-                  Click Link <span style={{ color:'#555', textTransform:'none' }}>(opens when user clicks banner)</span>
+                  Click Link <span style={{color:'#555',textTransform:'none'}}>(opens when user taps banner)</span>
                 </div>
                 <div className="adm-field">
-                  <i className="bi bi-link-45deg adm-field-icon" style={{ color:'#5bc8f5' }}></i>
-                  <input className="adm-input" type="url" placeholder="https://example.com/promo"
+                  <i className="bi bi-link-45deg adm-field-icon" style={{color:'#5bc8f5'}}></i>
+                  <input className="adm-input" type="text" placeholder="https://t.me/as777"
                     value={form.link} onChange={e=>setForm(f=>({...f,link:e.target.value}))} />
                 </div>
 
-                {/* Order + Active */}
-                <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:12, marginTop:4 }}>
+                {/* Order + Status */}
+                <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12,marginTop:4}}>
                   <div>
                     <div className="users-field-label">Order</div>
                     <div className="adm-field">
@@ -246,16 +285,16 @@ export default function PromoBanners() {
                   </div>
                   <div>
                     <div className="users-field-label">Status</div>
-                    <div className="users-status-toggle" style={{ marginTop:0 }}>
+                    <div className="users-status-toggle" style={{marginTop:0}}>
                       <button type="button"
                         className={`users-status-btn${form.isActive?' status-active':''}`}
                         onClick={()=>setForm(f=>({...f,isActive:true}))}>
-                        <i className="bi bi-eye-fill" style={{ fontSize:11 }}></i> Show
+                        <i className="bi bi-eye-fill" style={{fontSize:11}}></i> Show
                       </button>
                       <button type="button"
                         className={`users-status-btn${!form.isActive?' status-inactive':''}`}
                         onClick={()=>setForm(f=>({...f,isActive:false}))}>
-                        <i className="bi bi-eye-slash-fill" style={{ fontSize:11 }}></i> Hide
+                        <i className="bi bi-eye-slash-fill" style={{fontSize:11}}></i> Hide
                       </button>
                     </div>
                   </div>
@@ -266,7 +305,7 @@ export default function PromoBanners() {
                 <button type="button" className="adm-btn-neutral" onClick={() => setModal(false)}>Cancel</button>
                 <button type="submit" className="users-create-btn" disabled={saving}>
                   {saving
-                    ? <><i className="bi bi-arrow-repeat adm-spin"></i> Saving…</>
+                    ? <><i className="bi bi-arrow-repeat adm-spin"></i> Uploading…</>
                     : <><i className="bi bi-check-lg"></i> {editing ? 'Update' : 'Add Banner'}</>}
                 </button>
               </div>
@@ -281,24 +320,24 @@ export default function PromoBanners() {
           <div className="users-modal" style={{ maxWidth:380 }} onClick={e => e.stopPropagation()}>
             <div className="users-modal-header">
               <div className="users-modal-title">
-                <div className="users-modal-icon" style={{ background:'#ff6b6b20', color:'#ff6b6b', borderColor:'#ff6b6b30' }}>
+                <div className="users-modal-icon" style={{background:'#ff6b6b20',color:'#ff6b6b',borderColor:'#ff6b6b30'}}>
                   <i className="bi bi-trash-fill"></i>
                 </div>
-                <div><div style={{ fontWeight:800, fontSize:16, color:'#fff' }}>Delete Banner?</div></div>
+                <div><div style={{fontWeight:800,fontSize:16,color:'#fff'}}>Delete Banner?</div></div>
               </div>
               <button className="users-modal-close" onClick={() => setDelModal(null)}><i className="bi bi-x-lg"></i></button>
             </div>
             <div className="users-modal-body">
-              <img src={delModal.imageUrl} alt="" style={{ width:'100%', borderRadius:8, maxHeight:120, objectFit:'cover' }}
+              <img src={delModal.imageUrl} alt="" style={{width:'100%',borderRadius:8,maxHeight:120,objectFit:'cover'}}
                 onError={e=>{e.target.style.display='none'}} />
-              <p style={{ color:'#aaa', fontSize:13, marginTop:12, textAlign:'center' }}>
-                "{delModal.title || delModal.imageUrl.slice(0,40)}" will be permanently deleted.
+              <p style={{color:'#aaa',fontSize:13,marginTop:12,textAlign:'center'}}>
+                "{delModal.title || 'This banner'}" will be permanently deleted.
               </p>
             </div>
             <div className="users-modal-footer">
               <button className="adm-btn-neutral" onClick={() => setDelModal(null)}>Cancel</button>
               <button className="users-create-btn" disabled={delBusy} onClick={confirmDelete}
-                style={{ background:'linear-gradient(135deg,#ff6b6b,#9a1a1a)', color:'#fff' }}>
+                style={{background:'linear-gradient(135deg,#ff6b6b,#9a1a1a)',color:'#fff'}}>
                 {delBusy ? <><i className="bi bi-arrow-repeat adm-spin"></i> Deleting…</> : <><i className="bi bi-trash-fill"></i> Delete</>}
               </button>
             </div>
