@@ -186,7 +186,7 @@ export default function Users() {
           if (txKind === 'credit') {
             updated.creditReceived  = (u.creditReceived  ?? 0) + Number(txAmount)
             updated.creditRemaining = (u.creditRemaining ?? 0) + Number(txAmount)
-            updated.balance         = (u.balance         ?? 0) + Number(txAmount)
+            // balance NOT touched — credit is limit only
           } else {
             updated.balance = (u.balance ?? 0) + Number(txAmount)
           }
@@ -194,18 +194,10 @@ export default function Users() {
           if (txKind === 'credit') {
             updated.creditReceived  = (u.creditReceived  ?? 0) - Number(txAmount)
             updated.creditRemaining = (u.creditRemaining ?? 0) - Number(txAmount)
-            updated.balance         = (u.balance         ?? 0) - Number(txAmount)
+            // balance NOT touched
           } else {
-            // cash withdraw: balance first, then credit
-            const bal      = u.balance        ?? 0
-            const credRem  = u.creditRemaining ?? 0
-            const fromBal  = Math.min(bal, Number(txAmount))
-            const fromCred = Number(txAmount) - fromBal
-            updated.balance         = bal - fromBal
-            if (fromCred > 0) {
-              updated.creditReceived  = (u.creditReceived  ?? 0) - fromCred
-              updated.creditRemaining = (credRem - fromCred)
-            }
+            // cash withdraw: balance only
+            updated.balance = (u.balance ?? 0) - Number(txAmount)
           }
         }
         return updated
@@ -654,22 +646,20 @@ export default function Users() {
 
               {/* Info */}
               <div className="users-tx-info" style={{ marginTop:10 }}>
-                {txDir==='deposit' && txKind==='credit' && <><i className="bi bi-info-circle" style={{ color:'#ffd700' }}></i> Adds credit limit to this account (Credit Received &amp; Remaining increase).</>}
+                {txDir==='deposit' && txKind==='credit' && <><i className="bi bi-info-circle" style={{ color:'#ffd700' }}></i> Gives credit limit (chip). Does <b>not</b> add real cash balance.</>}
                 {txDir==='deposit' && txKind==='cash'   && <><i className="bi bi-info-circle" style={{ color:'#5bc8f5' }}></i> Adds real cash balance to this account.</>}
                 {txDir==='withdraw' && txKind==='credit' && (
                   <>
                     <i className="bi bi-info-circle" style={{ color:'#ffd700' }}></i>
-                    Takes back <b style={{color:'#ffd700'}}>credit from balance</b>.
-                    Max withdrawable: <b style={{color:'#39ff14'}}>PKR {Math.min(txModal.creditRemaining ?? 0, txModal.balance ?? 0).toLocaleString()}</b>
-                    &nbsp;(min of creditRemaining &amp; balance).
+                    Takes back credit limit only (does <b>not</b> touch cash balance).
+                    Max: <b style={{color:'#39ff14'}}>PKR {(txModal.creditRemaining ?? 0).toLocaleString()}</b>
                   </>
                 )}
                 {txDir==='withdraw' && txKind==='cash' && (
                   <>
                     <i className="bi bi-info-circle" style={{ color:'#ff6b6b' }}></i>
-                    Deducts from balance first, then from credit.
-                    Max withdrawable: <b style={{color:'#39ff14'}}>PKR {((txModal.balance ?? 0) + (txModal.creditRemaining ?? 0)).toLocaleString()}</b>
-                    &nbsp;(balance + credit).
+                    Withdraws real cash balance only. Credit is separate.
+                    Max: <b style={{color:'#39ff14'}}>PKR {(txModal.balance ?? 0).toLocaleString()}</b>
                   </>
                 )}
               </div>
@@ -684,16 +674,16 @@ export default function Users() {
               {/* Quick max button */}
               {txDir === 'withdraw' && (
                 <div style={{ marginTop:4, display:'flex', gap:8, flexWrap:'wrap' }}>
-                  {txKind === 'credit' && Math.min(txModal.creditRemaining ?? 0, txModal.balance ?? 0) > 0 && (
+                  {txKind === 'credit' && (txModal.creditRemaining ?? 0) > 0 && (
                     <button type="button" className="um-search-btn" style={{ padding:'4px 10px', fontSize:11 }}
-                      onClick={() => setTxAmount(String(Math.min(txModal.creditRemaining ?? 0, txModal.balance ?? 0)))}>
-                      Max Credit: PKR {Math.min(txModal.creditRemaining ?? 0, txModal.balance ?? 0).toLocaleString()}
+                      onClick={() => setTxAmount(String(txModal.creditRemaining ?? 0))}>
+                      Max: PKR {(txModal.creditRemaining ?? 0).toLocaleString()}
                     </button>
                   )}
-                  {txKind === 'cash' && ((txModal.balance ?? 0) + (txModal.creditRemaining ?? 0)) > 0 && (
+                  {txKind === 'cash' && (txModal.balance ?? 0) > 0 && (
                     <button type="button" className="um-search-btn" style={{ padding:'4px 10px', fontSize:11 }}
-                      onClick={() => setTxAmount(String((txModal.balance ?? 0) + (txModal.creditRemaining ?? 0)))}>
-                      Max: PKR {((txModal.balance ?? 0) + (txModal.creditRemaining ?? 0)).toLocaleString()}
+                      onClick={() => setTxAmount(String(txModal.balance ?? 0))}>
+                      Max: PKR {(txModal.balance ?? 0).toLocaleString()}
                     </button>
                   )}
                 </div>

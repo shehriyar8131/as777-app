@@ -280,11 +280,10 @@ export const transferToDownline = asyncHandler(async (req, res) => {
           throw new ApiError(400, 'Insufficient credit remaining')
         await User.updateOne({ _id: sender._id }, { $inc: { creditRemaining: -amt } }, { session })
       }
-      // Credit deposit: increases credit fields AND actual balance
-      // so the user can play/withdraw with the credited amount
+      // Credit = limit/chip only. Does NOT touch real balance.
       await User.updateOne(
         { _id: target._id },
-        { $inc: { creditReceived: amt, creditRemaining: amt, balance: amt } },
+        { $inc: { creditReceived: amt, creditRemaining: amt } },
         { session }
       )
     } else {
@@ -344,18 +343,15 @@ export const creditWithdraw = asyncHandler(async (req, res) => {
 
   if (withdrawType === 'credit') {
     const creditRem = target.creditRemaining ?? 0
-    const balance   = target.balance ?? 0
-    // Withdrawable = how much credit is still in the user's balance
-    // (can't take back credit the user has already spent)
-    const withdrawable = Math.min(creditRem, balance)
-    if (withdrawable <= 0)
-      throw new ApiError(400, `No credit available to withdraw. creditRemaining: PKR ${creditRem.toLocaleString()}, balance: PKR ${balance.toLocaleString()}`)
-    if (amt > withdrawable)
-      throw new ApiError(400, `Max withdrawable credit is PKR ${withdrawable.toLocaleString()} (creditRemaining: ${creditRem.toLocaleString()}, balance: ${balance.toLocaleString()})`)
+    if (creditRem <= 0)
+      throw new ApiError(400, 'User has no credit remaining to withdraw')
+    if (amt > creditRem)
+      throw new ApiError(400, `Max withdrawable credit is PKR ${creditRem.toLocaleString()}`)
 
+    // Credit withdraw = take back limit only. Balance is NOT affected.
     await User.updateOne(
       { _id: target._id },
-      { $inc: { creditReceived: -amt, creditRemaining: -amt, balance: -amt } }
+      { $inc: { creditReceived: -amt, creditRemaining: -amt } }
     )
 
     // Restore sender's creditRemaining if not main_account
@@ -365,26 +361,14 @@ export const creditWithdraw = asyncHandler(async (req, res) => {
     }
 
   } else {
-    // Cash withdraw — use balance first, then cover from credit if needed
-    const bal       = target.balance        ?? 0
-    const creditRem = target.creditRemaining ?? 0
-    const totalAvail = bal + creditRem        // combined withdrawable
+    // Cash withdraw — only from real balance, credit is separate
+    const bal = target.balance ?? 0
+    if (bal <= 0)
+      throw new ApiError(400, 'User has no real cash balance to withdraw. Use Credit Withdraw to recall credit.')
+    if (amt > bal)
+      throw new ApiError(400, `Max withdrawable cash is PKR ${bal.toLocaleString()}`)
 
-    if (totalAvail <= 0)
-      throw new ApiError(400, 'User has no balance or credit to withdraw')
-    if (amt > totalAvail)
-      throw new ApiError(400, `Max withdrawable is PKR ${totalAvail.toLocaleString()} (balance: ${bal.toLocaleString()} + credit: ${creditRem.toLocaleString()})`)
-
-    // Deduct from balance first, then from credit if balance runs short
-    const fromBalance = Math.min(bal, amt)
-    const fromCredit  = amt - fromBalance
-
-    const inc = { balance: -fromBalance }
-    if (fromCredit > 0) {
-      inc.creditReceived  = -fromCredit
-      inc.creditRemaining = -fromCredit
-    }
-    await User.updateOne({ _id: target._id }, { $inc: inc })
+    await User.updateOne({ _id: target._id }, { $inc: { balance: -amt } })
   }
 
   const tAfter = await User.findById(target._id)
