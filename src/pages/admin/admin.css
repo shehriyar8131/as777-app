@@ -1,4 +1,4 @@
-/* ════════════════════════════════════════════════════════
+﻿/* ════════════════════════════════════════════════════════
    AS777 Admin Panel — Neon Green / Black theme
    Same color palette as main app:
      Primary:  #39ff14   (neon green)
@@ -1328,125 +1328,6 @@ input.adm-input:not(.adm-field .adm-input):focus { border-color: #39ff14; outlin
   box-shadow: 0 0 10px #ffd70030;
 }
 
-/* ── C (transfer) button ── */
-.users-credit-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  border: 1.5px solid #ffd70060;
-  background: #ffd70015;
-  color: #ffd700;
-  font-size: 13px;
-  font-weight: 800;
-  cursor: pointer;
-  transition: background 0.15s, box-shadow 0.15s;
-}
-.users-credit-btn:hover {
-  background: #ffd70030;
-  box-shadow: 0 0 10px #ffd70040;
-}
-
-/* ── Credit/Cash columns ── */
-.cr-col { text-align: right; white-space: nowrap; font-size: 12px; }
-.cr-received  { color: #39ff14; }
-.cr-remaining { }
-.cr-cash      { }
-.cr-pl        { }
-.cr-upline    { }
-.cr-users     { color: #5bc8f5; }
-
-/* ── Transfer modal helpers ── */
-.users-tx-info {
-  margin-top: 14px;
-  padding: 10px 14px;
-  border-radius: 10px;
-  background: #111;
-  border: 1px solid #ffffff10;
-  font-size: 12px;
-  color: #888;
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  line-height: 1.6;
-}
-.users-tx-stats {
-  margin-top: 16px;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-}
-.users-tx-stat {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: #111;
-  border: 1px solid #ffffff08;
-  font-size: 12px;
-}
-.users-tx-stat span:first-child { color: #555; font-size: 10px; text-transform: uppercase; letter-spacing: 0.4px; }
-.users-tx-stat span:last-child  { font-weight: 700; font-size: 14px; }
-@media (max-width: 480px) {
-  .users-tx-stats { grid-template-columns: 1fr 1fr; }
-}
-
-/* ── Responsive users table ──
- * Tablet: detail-heavy columns collapse, an "i" button per row opens a
- * detail box underneath. Phone: only Username + the "i" button remain,
- * no horizontal scroller at all.
- */
-.users-expand-col { width: 1px; }
-.users-expand-btn {
-  display: none;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  border: 1px solid #39ff1430;
-  background: #111;
-  color: #39ff14;
-  font-size: 15px;
-  cursor: pointer;
-  align-items: center;
-  justify-content: center;
-  transition: background 0.15s, box-shadow 0.15s;
-}
-.users-expand-btn.open {
-  background: #39ff1420;
-  box-shadow: 0 0 10px #39ff1430;
-}
-.users-detail-row td {
-  background: #111 !important;
-  border-bottom: 1px solid #ffffff10;
-  padding: 0 12px 12px;
-}
-.users-detail-box {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 12px;
-  padding: 12px;
-  border-radius: 12px;
-  border: 1px solid #39ff1420;
-  background: #0d0d0d;
-}
-.users-detail-item {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  font-size: 13px;
-  color: #ccc;
-}
-.users-detail-label {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
-  color: #555;
-}
-
 @media (max-width: 920px) {
   .adm-table .hide-md { display: none; }
   .users-expand-col { width: 34px; }
@@ -1621,3 +1502,77 @@ input.adm-input:not(.adm-field .adm-input):focus { border-color: #39ff14; outlin
   color: #fff;
   font-weight: 700;
 }
+
+
+/* ════════════════════════════════════════
+   PROMO BANNERS PAGE
+   ════════════════════════════════════════ */
+.pb-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.pb-card {
+  background: #0d0d0d;
+  border: 1px solid #39ff1420;
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.2s;
+}
+.pb-card:hover { border-color: #39ff1460; }
+.pb-inactive { opacity: 0.5; }
+
+.pb-img-wrap { position: relative; }
+.pb-img {
+  width: 100%;
+  height: 160px;
+  object-fit: cover;
+  display: block;
+}
+.pb-status-dot {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid #000;
+}
+.pb-dot-on  { background: #39ff14; box-shadow: 0 0 6px #39ff14; }
+.pb-dot-off { background: #ff6b6b; }
+
+.pb-info {
+  padding: 12px 14px;
+  flex: 1;
+}
+.pb-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pb-link {
+  font-size: 11px;
+  color: #5bc8f5;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  word-break: break-all;
+}
+.pb-link:hover { color: #39ff14; }
+
+.pb-actions {
+  display: flex;
+  gap: 8px;
+  padding: 10px 14px;
+  border-top: 1px solid #ffffff08;
+  background: #111;
+}
+.pb-actions .um-btn { flex: 1; }

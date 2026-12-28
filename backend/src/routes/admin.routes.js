@@ -15,27 +15,38 @@ import {
   creditWithdraw,
   creditHistory,
 } from '../controllers/admin.controller.js'
+import {
+  listAdmin   as listBanners,
+  createBanner,
+  updateBanner,
+  deleteBanner,
+} from '../controllers/banner.controller.js'
 import { protect, adminOnly } from '../middleware/auth.middleware.js'
 
 const router = Router()
-
 router.use(protect, adminOnly)
 
 router.get('/pending', listPending)
 
-router.patch('/deposit/:id/approve', approveDeposit)
-router.patch('/deposit/:id/reject',  rejectDeposit)
+router.patch('/deposit/:id/approve',  approveDeposit)
+router.patch('/deposit/:id/reject',   rejectDeposit)
 router.patch('/withdraw/:id/approve', approveWithdraw)
 router.patch('/withdraw/:id/reject',  rejectWithdraw)
 
-router.get('/users',                listUsers)
-router.post('/users/create',        createUser)
-router.patch('/users/:id/status',   toggleUserStatus)
-router.delete('/users/:id',         deleteUser)
-router.patch('/users/:id/password', changeUserPassword)
-router.post('/users/:id/adjust',    adjustBalance)
+router.get('/users',                     listUsers)
+router.post('/users/create',             createUser)
+router.patch('/users/:id/status',        toggleUserStatus)
+router.delete('/users/:id',              deleteUser)
+router.patch('/users/:id/password',      changeUserPassword)
+router.post('/users/:id/adjust',         adjustBalance)
 router.post('/users/:id/transfer',       transferToDownline)
 router.post('/users/:id/credit-withdraw', creditWithdraw)
 router.get('/users/:id/credit-history',  creditHistory)
+
+// Promo banners
+router.get('/banners',          listBanners)
+router.post('/banners',         createBanner)
+router.patch('/banners/:id',    updateBanner)
+router.delete('/banners/:id',   deleteBanner)
 
 export default router

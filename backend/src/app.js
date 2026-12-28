@@ -12,6 +12,7 @@ import userRoutes     from './routes/user.routes.js'
 import depositRoutes  from './routes/deposit.routes.js'
 import withdrawRoutes from './routes/withdraw.routes.js'
 import adminRoutes    from './routes/admin.routes.js'
+import bannerRoutes   from './routes/banner.routes.js'
 import { errorHandler, notFound } from './middleware/error.middleware.js'
 import logger from './config/logger.js'
 
@@ -76,6 +77,7 @@ app.use('/api/users',    userRoutes)
 app.use('/api/deposit',  depositRoutes)
 app.use('/api/withdraw', withdrawRoutes)
 app.use('/api/admin',    adminRoutes)
+app.use('/api/banners',  bannerRoutes)
 
 // 404 & error handler
 app.use(notFound)
