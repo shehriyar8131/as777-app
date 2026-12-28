@@ -1,7 +1,13 @@
 import Banner from '../models/Banner.model.js'
 import ApiError from '../utils/apiError.js'
 import asyncHandler from '../utils/asyncHandler.js'
-import cloudinary from '../config/cloudinary.js'
+import cloudinaryDefault, { hasCloudinary } from '../config/cloudinary.js'
+
+const cloudinary = cloudinaryDefault
+
+// Convert memory buffer to base64 data-URI (fallback when no Cloudinary)
+const bufferToDataUri = (file) =>
+  `data:${file.mimetype};base64,${file.buffer.toString('base64')}`
 
 // GET /api/banners  — public
 export const listPublic = asyncHandler(async (req, res) => {
@@ -20,19 +26,42 @@ export const listAdmin = asyncHandler(async (req, res) => {
   res.json({ success: true, banners })
 })
 
-// POST /api/admin/banners  — multipart/form-data with file
-export const createBanner = asyncHandler(async (req, res) => {
-  // req.file is set by multer-cloudinary when a file is uploaded
-  const imageUrl   = req.file?.path || req.body.imageUrl
-  const publicId   = req.file?.filename || null
+// Resolve image URL from uploaded file
+const resolveImage = async (file, oldPublicId = null) => {
+  if (!file) return null
 
-  if (!imageUrl) throw new ApiError(400, 'Image is required')
+  if (hasCloudinary && file.path) {
+    // Cloudinary: file.path = secure_url, file.filename = public_id
+    return { imageUrl: file.path, publicId: file.filename }
+  }
+
+  // Memory fallback: upload buffer to Cloudinary manually or use data-URI
+  if (hasCloudinary && file.buffer) {
+    const result = await new Promise((resolve, reject) => {
+      cloudinary.uploader.upload_stream(
+        { folder: 'as777/banners', transformation: [{ width: 1200, height: 450, crop: 'fill', quality: 'auto' }] },
+        (err, res) => { if (err) reject(err); else resolve(res) }
+      ).end(file.buffer)
+    })
+    return { imageUrl: result.secure_url, publicId: result.public_id }
+  }
+
+  // No Cloudinary at all — store as base64 data-URI (dev only)
+  return { imageUrl: bufferToDataUri(file), publicId: null }
+}
+
+// POST /api/admin/banners
+export const createBanner = asyncHandler(async (req, res) => {
+  if (!req.file) throw new ApiError(400, 'Image is required')
+
+  const img = await resolveImage(req.file)
+  if (!img) throw new ApiError(400, 'Image upload failed')
 
   const banner = await Banner.create({
-    title:    req.body.title    || '',
-    imageUrl,
-    publicId,
-    link:     req.body.link     || '',
+    title:    req.body.title  || '',
+    imageUrl: img.imageUrl,
+    publicId: img.publicId,
+    link:     req.body.link   || '',
     order:    Number(req.body.order) || 0,
     isActive: req.body.isActive !== 'false',
   })
@@ -44,13 +73,13 @@ export const updateBanner = asyncHandler(async (req, res) => {
   const banner = await Banner.findById(req.params.id)
   if (!banner) throw new ApiError(404, 'Banner not found')
 
-  // If new file uploaded, delete old one from Cloudinary
   if (req.file) {
-    if (banner.publicId) {
+    // Delete old image from Cloudinary if exists
+    if (hasCloudinary && banner.publicId) {
       await cloudinary.uploader.destroy(banner.publicId).catch(() => {})
     }
-    banner.imageUrl = req.file.path
-    banner.publicId = req.file.filename
+    const img = await resolveImage(req.file)
+    if (img) { banner.imageUrl = img.imageUrl; banner.publicId = img.publicId }
   }
 
   if (req.body.title    !== undefined) banner.title    = req.body.title
@@ -66,11 +95,8 @@ export const updateBanner = asyncHandler(async (req, res) => {
 export const deleteBanner = asyncHandler(async (req, res) => {
   const banner = await Banner.findByIdAndDelete(req.params.id)
   if (!banner) throw new ApiError(404, 'Banner not found')
-
-  // Remove from Cloudinary
-  if (banner.publicId) {
+  if (hasCloudinary && banner.publicId) {
     await cloudinary.uploader.destroy(banner.publicId).catch(() => {})
   }
-
   res.json({ success: true, message: 'Banner deleted' })
 })
