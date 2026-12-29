@@ -1285,7 +1285,43 @@ body {
   transition: background 0.2s;
   flex-shrink: 0;
 }
-.pv2-task-go:hover { background: #2a2a2a; }
+.pv2-task-go:hover:not(:disabled) { background: #2a2a2a; }
+.pv2-task-go:disabled { opacity: 0.6; cursor: default; }
+
+/* Claimed state */
+.pv2-task-go--done {
+  background: #39ff1415;
+  border-color: #39ff1440;
+  color: #39ff14;
+  font-size: 16px;
+  padding: 6px 14px;
+}
+
+/* Pending — deposit not yet done */
+.pv2-task-go--pending {
+  background: #ffd70015;
+  border-color: #ffd70040;
+  color: #ffd700;
+  font-size: 11px;
+}
+
+/* Claimed row dim */
+.pv2-task-claimed { opacity: 0.7; }
+.pv2-task-icon-wrap {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: #39ff1415;
+  border: 1px solid #39ff1430;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.pv2-icon-done {
+  background: #39ff1430;
+  border-color: #39ff1460;
+}
 
 .pv2-mission-note {
   font-size: 11px;

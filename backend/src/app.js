@@ -14,6 +14,7 @@ import withdrawRoutes from './routes/withdraw.routes.js'
 import adminRoutes    from './routes/admin.routes.js'
 import bannerRoutes   from './routes/banner.routes.js'
 import bonusRoutes    from './routes/bonus.routes.js'
+import missionRoutes  from './routes/mission.routes.js'
 import { errorHandler, notFound } from './middleware/error.middleware.js'
 import logger from './config/logger.js'
 
@@ -118,6 +119,7 @@ app.use('/api/withdraw', withdrawRoutes)
 app.use('/api/admin',    adminRoutes)
 app.use('/api/banners',  bannerRoutes)
 app.use('/api/bonuses',  bonusRoutes)
+app.use('/api/missions', missionRoutes)
 
 /* ── 404 & error handler ── */
 app.use(notFound)

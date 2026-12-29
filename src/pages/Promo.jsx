@@ -204,33 +204,52 @@ function HistoryTab() {
 
 /* ── Mission Tab ── loads auto-bonus settings and shows real rewards */
 function MissionTab() {
-  const { token } = useAuth()
+  const { token, refreshBalance } = useAuth()
   const navigate  = useNavigate()
-  const [cfg,     setCfg]     = useState(null)
-  const [busy,    setBusy]    = useState(true)
+  const [missions, setMissions] = useState(null)
+  const [cfg,      setCfg]      = useState(null)
+  const [busy,     setBusy]     = useState(true)
   const [claiming, setClaiming] = useState(null)
 
-  useEffect(() => {
-    // Public endpoint — no auth needed
-    fetch(`${API}/api/site-settings`)
-      .then(r => r.json())
-      .then(d => { if (d.success) setCfg(d.settings) })
-      .catch(() => {})
-      .finally(() => setBusy(false))
-  }, [])
+  const load = async () => {
+    setBusy(true)
+    try {
+      // Public settings
+      const cfgRes = await fetch(`${API}/api/site-settings`)
+      const cfgD   = await cfgRes.json()
+      if (cfgD.success) setCfg(cfgD.settings)
 
-  // Claim via bonus endpoint (uses existing bonus claim or direct balance)
-  const goAction = (type) => {
-    if (!token) {
-      navigate('/User/Register')
-      return
-    }
-    if (type === 'signup') {
-      toast('Sign up bonus is credited automatically when you register!')
-      return
-    }
-    if (type === 'deposit') {
-      navigate('/User/Deposit')
+      // Mission status (requires auth)
+      if (token) {
+        const mRes = await fetch(`${API}/api/missions/status`, {
+          headers: { Authorization: `Bearer ${token}` },
+        })
+        const mD = await mRes.json()
+        if (mD.success) setMissions(mD.missions)
+      }
+    } catch {}
+    finally { setBusy(false) }
+  }
+
+  useEffect(() => { load() }, [token]) // eslint-disable-line
+
+  const claim = async (type) => {
+    if (!token) { navigate('/User/Register'); return }
+    setClaiming(type)
+    try {
+      const res  = await fetch(`${API}/api/missions/claim/${type}`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      })
+      const d = await res.json()
+      if (!d.success) throw new Error(d.message)
+      toast.success(d.message || 'Bonus claimed! 🎉')
+      await refreshBalance()
+      load()
+    } catch (err) {
+      toast.error(err.message || 'Failed')
+    } finally {
+      setClaiming(null)
     }
   }
 
@@ -240,25 +259,32 @@ function MissionTab() {
     </div>
   )
 
+  // Build task list from cfg + missions status
   const tasks = []
 
   if (cfg?.signupBonusEnabled) {
+    const m = missions?.signup
     tasks.push({
-      id:     'signup',
-      icon:   'bi-person-plus-fill',
-      title:  'Sign up an account',
-      reward: `PKR ${Number(cfg.signupBonusDisplay || 0).toLocaleString()}`,
-      type:   'signup',
+      id:      'signup',
+      icon:    'bi-person-plus-fill',
+      title:   'Sign up an account',
+      reward:  `PKR ${Number(cfg.signupBonusDisplay || 0).toLocaleString()}`,
+      claimed: m?.claimed ?? false,
+      canClaim: false,     // auto on register
+      isGuest: !token,
     })
   }
 
   if (cfg?.firstDepositBonusEnabled) {
+    const m = missions?.firstDeposit
     tasks.push({
-      id:     'deposit',
-      icon:   'bi-phone-fill',
-      title:  'Login to the APP (First deposit)',
-      reward: `PKR ${Number(cfg.firstDepositBonusDisplay || 0).toLocaleString()}`,
-      type:   'deposit',
+      id:      'firstDeposit',
+      icon:    'bi-phone-fill',
+      title:   'Login to the APP (First deposit)',
+      reward:  `PKR ${Number(cfg.firstDepositBonusDisplay || 0).toLocaleString()}`,
+      claimed:  m?.claimed  ?? false,
+      canClaim: m?.canClaim ?? false,
+      isGuest: !token,
     })
   }
 
@@ -271,10 +297,10 @@ function MissionTab() {
             <p className="pv2-empty-text">No missions available right now</p>
           </div>
         ) : tasks.map(m => (
-          <div key={m.id} className="pv2-task-row">
+          <div key={m.id} className={`pv2-task-row${m.claimed ? ' pv2-task-claimed' : ''}`}>
             <div className="pv2-task-left">
-              <div className="pv2-task-icon-wrap">
-                <i className={`bi ${m.icon} pv2-task-icon`}></i>
+              <div className={`pv2-task-icon-wrap${m.claimed ? ' pv2-icon-done' : ''}`}>
+                <i className={`bi ${m.claimed ? 'bi-check-lg' : m.icon} pv2-task-icon`}></i>
               </div>
               <div>
                 <div className="pv2-task-title">{m.title}</div>
@@ -282,22 +308,37 @@ function MissionTab() {
                   <span className="pv2-rs-badge">Rs</span>
                   {m.reward}
                 </div>
+                {m.claimed && (
+                  <div style={{ fontSize:11, color:'#39ff14', marginTop:3 }}>
+                    <i className="bi bi-check-circle-fill" style={{ marginRight:4 }}></i>Claimed ✓
+                  </div>
+                )}
               </div>
             </div>
-            <button
-              className="pv2-task-go"
-              disabled={claiming === m.id}
-              onClick={() => goAction(m.type)}
-            >
-              {claiming === m.id
-                ? <i className="bi bi-arrow-repeat adm-spin"></i>
-                : 'Go'}
-            </button>
+
+            {m.claimed ? (
+              <button className="pv2-task-go pv2-task-go--done" disabled>✓</button>
+            ) : m.isGuest ? (
+              <button className="pv2-task-go" onClick={() => navigate('/User/Register')}>
+                Go
+              </button>
+            ) : m.canClaim ? (
+              <button className="pv2-task-go" disabled={claiming === m.id}
+                onClick={() => claim(m.id)}>
+                {claiming === m.id
+                  ? <i className="bi bi-arrow-repeat adm-spin"></i>
+                  : 'Claim'}
+              </button>
+            ) : (
+              <button className="pv2-task-go pv2-task-go--pending" disabled>
+                Pending
+              </button>
+            )}
           </div>
         ))}
       </div>
       <p className="pv2-mission-note">
-        Bonuses are credited automatically. Sign up bonus on registration, first deposit bonus when your first deposit is approved.
+        Sign up bonus is auto-credited on registration. First deposit bonus becomes claimable after your first deposit is approved.
       </p>
     </div>
   )
