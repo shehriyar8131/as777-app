@@ -1199,6 +1199,9 @@ input.adm-input:not(.adm-field .adm-input):focus { border-color: #39ff14; outlin
   border-radius: 20px;
   width: 100%;
   max-width: 440px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
   box-shadow: 0 20px 60px #000000cc, 0 0 40px #39ff1415;
   animation: modalSlideIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -1245,13 +1248,19 @@ input.adm-input:not(.adm-field .adm-input):focus { border-color: #39ff14; outlin
 }
 .users-modal-close:hover { background: #ff6b6b18; color: #ff6b6b; }
 
-.users-modal-body { padding: 20px 22px; }
+.users-modal-body {
+  padding: 20px 22px;
+  overflow-y: auto;
+  flex: 1;
+}
 .users-modal-footer {
   display: flex;
   gap: 10px;
   padding: 14px 22px;
   border-top: 1px solid #39ff1415;
   justify-content: flex-end;
+  flex-shrink: 0;
+  background: #0d0d0d;
 }
 
 .users-field-label {
@@ -1576,3 +1585,47 @@ input.adm-input:not(.adm-field .adm-input):focus { border-color: #39ff14; outlin
   background: #111;
 }
 .pb-actions .um-btn { flex: 1; }
+
+/* ── Upload zone ── */
+.pb-upload-zone {
+  border: 2px dashed #39ff1440;
+  border-radius: 10px;
+  overflow: hidden;
+  transition: border-color 0.2s;
+  background: #111;
+  cursor: pointer;
+}
+.pb-upload-zone:hover { border-color: #39ff14; }
+.pb-upload-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 24px 16px;
+  color: #555;
+  font-size: 13px;
+}
+.pb-upload-placeholder i { font-size: 28px; color: #39ff1460; }
+.pb-upload-preview {
+  width: 100%;
+  max-height: 140px;
+  object-fit: contain;
+  display: block;
+  background: #0a0a0a;
+}
+.pb-upload-overlay {
+  position: absolute;
+  inset: 0;
+  background: #00000080;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.pb-upload-zone:hover .pb-upload-overlay { opacity: 1; }

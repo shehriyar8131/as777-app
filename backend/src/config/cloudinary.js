@@ -29,7 +29,8 @@ export const getUploadBanner = async () => {
       params: {
         folder:          'as777/banners',
         allowed_formats: ['jpg', 'jpeg', 'png', 'webp', 'gif'],
-        transformation:  [{ width: 1200, height: 450, crop: 'fill', quality: 'auto' }],
+        // Keep original aspect ratio, only limit max width to 1400px
+        transformation:  [{ width: 1400, crop: 'limit', quality: 'auto:good' }],
       },
     })
     _uploadBanner = multer({ storage, limits: { fileSize: 5 * 1024 * 1024 } })

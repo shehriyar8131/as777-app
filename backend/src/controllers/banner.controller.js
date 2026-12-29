@@ -39,7 +39,7 @@ const resolveImage = async (file, oldPublicId = null) => {
   if (hasCloudinary && file.buffer) {
     const result = await new Promise((resolve, reject) => {
       cloudinary.uploader.upload_stream(
-        { folder: 'as777/banners', transformation: [{ width: 1200, height: 450, crop: 'fill', quality: 'auto' }] },
+        { folder: 'as777/banners', transformation: [{ width: 1400, crop: 'limit', quality: 'auto:good' }] },
         (err, res) => { if (err) reject(err); else resolve(res) }
       ).end(file.buffer)
     })
