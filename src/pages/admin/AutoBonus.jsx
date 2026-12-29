@@ -4,9 +4,9 @@ import toast from 'react-hot-toast'
 
 export default function AutoBonus() {
   const { authFetch } = useOutletContext()
-  const [cfg,     setCfg]     = useState(null)
-  const [busy,    setBusy]    = useState(true)
-  const [saving,  setSaving]  = useState(false)
+  const [cfg,    setCfg]    = useState(null)
+  const [busy,   setBusy]   = useState(true)
+  const [saving, setSaving] = useState(false)
 
   useEffect(() => {
     authFetch('/api/admin/settings')
@@ -32,6 +32,9 @@ export default function AutoBonus() {
     } catch (err) { toast.error(err.message || 'Failed') }
     finally { setSaving(false) }
   }
+
+  /* helper: preview of what user will see on Mission tab */
+  const preview = (display, actual) => `Shown to user: PKR ${Number(display||0).toLocaleString()}  |  Actually credited: PKR ${Number(actual||0).toLocaleString()}`
 
   return (
     <div className="users-root">
@@ -76,26 +79,38 @@ export default function AutoBonus() {
             </div>
 
             {cfg.signupBonusEnabled && (
-              <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:12, marginTop:14 }}>
-                <div>
-                  <div className="users-field-label">Min Amount (PKR)</div>
-                  <div className="adm-field">
-                    <i className="bi bi-currency-rupee adm-field-icon" style={{ color:'#39ff14' }}></i>
-                    <input className="adm-input" type="number" min="0" placeholder="20"
-                      value={cfg.signupBonusMin}
-                      onChange={e => setC('signupBonusMin', Number(e.target.value))} />
+              <>
+                <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:12, marginTop:14 }}>
+                  <div>
+                    <div className="users-field-label">
+                      Show Amount (PKR)
+                      <span style={{ color:'#555', textTransform:'none', marginLeft:4, fontSize:10 }}>shown on Mission tab</span>
+                    </div>
+                    <div className="adm-field">
+                      <i className="bi bi-eye adm-field-icon" style={{ color:'#5bc8f5' }}></i>
+                      <input className="adm-input" type="number" min="0" placeholder="e.g. 999"
+                        value={cfg.signupBonusDisplay}
+                        onChange={e => setC('signupBonusDisplay', Number(e.target.value))} />
+                    </div>
+                  </div>
+                  <div>
+                    <div className="users-field-label">
+                      Actual Bonus (PKR)
+                      <span style={{ color:'#ff6b6b', textTransform:'none', marginLeft:4, fontSize:10 }}>credited to user</span>
+                    </div>
+                    <div className="adm-field">
+                      <i className="bi bi-currency-rupee adm-field-icon" style={{ color:'#39ff14' }}></i>
+                      <input className="adm-input" type="number" min="0" placeholder="e.g. 20"
+                        value={cfg.signupBonusAmount}
+                        onChange={e => setC('signupBonusAmount', Number(e.target.value))} />
+                    </div>
                   </div>
                 </div>
-                <div>
-                  <div className="users-field-label">Max Amount (PKR)</div>
-                  <div className="adm-field">
-                    <i className="bi bi-currency-rupee adm-field-icon" style={{ color:'#39ff14' }}></i>
-                    <input className="adm-input" type="number" min="0" placeholder="999"
-                      value={cfg.signupBonusMax}
-                      onChange={e => setC('signupBonusMax', Number(e.target.value))} />
-                  </div>
+                <div style={{ fontSize:11, color:'#666', marginTop:6, padding:'8px 10px', background:'#111', borderRadius:8 }}>
+                  <i className="bi bi-info-circle" style={{ color:'#5bc8f5', marginRight:5 }}></i>
+                  {preview(cfg.signupBonusDisplay, cfg.signupBonusAmount)}
                 </div>
-              </div>
+              </>
             )}
           </div>
 
@@ -128,26 +143,38 @@ export default function AutoBonus() {
             </div>
 
             {cfg.firstDepositBonusEnabled && (
-              <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:12, marginTop:14 }}>
-                <div>
-                  <div className="users-field-label">Min Amount (PKR)</div>
-                  <div className="adm-field">
-                    <i className="bi bi-currency-rupee adm-field-icon" style={{ color:'#ffd700' }}></i>
-                    <input className="adm-input" type="number" min="0" placeholder="100"
-                      value={cfg.firstDepositBonusMin}
-                      onChange={e => setC('firstDepositBonusMin', Number(e.target.value))} />
+              <>
+                <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:12, marginTop:14 }}>
+                  <div>
+                    <div className="users-field-label">
+                      Show Amount (PKR)
+                      <span style={{ color:'#555', textTransform:'none', marginLeft:4, fontSize:10 }}>shown on Mission tab</span>
+                    </div>
+                    <div className="adm-field">
+                      <i className="bi bi-eye adm-field-icon" style={{ color:'#5bc8f5' }}></i>
+                      <input className="adm-input" type="number" min="0" placeholder="e.g. 999"
+                        value={cfg.firstDepositBonusDisplay}
+                        onChange={e => setC('firstDepositBonusDisplay', Number(e.target.value))} />
+                    </div>
+                  </div>
+                  <div>
+                    <div className="users-field-label">
+                      Actual Bonus (PKR)
+                      <span style={{ color:'#ff6b6b', textTransform:'none', marginLeft:4, fontSize:10 }}>credited to user</span>
+                    </div>
+                    <div className="adm-field">
+                      <i className="bi bi-currency-rupee adm-field-icon" style={{ color:'#ffd700' }}></i>
+                      <input className="adm-input" type="number" min="0" placeholder="e.g. 100"
+                        value={cfg.firstDepositBonusAmount}
+                        onChange={e => setC('firstDepositBonusAmount', Number(e.target.value))} />
+                    </div>
                   </div>
                 </div>
-                <div>
-                  <div className="users-field-label">Max Amount (PKR)</div>
-                  <div className="adm-field">
-                    <i className="bi bi-currency-rupee adm-field-icon" style={{ color:'#ffd700' }}></i>
-                    <input className="adm-input" type="number" min="0" placeholder="999"
-                      value={cfg.firstDepositBonusMax}
-                      onChange={e => setC('firstDepositBonusMax', Number(e.target.value))} />
-                  </div>
+                <div style={{ fontSize:11, color:'#666', marginTop:6, padding:'8px 10px', background:'#111', borderRadius:8 }}>
+                  <i className="bi bi-info-circle" style={{ color:'#ffd700', marginRight:5 }}></i>
+                  {preview(cfg.firstDepositBonusDisplay, cfg.firstDepositBonusAmount)}
                 </div>
-              </div>
+              </>
             )}
           </div>
 

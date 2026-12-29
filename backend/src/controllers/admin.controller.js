@@ -35,15 +35,15 @@ export const approveDeposit = asyncHandler(async (req, res) => {
   tx.balanceAfter = balance
   await tx.save()
 
-  // First deposit bonus — give only if this is user's first approved deposit
+  // First deposit bonus
   try {
     const cfg = await SiteSettings.getSingleton()
-    if (cfg.firstDepositBonusEnabled && cfg.firstDepositBonusMax > 0) {
+    if (cfg.firstDepositBonusEnabled && cfg.firstDepositBonusAmount > 0) {
       const prevDeposits = await Transaction.countDocuments({
         user: tx.user, type: 'deposit', status: 'approved', _id: { $ne: tx._id },
       })
       if (prevDeposits === 0) {
-        const amount = randBonus(cfg.firstDepositBonusMin, cfg.firstDepositBonusMax)
+        const amount = cfg.firstDepositBonusAmount
         await creditBalance(tx.user, amount)
         await Transaction.create({
           user: tx.user, type: 'bonus', method: 'admin',

@@ -12,8 +12,8 @@ export const updateSettings = asyncHandler(async (req, res) => {
   const settings = await SiteSettings.getSingleton()
 
   const fields = [
-    'signupBonusEnabled', 'signupBonusMin', 'signupBonusMax',
-    'firstDepositBonusEnabled', 'firstDepositBonusMin', 'firstDepositBonusMax',
+    'signupBonusEnabled',  'signupBonusDisplay',  'signupBonusAmount',
+    'firstDepositBonusEnabled', 'firstDepositBonusDisplay', 'firstDepositBonusAmount',
   ]
 
   fields.forEach(f => {

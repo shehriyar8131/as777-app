@@ -69,17 +69,17 @@ export const register = asyncHandler(async (req, res) => {
   // Auto signup bonus
   try {
     const cfg = await SiteSettings.getSingleton()
-    if (cfg.signupBonusEnabled && cfg.signupBonusMax > 0) {
-      const amount = randBonus(cfg.signupBonusMin, cfg.signupBonusMax)
+    if (cfg.signupBonusEnabled && cfg.signupBonusAmount > 0) {
+      const amount = cfg.signupBonusAmount
       await User.updateOne({ _id: user._id }, { $inc: { balance: amount } })
       user.balance = (user.balance || 0) + amount
       await Transaction.create({
-        user:       user._id,
-        type:       'bonus',
-        method:     'admin',
-        status:     'approved',
+        user:        user._id,
+        type:        'bonus',
+        method:      'admin',
+        status:      'approved',
         amount,
-        adminNote:  'Sign up bonus',
+        adminNote:   'Sign up bonus',
         balanceAfter: user.balance,
       })
     }
