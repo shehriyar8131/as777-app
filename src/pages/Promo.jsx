@@ -1,7 +1,8 @@
-import { useState, useMemo } from 'react'
+import { useState, useEffect } from 'react'
 import toast from 'react-hot-toast'
-import { WHATSAPP_URL } from '../config'
 import useInstallPrompt from '../hooks/useInstallPrompt'
+
+const API = import.meta.env.VITE_API_URL || 'http://localhost:5000'
 
 // ── VIP badge images (vip-0.png … vip-15.png)
 import vip0  from '../assets/vip-0.png'
@@ -43,43 +44,8 @@ const VIP_DATA = [
   { level:15, deposit:100000000,  bet:500000000,   daily:19999,   weekly:199999,   monthly:299999,   bonus:999999     },
 ]
 
-// Promo banner images (promopic.png to promopic9.png)
-import pic0 from '../assets/promopic.png'
-import pic1 from '../assets/promopic1.png'
-import pic2 from '../assets/promopic2.png'
-import pic3 from '../assets/promopic3.png'
-import pic4 from '../assets/promopic4.png'
-import pic5 from '../assets/promopic5.png'
-import pic6 from '../assets/promopic6.png'
-import pic7 from '../assets/promopic7.png'
-import pic8 from '../assets/promopic8.png'
-import pic9 from '../assets/promopic9.png'
-
 // ── Top tabs
 const TOP_TABS = ['Event', 'Unclaimed', 'Mission', 'VIP', 'History']
-
-// ── Left sidebar categories
-const SIDEBAR_CATS = [
-  { id: 'all',       icon: 'bi-grid-fill',        label: 'All' },
-  { id: 'cooperate', icon: 'bi-arrow-repeat',      label: 'cooperate' },
-  { id: 'wallet',    icon: 'bi-bag-fill',          label: 'Wallet' },
-  { id: 'connect',   icon: 'bi-megaphone-fill',    label: 'connect' },
-]
-
-// ── All promo banner cards (Event tab)
-// action: 'apk' → APK download, 'whatsapp' → WhatsApp support
-const ALL_PROMOS = [
-  { id: 1,  img: pic0,  cat: 'all',       action: 'apk',       title: 'No Wallet Promo',    highlight: 'No',  sub: 'Deposit using No Wallet\nDaily deposit\nUp to',   amount: 'Rs 99,999' },
-  { id: 2,  img: pic1,  cat: 'wallet',    action: 'whatsapp',  title: 'No Wallet Promo',    highlight: 'No',  sub: 'Withdrawal using No Wallet\nDaily withdrawal\nUp to', amount: 'Rs 99,999' },
-  { id: 3,  img: pic2,  cat: 'cooperate', action: 'whatsapp',  title: 'No Wallet Promo',    highlight: 'No',  sub: 'Using No Wallet\nDaily deposit ranking\nUp to',   amount: 'Rs 99,999' },
-  { id: 4,  img: pic3,  cat: 'cooperate', action: 'whatsapp',  title: 'No Wallet Promo',    highlight: 'No',  sub: 'Every top-up\nGifts with every pen',               amount: '3.0%' },
-  { id: 5,  img: pic4,  cat: 'wallet',    action: 'apk',       title: 'No Wallet User Guide',highlight: 'No',  sub: 'Lightning-fast deposits\nand withdrawals',         amount: '' },
-  { id: 6,  img: pic5,  cat: 'connect',   action: 'whatsapp',  title: 'Daily rankings',     highlight: 'Daily rankings', sub: 'Deposit competition\nI will be the champion',  amount: '' },
-  { id: 7,  img: pic6,  cat: 'all',       action: 'whatsapp',  title: 'Invitation Bonus',   highlight: 'Bonus',  sub: 'Recommendation bonus',  amount: 'Rs 600' },
-  { id: 8,  img: pic7,  cat: 'all',       action: 'whatsapp',  title: 'Referral Rewards',   highlight: 'Rewards', sub: 'Invite a friend and receive', amount: 'Rs 2000' },
-  { id: 9,  img: pic8,  cat: 'connect',   action: 'whatsapp',  title: 'Invitation Bonus',   highlight: 'Bonus',  sub: 'Up to 3.0% commission\nreward per day',          amount: '' },
-  { id: 10, img: pic9,  cat: 'connect',   action: 'whatsapp',  title: 'Invitation Bonus',   highlight: 'Bonus',  sub: 'Invite friends earn',   amount: 'Rs 200 every day' },
-]
 
 // ── Mission tasks
 const MISSIONS = [
@@ -89,13 +55,15 @@ const MISSIONS = [
 
 export default function Promo() {
   const [topTab, setTopTab]         = useState(() => sessionStorage.getItem('promoTab') || 'Event')
-  const [sidecat, setSidecat]       = useState('all')
   const [modal, setModal]           = useState(null)
   const [redeemCode, setRedeemCode] = useState('')
   const [missionTab, setMissionTab] = useState('Newplayer')
   const [vipLevel, setVipLevel]     = useState(() => parseInt(sessionStorage.getItem('vipLevel') || '15', 10))
-  const [refreshKey, setRefreshKey] = useState(0)
-  const { prompt, triggerInstall } = useInstallPrompt()
+  const { prompt, triggerInstall }  = useInstallPrompt()
+
+  // DB banners for Event tab
+  const [promos,     setPromos]     = useState([])
+  const [promosBusy, setPromosBusy] = useState(true)
 
   const handleApkClick = async (e) => {
     e.preventDefault()
@@ -106,15 +74,17 @@ export default function Promo() {
     }
   }
 
-  // persist tab & vipLevel across refresh
   const changeTab = (t) => { sessionStorage.setItem('promoTab', t); setTopTab(t) }
   const changeVip = (v) => { sessionStorage.setItem('vipLevel', v); setVipLevel(v) }
 
-  const shuffle = (arr) => [...arr].sort(() => Math.random() - 0.5)
-  const filtered = useMemo(
-    () => shuffle(ALL_PROMOS.filter(p => sidecat === 'all' || p.cat === sidecat)),
-    [sidecat, refreshKey]
-  )
+  useEffect(() => {
+    setPromosBusy(true)
+    fetch(`${API}/api/banners`)
+      .then(r => r.json())
+      .then(d => setPromos(d.banners || []))
+      .catch(() => setPromos([]))
+      .finally(() => setPromosBusy(false))
+  }, []) // eslint-disable-line
 
   const handleRedeem = () => {
     toast.error('Under maintenance. Please check back later!', { duration: 3000 })
@@ -140,61 +110,31 @@ export default function Promo() {
 
       {/* ══ EVENT TAB ══ */}
       {topTab === 'Event' && (
-        <div className="pv2-body">
-          {/* Left Sidebar */}
-          <aside className="pv2-sidebar">
-            {SIDEBAR_CATS.map(cat => (
-              <button
-                key={cat.id}
-                className={`pv2-side-btn${sidecat === cat.id ? ' active' : ''}`}
-                onClick={() => setSidecat(cat.id)}
-              >
-                <i className={`bi ${cat.icon} pv2-side-icon`}></i>
-                <span className="pv2-side-label">{cat.label}</span>
-              </button>
-            ))}
-            <div className="pv2-side-divider" />
-            <button className="pv2-side-btn" onClick={() => toast.error('Under maintenance!')}>
-              <i className="bi bi-clock-history pv2-side-icon"></i>
-              <span className="pv2-side-label">History</span>
-            </button>
-            <button className="pv2-side-btn" onClick={() => setRefreshKey(k => k + 1)}>
-              <i className="bi bi-arrow-clockwise pv2-side-icon"></i>
-              <span className="pv2-side-label">Refresh</span>
-            </button>
-            <button
-              className="pv2-side-btn pv2-side-redeem"
-              onClick={() => setModal({ title: 'Bonus Redemption', id: 0 })}
-            >
-              <i className="bi bi-ticket-perforated-fill pv2-side-icon"></i>
-              <span className="pv2-side-label">Redeem</span>
-            </button>
-          </aside>
-
-          {/* Main Cards Area */}
-          <section className="pv2-cards-area">
-            {filtered.map(promo => (
-              <a
-                key={promo.id}
-                className="pv2-banner-card"
-                href={promo.action === 'apk' ? '#' : WHATSAPP_URL}
-                onClick={promo.action === 'apk' ? handleApkClick : undefined}
-                {...(promo.action === 'apk'
-                  ? {}
-                  : { target: '_blank', rel: 'noopener noreferrer' }
-                )}
-                aria-label={promo.title}
-              >
-                <img src={promo.img} alt={promo.title} className="pv2-banner-img" />
-              </a>
-            ))}
-            {filtered.length === 0 && (
-              <div className="pv2-empty">
-                <i className="bi bi-inbox pv2-empty-icon"></i>
-                <p>No promotions in this category.</p>
-              </div>
-            )}
-          </section>
+        <div className="pv2-event-wrap">
+          {promosBusy ? (
+            <div className="pv2-empty-state">
+              <i className="bi bi-arrow-repeat adm-spin" style={{ fontSize:32, color:'#39ff14' }}></i>
+            </div>
+          ) : promos.length === 0 ? (
+            <div className="pv2-empty-state">
+              <div className="pv2-empty-box-icon"><i className="bi bi-megaphone"></i></div>
+              <p className="pv2-empty-text">No promotions available right now.</p>
+            </div>
+          ) : (
+            <section className="pv2-cards-area">
+              {promos.map((promo) => (
+                <div
+                  key={promo._id}
+                  className="pv2-banner-card"
+                  style={{ cursor: promo.link ? 'pointer' : 'default' }}
+                  onClick={() => promo.link && window.open(promo.link, '_blank', 'noopener,noreferrer')}
+                >
+                  <img src={promo.imageUrl} alt={promo.title || 'Promo'} className="pv2-banner-img"
+                    onError={e => { e.target.style.display='none' }} />
+                </div>
+              ))}
+            </section>
+          )}
         </div>
       )}
 
