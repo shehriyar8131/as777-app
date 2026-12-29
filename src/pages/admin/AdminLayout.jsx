@@ -92,6 +92,7 @@ export default function AdminLayout() {
     { to: '/x7k9-panel/users',     icon: 'bi-people-fill',   label: 'User Management' },
     { to: '/x7k9-panel/banners',   icon: 'bi-images',        label: 'Promo Banners'   },
     { to: '/x7k9-panel/bonuses',   icon: 'bi-gift-fill',     label: 'Bonuses'         },
+    { to: '/x7k9-panel/settings',  icon: 'bi-gear-fill',     label: 'Settings'        },
   ]
 
   const SidebarContent = () => (

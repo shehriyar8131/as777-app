@@ -2,6 +2,12 @@ import User from '../models/User.model.js'
 import ApiError from '../utils/apiError.js'
 import asyncHandler from '../utils/asyncHandler.js'
 import { signToken } from '../utils/jwt.js'
+import SiteSettings from '../models/SiteSettings.model.js'
+import Transaction from '../models/Transaction.model.js'
+
+// Random amount between min and max (inclusive)
+const randBonus = (min, max) =>
+  Math.floor(Math.random() * (max - min + 1)) + min
 
 const cookieOptions = () => ({
   httpOnly: true,
@@ -59,6 +65,25 @@ export const register = asyncHandler(async (req, res) => {
   if (referredBy) {
     await User.updateOne({ _id: referredBy }, { $inc: { referralCount: 1 } })
   }
+
+  // Auto signup bonus
+  try {
+    const cfg = await SiteSettings.getSingleton()
+    if (cfg.signupBonusEnabled && cfg.signupBonusMax > 0) {
+      const amount = randBonus(cfg.signupBonusMin, cfg.signupBonusMax)
+      await User.updateOne({ _id: user._id }, { $inc: { balance: amount } })
+      user.balance = (user.balance || 0) + amount
+      await Transaction.create({
+        user:       user._id,
+        type:       'bonus',
+        method:     'admin',
+        status:     'approved',
+        amount,
+        adminNote:  'Sign up bonus',
+        balanceAfter: user.balance,
+      })
+    }
+  } catch { /* non-fatal */ }
 
   sendTokenResponse(res, user, 201)
 })

@@ -27,6 +27,10 @@ import {
   updateBonus,
   deleteBonus,
 } from '../controllers/bonus.controller.js'
+import {
+  getSettings,
+  updateSettings,
+} from '../controllers/settings.controller.js'
 import { uploadBannerMiddleware } from '../config/cloudinary.js'
 import { protect, adminOnly } from '../middleware/auth.middleware.js'
 
@@ -61,5 +65,9 @@ router.get('/bonuses',          listBonuses)
 router.post('/bonuses',         createBonus)
 router.patch('/bonuses/:id',    updateBonus)
 router.delete('/bonuses/:id',   deleteBonus)
+
+// Site settings
+router.get('/settings',         getSettings)
+router.patch('/settings',       updateSettings)
 
 export default router

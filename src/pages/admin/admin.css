@@ -1629,3 +1629,13 @@ input.adm-input:not(.adm-field .adm-input):focus { border-color: #39ff14; outlin
   transition: opacity 0.2s;
 }
 .pb-upload-zone:hover .pb-upload-overlay { opacity: 1; }
+
+/* ── Settings bonus section ── */
+.settings-bonus-section { padding: 4px 0; }
+.settings-bonus-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}

@@ -2,9 +2,12 @@ import mongoose from 'mongoose'
 import User from '../models/User.model.js'
 import Transaction from '../models/Transaction.model.js'
 import CreditTransaction from '../models/CreditTransaction.model.js'
+import SiteSettings from '../models/SiteSettings.model.js'
 import ApiError from '../utils/apiError.js'
 import asyncHandler from '../utils/asyncHandler.js'
 import { debitBalance, creditBalance } from '../services/wallet.service.js'
+
+const randBonus = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min
 
 // ─────────────────────────────────────────────────────────
 // PENDING TRANSACTIONS
@@ -31,6 +34,26 @@ export const approveDeposit = asyncHandler(async (req, res) => {
   const balance = await creditBalance(tx.user, tx.amount)
   tx.balanceAfter = balance
   await tx.save()
+
+  // First deposit bonus — give only if this is user's first approved deposit
+  try {
+    const cfg = await SiteSettings.getSingleton()
+    if (cfg.firstDepositBonusEnabled && cfg.firstDepositBonusMax > 0) {
+      const prevDeposits = await Transaction.countDocuments({
+        user: tx.user, type: 'deposit', status: 'approved', _id: { $ne: tx._id },
+      })
+      if (prevDeposits === 0) {
+        const amount = randBonus(cfg.firstDepositBonusMin, cfg.firstDepositBonusMax)
+        await creditBalance(tx.user, amount)
+        await Transaction.create({
+          user: tx.user, type: 'bonus', method: 'admin',
+          status: 'approved', amount,
+          adminNote: 'First deposit bonus',
+        })
+      }
+    }
+  } catch { /* non-fatal */ }
+
   res.json({ success: true, message: 'Deposit approved', transaction: tx })
 })
 
