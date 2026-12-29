@@ -866,8 +866,16 @@ body {
   width: 100%;
   height: auto;
   display: block;
-  aspect-ratio: 1870 / 841;
-  object-fit: cover;
+  object-fit: contain;
+}
+
+/* event wrap — no sidebar, full width cards */
+.pv2-event-wrap {
+  flex: 1;
+  overflow-y: auto;
+}
+.pv2-event-wrap .pv2-cards-area {
+  padding: 10px 10px 24px;
 }
 
 /* ── Empty states ── */
