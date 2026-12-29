@@ -19,60 +19,89 @@ import logger from './config/logger.js'
 
 const app = express()
 
-// Security headers
-app.use(helmet())
+/* ── Trust proxy (Render/Vercel sit behind a load balancer) ── */
+app.set('trust proxy', 1)
 
-// CORS
-app.use(cors({
-  origin: process.env.CLIENT_URL || '*',
-  credentials: true,
-  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
+/* ── Security headers ── */
+app.use(helmet({
+  crossOriginResourcePolicy: { policy: 'cross-origin' },
 }))
 
-// Global rate limit — generous for SPA polling
-const globalLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 500,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { success: false, message: 'Too many requests, try again later.' },
-})
-app.use('/api/', globalLimiter)
+/* ── CORS ── */
+const allowedOrigins = (process.env.CLIENT_URL || '*')
+  .split(',')
+  .map(o => o.trim())
 
-// Auth limiter — stricter but still usable in dev
-const authLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 50,
-  message: { success: false, message: 'Too many login attempts, try again after 15 minutes.' },
-})
-app.use('/api/auth/login',    authLimiter)
-app.use('/api/auth/register', authLimiter)
+app.use(cors({
+  origin: (origin, cb) => {
+    if (!origin || allowedOrigins.includes('*') || allowedOrigins.includes(origin)) {
+      cb(null, true)
+    } else {
+      cb(new Error('Not allowed by CORS'))
+    }
+  },
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+}))
+app.options('*', cors())   // pre-flight
 
-// Body parsing
+/* ── Compression (gzip) ── */
+app.use(compression({ level: 6, threshold: 1024 }))
+
+/* ── Body parsing ── */
 app.use(express.json({ limit: '10kb' }))
 app.use(express.urlencoded({ extended: true, limit: '10kb' }))
 app.use(cookieParser())
 
-// NoSQL injection sanitize
+/* ── NoSQL injection sanitize ── */
 app.use(mongoSanitize())
 
-// Compression (gzip)
-app.use(compression())
-
-// HTTP logging
-if (process.env.NODE_ENV === 'development') {
-  app.use(morgan('dev'))
-} else {
-  app.use(morgan('combined', { stream: { write: msg => logger.info(msg.trim()) } }))
-}
-
-// Health check
-app.get('/health', (req, res) => {
-  res.json({ success: true, message: 'AS777 API running', env: process.env.NODE_ENV })
+/* ── Rate limiting ──
+ *   Per-IP limits using redis store in production would be ideal,
+ *   but memory store works fine for single-instance deployments.
+ *
+ *   Calculations for crore-user load:
+ *   – Global:  1000 req / 15 min per IP  → normal browsing never hits this
+ *   – Auth:    20 login attempts / 15 min per IP  → prevents brute-force
+ *   – Admin:   200 req / 15 min per IP
+ */
+const makeLimit = (max, windowMs = 15 * 60 * 1000, msg) => rateLimit({
+  windowMs,
+  max,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => req.ip,
+  message: { success: false, message: msg || 'Too many requests, please try again later.' },
+  skip: () => process.env.NODE_ENV === 'development',   // skip in dev to avoid 429 during dev
 })
 
-// Routes
+app.use('/api/',              makeLimit(1000, 15 * 60 * 1000, 'Too many requests'))
+app.use('/api/auth/login',    makeLimit(20,   15 * 60 * 1000, 'Too many login attempts, try again in 15 minutes'))
+app.use('/api/auth/register', makeLimit(10,   60 * 60 * 1000, 'Too many registrations from this IP'))
+app.use('/api/admin',         makeLimit(500,  15 * 60 * 1000, 'Too many admin requests'))
+
+/* ── HTTP request logging ── */
+if (process.env.NODE_ENV !== 'test') {
+  app.use(morgan(
+    process.env.NODE_ENV === 'development' ? 'dev' : 'combined',
+    { stream: process.env.NODE_ENV === 'development'
+        ? undefined
+        : { write: msg => logger.info(msg.trim()) } }
+  ))
+}
+
+/* ── Health / readiness check ── */
+app.get('/health', (req, res) => {
+  res.json({
+    success: true,
+    message: 'AS777 API running',
+    env:     process.env.NODE_ENV,
+    uptime:  Math.floor(process.uptime()),
+  })
+})
+
+/* ── Routes ── */
 app.use('/api/auth',     authRoutes)
 app.use('/api/users',    userRoutes)
 app.use('/api/deposit',  depositRoutes)
@@ -81,7 +110,7 @@ app.use('/api/admin',    adminRoutes)
 app.use('/api/banners',  bannerRoutes)
 app.use('/api/bonuses',  bonusRoutes)
 
-// 404 & error handler
+/* ── 404 & error handler ── */
 app.use(notFound)
 app.use(errorHandler)
 

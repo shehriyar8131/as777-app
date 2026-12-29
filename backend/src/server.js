@@ -9,23 +9,50 @@ const PORT = process.env.PORT || 5000
 
 const server = http.createServer(app)
 
+/* ── Keep-alive for high concurrency ── */
+server.keepAliveTimeout    = 65000   // > load balancer idle timeout (usually 60s)
+server.headersTimeout      = 66000   // must be > keepAliveTimeout
+server.maxConnections      = 10000   // max simultaneous connections
+server.timeout             = 30000   // request timeout
+
 initSocket(server)
 
-connectDB().then(() => {
-  server.listen(PORT, () => {
-    logger.info(`🚀 AS777 Server running on port ${PORT} [${process.env.NODE_ENV}]`)
+/* ── Boot sequence ── */
+connectDB()
+  .then(() => {
+    server.listen(PORT, () => {
+      logger.info(`🚀 AS777 Server on port ${PORT} [${process.env.NODE_ENV}]`)
+    })
   })
-}).catch(err => {
-  logger.error('DB connection failed:', err)
-  process.exit(1)
+  .catch(err => {
+    logger.error('DB connection failed — exiting:', err.message)
+    process.exit(1)
+  })
+
+/* ── Graceful shutdown (SIGTERM from Render/Docker) ── */
+const shutdown = (signal) => {
+  logger.info(`${signal} received — shutting down gracefully`)
+  server.close(() => {
+    logger.info('HTTP server closed')
+    process.exit(0)
+  })
+  // Force exit after 10s if connections won't close
+  setTimeout(() => {
+    logger.error('Forced exit after timeout')
+    process.exit(1)
+  }, 10000)
+}
+process.on('SIGTERM', () => shutdown('SIGTERM'))
+process.on('SIGINT',  () => shutdown('SIGINT'))
+
+/* ── Catch unhandled errors — log but DON'T crash ── */
+process.on('unhandledRejection', (reason) => {
+  logger.error('Unhandled Rejection:', reason)
+  // Do NOT exit — let the request fail gracefully via error handler
 })
 
-process.on('SIGTERM', () => {
-  logger.info('SIGTERM received — shutting down gracefully')
-  server.close(() => process.exit(0))
-})
-
-process.on('unhandledRejection', (err) => {
-  logger.error('Unhandled Rejection:', err)
-  server.close(() => process.exit(1))
+process.on('uncaughtException', (err) => {
+  logger.error('Uncaught Exception:', err.message)
+  // For uncaught sync errors, restart is safer
+  shutdown('uncaughtException')
 })

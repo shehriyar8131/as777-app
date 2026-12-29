@@ -7,8 +7,11 @@ export const notFound = (req, res, next) => {
 
 // eslint-disable-next-line no-unused-vars
 export const errorHandler = (err, req, res, next) => {
+  // If response already started, delegate to Express default
+  if (res.headersSent) return next(err)
+
   let statusCode = err.statusCode || 500
-  let message = err.message || 'Something went wrong'
+  let message    = err.message    || 'Something went wrong'
 
   // Duplicate key (username / phone already taken)
   if (err.code === 11000) {
@@ -20,13 +23,13 @@ export const errorHandler = (err, req, res, next) => {
   // Mongoose validation errors
   if (err.name === 'ValidationError') {
     statusCode = 400
-    message = Object.values(err.errors).map((e) => e.message).join(', ')
+    message = Object.values(err.errors).map(e => e.message).join(', ')
   }
 
   // Bad ObjectId
   if (err.name === 'CastError') {
     statusCode = 400
-    message = 'Invalid id format'
+    message = 'Invalid ID format'
   }
 
   // JWT errors
@@ -39,8 +42,20 @@ export const errorHandler = (err, req, res, next) => {
     message = 'Token expired, please login again'
   }
 
+  // Multer errors
+  if (err.code === 'LIMIT_FILE_SIZE') {
+    statusCode = 400
+    message = 'File too large — maximum 5 MB'
+  }
+
+  // MongoDB connection errors — don't crash, return 503
+  if (err.name === 'MongoNetworkError' || err.name === 'MongoServerSelectionError') {
+    statusCode = 503
+    message = 'Database temporarily unavailable, please try again'
+  }
+
   if (statusCode >= 500) {
-    logger.error(err.stack || message)
+    logger.error(`[${req.method} ${req.originalUrl}] ${err.stack || message}`)
   }
 
   res.status(statusCode).json({
