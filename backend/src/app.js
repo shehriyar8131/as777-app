@@ -30,21 +30,21 @@ app.use(cors({
   allowedHeaders: ['Content-Type', 'Authorization'],
 }))
 
-// Global rate limit
+// Global rate limit — generous for SPA polling
 const globalLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 100,
+  max: 500,
   standardHeaders: true,
   legacyHeaders: false,
   message: { success: false, message: 'Too many requests, try again later.' },
 })
 app.use('/api/', globalLimiter)
 
-// Strict limiter for auth
+// Auth limiter — stricter but still usable in dev
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 10,
-  message: { success: false, message: 'Too many attempts, try again after 15 minutes.' },
+  max: 50,
+  message: { success: false, message: 'Too many login attempts, try again after 15 minutes.' },
 })
 app.use('/api/auth/login',    authLimiter)
 app.use('/api/auth/register', authLimiter)

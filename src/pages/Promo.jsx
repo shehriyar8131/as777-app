@@ -138,6 +138,69 @@ function UnclaimedTab() {
   )
 }
 
+/* ── History Tab ── */
+function HistoryTab() {
+  const { token } = useAuth()
+  const [items, setItems]   = useState([])
+  const [busy,  setBusy]    = useState(true)
+
+  useEffect(() => {
+    if (!token) { setBusy(false); return }
+    setBusy(true)
+    fetch(`${API}/api/users/transactions?type=bonus&limit=50`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then(r => r.json())
+      .then(d => setItems(d.items || []))
+      .catch(() => setItems([]))
+      .finally(() => setBusy(false))
+  }, [token]) // eslint-disable-line
+
+  if (!token) return (
+    <div className="pv2-empty-state">
+      <div className="pv2-empty-box-icon"><i className="bi bi-lock-fill"></i></div>
+      <p className="pv2-empty-text">Please login to view history</p>
+    </div>
+  )
+
+  if (busy) return (
+    <div className="pv2-empty-state">
+      <i className="bi bi-arrow-repeat adm-spin" style={{ fontSize:32, color:'#39ff14' }}></i>
+    </div>
+  )
+
+  if (items.length === 0) return (
+    <div className="pv2-empty-state">
+      <div className="pv2-empty-box-icon"><i className="bi bi-clock-history"></i></div>
+      <p className="pv2-empty-text">No bonus history yet</p>
+    </div>
+  )
+
+  return (
+    <div className="unclaimed-wrap">
+      <div className="unclaimed-section-title">
+        <i className="bi bi-clock-history" style={{ color:'#39ff14' }}></i> Bonus History
+      </div>
+      {items.map(tx => (
+        <div key={tx._id} className="unclaimed-card unclaimed-card--done">
+          <div className="unclaimed-icon-wrap" style={{ background:'#ffd70015', borderColor:'#ffd70030', color:'#ffd700' }}>
+            <i className="bi bi-trophy-fill"></i>
+          </div>
+          <div className="unclaimed-info">
+            <div className="unclaimed-title">{tx.adminNote?.replace('Bonus: ','') || 'Bonus'}</div>
+            <div style={{ fontSize:11, color:'#666', marginTop:2 }}>
+              {new Date(tx.createdAt).toLocaleString('en-PK', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit', hour12:true })}
+            </div>
+          </div>
+          <div style={{ color:'#39ff14', fontWeight:800, fontSize:14, whiteSpace:'nowrap' }}>
+            + PKR {tx.amount.toLocaleString()}
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
 // ── VIP badge images (vip-0.png … vip-15.png)
 import vip0  from '../assets/vip-0.png'
 import vip1  from '../assets/vip-1.png'
@@ -488,14 +551,7 @@ export default function Promo() {
 
       {/* ══ HISTORY TAB ══ */}
       {topTab === 'History' && (
-        <div className="pv2-empty-state">
-          <div className="pv2-empty-box-icon">
-            <i className="bi bi-box-seam"></i>
-          </div>
-          <p className="pv2-empty-text">
-            No content yet <i className="bi bi-arrow-clockwise"></i>
-          </p>
-        </div>
+        <HistoryTab />
       )}
 
       {/* ══ BONUS REDEMPTION MODAL ══ */}

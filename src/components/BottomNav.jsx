@@ -1,31 +1,41 @@
 import { useNavigate, useLocation } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
 
-const navItems = [
-  { path: '/Home',         icon: 'bi-house-fill',       label: 'Home',     title: 'Go to Home' },
-  { path: '/Promo',        icon: 'bi-gift-fill',         label: 'Promo',    title: 'View Promotions' },
-  { path: '/User/Register',icon: 'bi-person-plus-fill',  label: 'Register', title: 'Create an account' },
-  { path: '/User/Support', icon: 'bi-headset',           label: 'Support',  title: 'Customer Support 24/7' },
-  { path: '/User/Profile', icon: 'bi-person-circle',     label: 'Profile',  title: 'My Profile' },
+const NAV = [
+  { path: '/Home',         icon: 'bi-house-fill',       label: 'Home'     },
+  { path: '/Promo',        icon: 'bi-gift-fill',         label: 'Promo'    },
+  { path: '/User/Register',icon: 'bi-person-plus-fill',  label: 'Register' },
+  { path: '/User/Support', icon: 'bi-headset',           label: 'Support'  },
+  { path: '/User/Profile', icon: 'bi-person-circle',     label: 'Profile'  },
 ]
 
 export default function BottomNav() {
-  const navigate     = useNavigate()
-  const { pathname } = useLocation()
+  const navigate          = useNavigate()
+  const { pathname }      = useLocation()
+  const { unclaimedCount } = useAuth()
 
   return (
     <nav className="bottom-nav" role="navigation" aria-label="Main navigation">
-      {navItems.map(item => (
-        <button
-          key={item.path}
-          className={`bottom-nav-item${(pathname === item.path || (item.path === '/Home' && pathname === '/')) ? ' active' : ''}`}
-          onClick={() => navigate(item.path)}
-          aria-label={item.label}
-          title={item.title}
-        >
-          <i className={`bi ${item.icon}`}></i>
-          <span>{item.label}</span>
-        </button>
-      ))}
+      {NAV.map(item => {
+        const isActive = pathname === item.path || (item.path === '/Home' && pathname === '/')
+        const badge    = item.path === '/Promo' && unclaimedCount > 0 ? unclaimedCount : 0
+        return (
+          <button
+            key={item.path}
+            className={`bottom-nav-item${isActive ? ' active' : ''}`}
+            onClick={() => navigate(item.path)}
+            aria-label={item.label}
+          >
+            <span className="bnav-icon-wrap">
+              <i className={`bi ${item.icon}`}></i>
+              {badge > 0 && (
+                <span className="bnav-badge">{badge > 9 ? '9+' : badge}</span>
+              )}
+            </span>
+            <span>{item.label}</span>
+          </button>
+        )
+      })}
     </nav>
   )
 }
