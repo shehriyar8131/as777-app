@@ -28,6 +28,7 @@ import Users        from './pages/admin/Users'
 import Settings     from './pages/admin/Settings'
 import AdminProfile from './pages/admin/AdminProfile'
 import PromoBanners from './pages/admin/PromoBanners'
+import AdminBonuses from './pages/admin/AdminBonuses'
 import './pages/admin/admin.css'
 
 function UserShell() {
@@ -88,6 +89,7 @@ export default function App() {
           <Route path="dashboard"        element={<Dashboard />} />
           <Route path="users"            element={<Users />} />
           <Route path="banners"          element={<PromoBanners />} />
+          <Route path="bonuses"          element={<AdminBonuses />} />
           <Route path="deposits"         element={<Deposits />} />
           <Route path="withdrawals"      element={<Withdrawals />} />
           <Route path="settings"         element={<Settings />} />

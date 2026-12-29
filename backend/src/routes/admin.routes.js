@@ -21,6 +21,12 @@ import {
   updateBanner,
   deleteBanner,
 } from '../controllers/banner.controller.js'
+import {
+  listBonuses,
+  createBonus,
+  updateBonus,
+  deleteBonus,
+} from '../controllers/bonus.controller.js'
 import { uploadBannerMiddleware } from '../config/cloudinary.js'
 import { protect, adminOnly } from '../middleware/auth.middleware.js'
 
@@ -49,5 +55,11 @@ router.get('/banners',          listBanners)
 router.post('/banners',         uploadBannerMiddleware, createBanner)
 router.patch('/banners/:id',    uploadBannerMiddleware, updateBanner)
 router.delete('/banners/:id',   deleteBanner)
+
+// Bonuses
+router.get('/bonuses',          listBonuses)
+router.post('/bonuses',         createBonus)
+router.patch('/bonuses/:id',    updateBonus)
+router.delete('/bonuses/:id',   deleteBonus)
 
 export default router

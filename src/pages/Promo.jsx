@@ -1,8 +1,142 @@
 import { useState, useEffect } from 'react'
 import toast from 'react-hot-toast'
 import useInstallPrompt from '../hooks/useInstallPrompt'
+import { useAuth } from '../context/AuthContext'
 
 const API = import.meta.env.VITE_API_URL || 'http://localhost:5000'
+
+/* ── Unclaimed Bonuses Tab ── */
+function UnclaimedTab() {
+  const { token } = useAuth()
+  const [bonuses, setBonuses] = useState([])
+  const [busy,    setBusy]    = useState(true)
+  const [claiming, setClaiming] = useState(null)
+
+  const load = async () => {
+    if (!token) { setBusy(false); return }
+    setBusy(true)
+    try {
+      const res = await fetch(`${API}/api/bonuses/my`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      const d = await res.json()
+      setBonuses(d.bonuses || [])
+    } catch { setBonuses([]) }
+    finally { setBusy(false) }
+  }
+  useEffect(() => { load() }, [token]) // eslint-disable-line
+
+  const claim = async (bonus) => {
+    if (!token) { toast.error('Please login to claim bonuses'); return }
+    setClaiming(bonus._id)
+    try {
+      const res = await fetch(`${API}/api/bonuses/${bonus._id}/claim`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      })
+      const d = await res.json()
+      if (!d.success) throw new Error(d.message)
+      toast.success(d.message || 'Bonus claimed! 🎉')
+      load()
+    } catch (err) { toast.error(err.message || 'Failed') }
+    finally { setClaiming(null) }
+  }
+
+  if (!token) return (
+    <div className="pv2-empty-state">
+      <div className="pv2-empty-box-icon"><i className="bi bi-lock-fill"></i></div>
+      <p className="pv2-empty-text">Please login to see your bonuses</p>
+    </div>
+  )
+
+  if (busy) return (
+    <div className="pv2-empty-state">
+      <i className="bi bi-arrow-repeat adm-spin" style={{ fontSize:32, color:'#39ff14' }}></i>
+    </div>
+  )
+
+  const available = bonuses.filter(b => !b._claimed)
+  const claimed   = bonuses.filter(b => b._claimed)
+
+  if (bonuses.length === 0) return (
+    <div className="pv2-empty-state">
+      <div className="pv2-empty-box-icon"><i className="bi bi-gift"></i></div>
+      <p className="pv2-empty-text">No bonuses available right now</p>
+    </div>
+  )
+
+  return (
+    <div className="unclaimed-wrap">
+      {/* Available */}
+      {available.length > 0 && (
+        <>
+          <div className="unclaimed-section-title">
+            <i className="bi bi-gift-fill" style={{ color:'#39ff14' }}></i> Available Bonuses
+          </div>
+          {available.map(b => (
+            <div key={b._id} className="unclaimed-card">
+              <div className="unclaimed-icon-wrap">
+                <i className="bi bi-gift-fill"></i>
+              </div>
+              <div className="unclaimed-info">
+                <div className="unclaimed-title">{b.title}</div>
+                {b.description && <div className="unclaimed-desc">{b.description}</div>}
+                <div className="unclaimed-amount">
+                  <i className="bi bi-currency-rupee"></i>
+                  PKR {b.amount.toLocaleString()}
+                </div>
+                {b.requiredDeposit > 0 && (
+                  <div className="unclaimed-req">
+                    <i className="bi bi-info-circle"></i>
+                    Min deposit: PKR {b.requiredDeposit.toLocaleString()}
+                  </div>
+                )}
+                {b.expiresAt && (
+                  <div className="unclaimed-expiry">
+                    <i className="bi bi-clock"></i>
+                    Expires: {new Date(b.expiresAt).toLocaleDateString('en-PK')}
+                  </div>
+                )}
+              </div>
+              <button
+                className="unclaimed-claim-btn"
+                disabled={claiming === b._id}
+                onClick={() => claim(b)}
+              >
+                {claiming === b._id
+                  ? <i className="bi bi-arrow-repeat adm-spin"></i>
+                  : 'Claim'}
+              </button>
+            </div>
+          ))}
+        </>
+      )}
+
+      {/* Already claimed */}
+      {claimed.length > 0 && (
+        <>
+          <div className="unclaimed-section-title" style={{ marginTop:20 }}>
+            <i className="bi bi-check-circle-fill" style={{ color:'#39ff14' }}></i> Claimed
+          </div>
+          {claimed.map(b => (
+            <div key={b._id} className="unclaimed-card unclaimed-card--done">
+              <div className="unclaimed-icon-wrap unclaimed-icon-done">
+                <i className="bi bi-check-lg"></i>
+              </div>
+              <div className="unclaimed-info">
+                <div className="unclaimed-title">{b.title}</div>
+                <div className="unclaimed-amount" style={{ color:'#555' }}>
+                  PKR {b.amount.toLocaleString()} — Claimed
+                </div>
+              </div>
+              <button className="unclaimed-claim-btn unclaimed-btn-done" disabled>✓</button>
+            </div>
+          ))}
+        </>
+      )}
+    </div>
+  )
+}
 
 // ── VIP badge images (vip-0.png … vip-15.png)
 import vip0  from '../assets/vip-0.png'
@@ -140,14 +274,7 @@ export default function Promo() {
 
       {/* ══ UNCLAIMED TAB ══ */}
       {topTab === 'Unclaimed' && (
-        <div className="pv2-empty-state">
-          <div className="pv2-empty-box-icon">
-            <i className="bi bi-box-seam"></i>
-          </div>
-          <p className="pv2-empty-text">
-            No content yet <i className="bi bi-arrow-clockwise"></i>
-          </p>
-        </div>
+        <UnclaimedTab />
       )}
 
       {/* ══ MISSION TAB ══ */}
