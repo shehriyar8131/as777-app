@@ -268,9 +268,9 @@ function MissionTab() {
       id:      'signup',
       icon:    'bi-person-plus-fill',
       title:   'Sign up an account',
-      reward:  `PKR ${Number(cfg.signupBonusDisplay || 0).toLocaleString()}`,
+      reward:  `PKR ${Number(cfg.signupBonusShowMin || 0).toLocaleString()} – ${Number(cfg.signupBonusShowMax || 0).toLocaleString()}`,
       claimed: m?.claimed ?? false,
-      canClaim: false,     // auto on register
+      canClaim: false,
       isGuest: !token,
     })
   }
@@ -281,7 +281,7 @@ function MissionTab() {
       id:      'firstDeposit',
       icon:    'bi-phone-fill',
       title:   'Login to the APP (First deposit)',
-      reward:  `PKR ${Number(cfg.firstDepositBonusDisplay || 0).toLocaleString()}`,
+      reward:  `PKR ${Number(cfg.firstDepositBonusShowMin || 0).toLocaleString()} – ${Number(cfg.firstDepositBonusShowMax || 0).toLocaleString()}`,
       claimed:  m?.claimed  ?? false,
       canClaim: m?.canClaim ?? false,
       isGuest: !token,

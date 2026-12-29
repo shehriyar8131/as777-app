@@ -34,17 +34,19 @@ export const missionStatus = asyncHandler(async (req, res) => {
     missions: {
       signup: {
         enabled:    cfg.signupBonusEnabled,
-        display:    cfg.signupBonusDisplay,
+        showMin:    cfg.signupBonusShowMin,
+        showMax:    cfg.signupBonusShowMax,
         amount:     cfg.signupBonusAmount,
         claimed:    !!signupClaimed,
-        canClaim:   false,   // auto on register — no manual claim needed
+        canClaim:   false,
       },
       firstDeposit: {
         enabled:    cfg.firstDepositBonusEnabled,
-        display:    cfg.firstDepositBonusDisplay,
+        showMin:    cfg.firstDepositBonusShowMin,
+        showMax:    cfg.firstDepositBonusShowMax,
         amount:     cfg.firstDepositBonusAmount,
         claimed:    !!firstDepositClaimed,
-        canClaim:   !!hasDeposit && !firstDepositClaimed,  // has deposit but not yet claimed
+        canClaim:   !!hasDeposit && !firstDepositClaimed,
       },
     },
   })

@@ -3,14 +3,16 @@ import mongoose from 'mongoose'
 // Singleton document — always use SiteSettings.getSingleton()
 const siteSettingsSchema = new mongoose.Schema({
   // Sign-up bonus
-  signupBonusEnabled:  { type: Boolean, default: false },
-  signupBonusDisplay:  { type: Number,  default: 999,  min: 0 }, // shown to user (Rs X.00–999.00)
-  signupBonusAmount:   { type: Number,  default: 20,   min: 0 }, // actual amount credited
+  signupBonusEnabled:    { type: Boolean, default: false },
+  signupBonusShowMin:    { type: Number,  default: 20,   min: 0 }, // shown range min
+  signupBonusShowMax:    { type: Number,  default: 999,  min: 0 }, // shown range max
+  signupBonusAmount:     { type: Number,  default: 20,   min: 0 }, // actual credit
 
   // First deposit bonus
   firstDepositBonusEnabled: { type: Boolean, default: false },
-  firstDepositBonusDisplay: { type: Number,  default: 999,  min: 0 },
-  firstDepositBonusAmount:  { type: Number,  default: 100,  min: 0 },
+  firstDepositBonusShowMin: { type: Number,  default: 100, min: 0 },
+  firstDepositBonusShowMax: { type: Number,  default: 999, min: 0 },
+  firstDepositBonusAmount:  { type: Number,  default: 100, min: 0 },
 }, { timestamps: true })
 
 // Always return/create the single settings document
