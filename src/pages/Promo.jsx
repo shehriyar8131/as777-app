@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import useInstallPrompt from '../hooks/useInstallPrompt'
 import { useAuth } from '../context/AuthContext'
@@ -201,6 +202,107 @@ function HistoryTab() {
   )
 }
 
+/* ── Mission Tab ── loads auto-bonus settings and shows real rewards */
+function MissionTab() {
+  const { token } = useAuth()
+  const navigate  = useNavigate()
+  const [cfg,     setCfg]     = useState(null)
+  const [busy,    setBusy]    = useState(true)
+  const [claiming, setClaiming] = useState(null)
+
+  useEffect(() => {
+    // Public endpoint — no auth needed
+    fetch(`${API}/api/site-settings`)
+      .then(r => r.json())
+      .then(d => { if (d.success) setCfg(d.settings) })
+      .catch(() => {})
+      .finally(() => setBusy(false))
+  }, [])
+
+  // Claim via bonus endpoint (uses existing bonus claim or direct balance)
+  const goAction = (type) => {
+    if (!token) {
+      navigate('/User/Register')
+      return
+    }
+    if (type === 'signup') {
+      toast('Sign up bonus is credited automatically when you register!')
+      return
+    }
+    if (type === 'deposit') {
+      navigate('/User/Deposit')
+    }
+  }
+
+  if (busy) return (
+    <div className="pv2-empty-state">
+      <i className="bi bi-arrow-repeat adm-spin" style={{ fontSize:32, color:'#39ff14' }}></i>
+    </div>
+  )
+
+  const tasks = []
+
+  if (cfg?.signupBonusEnabled) {
+    tasks.push({
+      id:     'signup',
+      icon:   'bi-person-plus-fill',
+      title:  'Sign up an account',
+      reward: `PKR ${cfg.signupBonusMin?.toLocaleString()} – ${cfg.signupBonusMax?.toLocaleString()}`,
+      type:   'signup',
+    })
+  }
+
+  if (cfg?.firstDepositBonusEnabled) {
+    tasks.push({
+      id:     'deposit',
+      icon:   'bi-phone-fill',
+      title:  'Login to the APP (First deposit)',
+      reward: `PKR ${cfg.firstDepositBonusMin?.toLocaleString()} – ${cfg.firstDepositBonusMax?.toLocaleString()}`,
+      type:   'deposit',
+    })
+  }
+
+  return (
+    <div className="pv2-mission">
+      <div className="pv2-mission-tasks">
+        {tasks.length === 0 ? (
+          <div className="pv2-empty-state">
+            <div className="pv2-empty-box-icon"><i className="bi bi-trophy"></i></div>
+            <p className="pv2-empty-text">No missions available right now</p>
+          </div>
+        ) : tasks.map(m => (
+          <div key={m.id} className="pv2-task-row">
+            <div className="pv2-task-left">
+              <div className="pv2-task-icon-wrap">
+                <i className={`bi ${m.icon} pv2-task-icon`}></i>
+              </div>
+              <div>
+                <div className="pv2-task-title">{m.title}</div>
+                <div className="pv2-task-reward">
+                  <span className="pv2-rs-badge">Rs</span>
+                  {m.reward}
+                </div>
+              </div>
+            </div>
+            <button
+              className="pv2-task-go"
+              disabled={claiming === m.id}
+              onClick={() => goAction(m.type)}
+            >
+              {claiming === m.id
+                ? <i className="bi bi-arrow-repeat adm-spin"></i>
+                : 'Go'}
+            </button>
+          </div>
+        ))}
+      </div>
+      <p className="pv2-mission-note">
+        Bonuses are credited automatically. Sign up bonus on registration, first deposit bonus when your first deposit is approved.
+      </p>
+    </div>
+  )
+}
+
 // ── VIP badge images (vip-0.png … vip-15.png)
 import vip0  from '../assets/vip-0.png'
 import vip1  from '../assets/vip-1.png'
@@ -342,71 +444,7 @@ export default function Promo() {
 
       {/* ══ MISSION TAB ══ */}
       {topTab === 'Mission' && (
-        <div className="pv2-mission">
-          {/* Lightning points */}
-          <div className="pv2-mission-points">
-            <i className="bi bi-lightning-charge-fill" style={{ color: '#39ff14' }}></i>
-            <span>0</span>
-            <span className="pv2-mission-details" onClick={() => toast.error('Under maintenance!')}>Details &gt;</span>
-          </div>
-          {/* Chest progress */}
-          <div className="pv2-chest-row">
-            {[1, 2, 3, 4].map((n, i) => (
-              <div key={n} className="pv2-chest-item">
-                <div className={`pv2-chest-box${i === 0 ? ' unlocked' : ''}`}>
-                  <i className="bi bi-archive-fill"></i>
-                  <span className="pv2-chest-num">{n}</span>
-                </div>
-                <div className="pv2-chest-cost">
-                  <i className="bi bi-lightning-charge-fill" style={{ color: '#39ff14', fontSize: 10 }}></i>
-                  -{[100, 300, 500, 1000][i]}
-                </div>
-                {i < 3 && <div className="pv2-chest-arrow">›</div>}
-              </div>
-            ))}
-          </div>
-          {/* Sub tabs */}
-          <div className="pv2-mission-subtabs">
-            {['Newplayer', 'Weekly Mission'].map(t => (
-              <button
-                key={t}
-                className={`pv2-mission-subtab${missionTab === t ? ' active' : ''}`}
-                onClick={() => setMissionTab(t)}
-              >
-                {t}
-              </button>
-            ))}
-            <button className="pv2-mission-refresh" onClick={() => toast.error('Under maintenance!')}>
-              <i className="bi bi-arrow-clockwise"></i> Refresh
-            </button>
-          </div>
-          {/* Task list */}
-          <div className="pv2-mission-tasks">
-            {MISSIONS.map(m => (
-              <div key={m.id} className="pv2-task-row">
-                <div className="pv2-task-left">
-                  <i className={`bi ${m.icon} pv2-task-icon`}></i>
-                  <div>
-                    <div className="pv2-task-title">{m.title}</div>
-                    <div className="pv2-task-reward">
-                      <span className="pv2-rs-badge">Rs</span>
-                      {m.reward}
-                    </div>
-                  </div>
-                </div>
-                <button
-                  className="pv2-task-go"
-                  onClick={() => toast.error('Under maintenance!')}
-                >
-                  Go
-                </button>
-              </div>
-            ))}
-          </div>
-          <p className="pv2-mission-note">
-            The final interpretation of this event belongs to the platform. For more details, please refer to Event Rules.
-          </p>
-        </div>
+        <MissionTab />
       )}
 
       {/* ══ VIP TAB ══ */}

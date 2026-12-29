@@ -101,6 +101,15 @@ app.get('/health', (req, res) => {
   })
 })
 
+// Public: site settings (bonus amounts shown on Mission tab — no auth needed)
+app.get('/api/site-settings', async (req, res) => {
+  try {
+    const SiteSettings = (await import('./models/SiteSettings.model.js')).default
+    const cfg = await SiteSettings.getSingleton()
+    res.json({ success: true, settings: cfg })
+  } catch { res.json({ success: true, settings: {} }) }
+})
+
 /* ── Routes ── */
 app.use('/api/auth',     authRoutes)
 app.use('/api/users',    userRoutes)

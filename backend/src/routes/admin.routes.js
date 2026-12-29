@@ -27,10 +27,7 @@ import {
   updateBonus,
   deleteBonus,
 } from '../controllers/bonus.controller.js'
-import {
-  getSettings,
-  updateSettings,
-} from '../controllers/settings.controller.js'
+import { getSettings, updateSettings } from '../controllers/settings.controller.js'
 import { uploadBannerMiddleware } from '../config/cloudinary.js'
 import { protect, adminOnly } from '../middleware/auth.middleware.js'
 
