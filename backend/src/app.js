@@ -7,14 +7,15 @@ import mongoSanitize from 'express-mongo-sanitize'
 import morgan from 'morgan'
 import rateLimit from 'express-rate-limit'
 
-import authRoutes     from './routes/auth.routes.js'
-import userRoutes     from './routes/user.routes.js'
-import depositRoutes  from './routes/deposit.routes.js'
-import withdrawRoutes from './routes/withdraw.routes.js'
-import adminRoutes    from './routes/admin.routes.js'
-import bannerRoutes   from './routes/banner.routes.js'
-import bonusRoutes    from './routes/bonus.routes.js'
-import missionRoutes  from './routes/mission.routes.js'
+import authRoutes          from './routes/auth.routes.js'
+import userRoutes          from './routes/user.routes.js'
+import depositRoutes       from './routes/deposit.routes.js'
+import withdrawRoutes      from './routes/withdraw.routes.js'
+import adminRoutes         from './routes/admin.routes.js'
+import bannerRoutes        from './routes/banner.routes.js'
+import bonusRoutes         from './routes/bonus.routes.js'
+import missionRoutes       from './routes/mission.routes.js'
+import referralBonusRoutes from './routes/referralBonus.routes.js'
 import { errorHandler, notFound } from './middleware/error.middleware.js'
 import logger from './config/logger.js'
 
@@ -112,14 +113,15 @@ app.get('/api/site-settings', async (req, res) => {
 })
 
 /* ── Routes ── */
-app.use('/api/auth',     authRoutes)
-app.use('/api/users',    userRoutes)
-app.use('/api/deposit',  depositRoutes)
-app.use('/api/withdraw', withdrawRoutes)
-app.use('/api/admin',    adminRoutes)
-app.use('/api/banners',  bannerRoutes)
-app.use('/api/bonuses',  bonusRoutes)
-app.use('/api/missions', missionRoutes)
+app.use('/api/auth',              authRoutes)
+app.use('/api/users',             userRoutes)
+app.use('/api/deposit',           depositRoutes)
+app.use('/api/withdraw',          withdrawRoutes)
+app.use('/api/admin',             adminRoutes)
+app.use('/api/banners',           bannerRoutes)
+app.use('/api/bonuses',           bonusRoutes)
+app.use('/api/missions',          missionRoutes)
+app.use('/api/referral-bonuses',  referralBonusRoutes)
 
 /* ── 404 & error handler ── */
 app.use(notFound)

@@ -6,6 +6,7 @@ import SiteSettings from '../models/SiteSettings.model.js'
 import ApiError from '../utils/apiError.js'
 import asyncHandler from '../utils/asyncHandler.js'
 import { debitBalance, creditBalance } from '../services/wallet.service.js'
+import { triggerReferralBonus } from './referralBonus.controller.js'
 
 const randBonus = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min
 
@@ -52,6 +53,11 @@ export const approveDeposit = asyncHandler(async (req, res) => {
         })
       }
     }
+  } catch { /* non-fatal */ }
+
+  // Referral deposit bonus — trigger for referrer
+  try {
+    await triggerReferralBonus(tx._id, tx.user, tx.amount)
   } catch { /* non-fatal */ }
 
   res.json({ success: true, message: 'Deposit approved', transaction: tx })

@@ -8,26 +8,30 @@ const API = import.meta.env.VITE_API_URL || 'http://localhost:5000'
 
 /* ── Unclaimed Bonuses Tab ── */
 function UnclaimedTab() {
-  const { token } = useAuth()
-  const [bonuses, setBonuses] = useState([])
-  const [busy,    setBusy]    = useState(true)
+  const { token, refreshBalance } = useAuth()
+  const [bonuses,  setBonuses]  = useState([])
+  const [refBonuses, setRefBonuses] = useState([])
+  const [busy,     setBusy]     = useState(true)
   const [claiming, setClaiming] = useState(null)
 
   const load = async () => {
     if (!token) { setBusy(false); return }
     setBusy(true)
     try {
-      const res = await fetch(`${API}/api/bonuses/my`, {
-        headers: { Authorization: `Bearer ${token}` },
-      })
-      const d = await res.json()
-      setBonuses(d.bonuses || [])
-    } catch { setBonuses([]) }
-    finally { setBusy(false) }
+      const [b1, b2] = await Promise.all([
+        fetch(`${API}/api/bonuses/my`,           { headers: { Authorization: `Bearer ${token}` } }).then(r => r.json()),
+        fetch(`${API}/api/referral-bonuses/my`,  { headers: { Authorization: `Bearer ${token}` } }).then(r => r.json()),
+      ])
+      setBonuses(b1.bonuses   || [])
+      setRefBonuses(b2.claims || [])
+    } catch {
+      setBonuses([]); setRefBonuses([])
+    } finally { setBusy(false) }
   }
   useEffect(() => { load() }, [token]) // eslint-disable-line
 
-  const claim = async (bonus) => {
+  /* claim regular bonus */
+  const claimBonus = async (bonus) => {
     if (!token) { toast.error('Please login to claim bonuses'); return }
     setClaiming(bonus._id)
     try {
@@ -38,6 +42,24 @@ function UnclaimedTab() {
       const d = await res.json()
       if (!d.success) throw new Error(d.message)
       toast.success(d.message || 'Bonus claimed! 🎉')
+      refreshBalance()
+      load()
+    } catch (err) { toast.error(err.message || 'Failed') }
+    finally { setClaiming(null) }
+  }
+
+  /* claim referral deposit bonus */
+  const claimRefBonus = async (rc) => {
+    setClaiming(rc._id)
+    try {
+      const res = await fetch(`${API}/api/referral-bonuses/${rc._id}/claim`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      })
+      const d = await res.json()
+      if (!d.success) throw new Error(d.message)
+      toast.success(d.message || 'Referral bonus claimed! 🎉')
+      refreshBalance()
       load()
     } catch (err) { toast.error(err.message || 'Failed') }
     finally { setClaiming(null) }
@@ -52,14 +74,17 @@ function UnclaimedTab() {
 
   if (busy) return (
     <div className="pv2-empty-state">
-      <i className="bi bi-arrow-repeat adm-spin" style={{ fontSize:32, color:'#39ff14' }}></i>
+      <i className="bi bi-arrow-repeat adm-spin" style={{ fontSize: 32, color: '#39ff14' }}></i>
     </div>
   )
 
-  const available = bonuses.filter(b => !b._claimed)
-  const claimed   = bonuses.filter(b => b._claimed)
+  const available      = bonuses.filter(b => !b._claimed)
+  const claimed        = bonuses.filter(b => b._claimed)
+  const refUnclaimed   = refBonuses.filter(r => r.status === 'unclaimed')
+  const refClaimed     = refBonuses.filter(r => r.status === 'claimed')
+  const hasAnything    = available.length || claimed.length || refUnclaimed.length || refClaimed.length
 
-  if (bonuses.length === 0) return (
+  if (!hasAnything) return (
     <div className="pv2-empty-state">
       <div className="pv2-empty-box-icon"><i className="bi bi-gift"></i></div>
       <p className="pv2-empty-text">No bonuses available right now</p>
@@ -68,11 +93,54 @@ function UnclaimedTab() {
 
   return (
     <div className="unclaimed-wrap">
-      {/* Available */}
+
+      {/* ── Referral deposit bonuses (unclaimed) ── */}
+      {refUnclaimed.length > 0 && (
+        <>
+          <div className="unclaimed-section-title">
+            <i className="bi bi-person-plus-fill" style={{ color: '#a78bfa' }}></i> Referral Deposit Bonus
+          </div>
+          {refUnclaimed.map(rc => (
+            <div key={rc._id} className="unclaimed-card" style={{ borderColor: '#a78bfa30', background: '#a78bfa08' }}>
+              <div className="unclaimed-icon-wrap" style={{ background: '#a78bfa20', borderColor: '#a78bfa40', color: '#a78bfa' }}>
+                <i className="bi bi-person-plus-fill"></i>
+              </div>
+              <div className="unclaimed-info">
+                <div className="unclaimed-title">Referral Bonus</div>
+                <div className="unclaimed-desc" style={{ color: '#888' }}>
+                  <i className="bi bi-person-fill" style={{ marginRight: 4 }}></i>
+                  {rc.referredUser?.username || 'Friend'} ne deposit kiya
+                </div>
+                <div className="unclaimed-amount" style={{ color: '#a78bfa' }}>
+                  <i className="bi bi-currency-rupee"></i>
+                  {rc.showMin > 0 || rc.showMax > 0
+                    ? `PKR ${rc.showMin.toLocaleString()} – ${rc.showMax.toLocaleString()}`
+                    : `PKR ${rc.bonusAmount.toLocaleString()}`}
+                </div>
+                <div style={{ fontSize: 11, color: '#666', marginTop: 2 }}>
+                  Friend deposit: PKR {rc.depositAmount.toLocaleString()}
+                </div>
+              </div>
+              <button
+                className="unclaimed-claim-btn"
+                style={{ background: 'linear-gradient(135deg,#a78bfa,#6d28d9)' }}
+                disabled={claiming === rc._id}
+                onClick={() => claimRefBonus(rc)}
+              >
+                {claiming === rc._id
+                  ? <i className="bi bi-arrow-repeat adm-spin"></i>
+                  : 'Claim'}
+              </button>
+            </div>
+          ))}
+        </>
+      )}
+
+      {/* ── Regular bonuses (available) ── */}
       {available.length > 0 && (
         <>
           <div className="unclaimed-section-title">
-            <i className="bi bi-gift-fill" style={{ color:'#39ff14' }}></i> Available Bonuses
+            <i className="bi bi-gift-fill" style={{ color: '#39ff14' }}></i> Available Bonuses
           </div>
           {available.map(b => (
             <div key={b._id} className="unclaimed-card">
@@ -102,7 +170,7 @@ function UnclaimedTab() {
               <button
                 className="unclaimed-claim-btn"
                 disabled={claiming === b._id}
-                onClick={() => claim(b)}
+                onClick={() => claimBonus(b)}
               >
                 {claiming === b._id
                   ? <i className="bi bi-arrow-repeat adm-spin"></i>
@@ -113,11 +181,34 @@ function UnclaimedTab() {
         </>
       )}
 
-      {/* Already claimed */}
+      {/* ── Referral bonuses (claimed) ── */}
+      {refClaimed.length > 0 && (
+        <>
+          <div className="unclaimed-section-title" style={{ marginTop: 20 }}>
+            <i className="bi bi-check-circle-fill" style={{ color: '#a78bfa' }}></i> Referral Bonus — Claimed
+          </div>
+          {refClaimed.map(rc => (
+            <div key={rc._id} className="unclaimed-card unclaimed-card--done">
+              <div className="unclaimed-icon-wrap unclaimed-icon-done" style={{ background: '#a78bfa20', borderColor: '#a78bfa40', color: '#a78bfa' }}>
+                <i className="bi bi-check-lg"></i>
+              </div>
+              <div className="unclaimed-info">
+                <div className="unclaimed-title">Referral Bonus — {rc.referredUser?.username || 'Friend'}</div>
+                <div className="unclaimed-amount" style={{ color: '#555' }}>
+                  PKR {rc.bonusAmount.toLocaleString()} — Claimed
+                </div>
+              </div>
+              <button className="unclaimed-claim-btn unclaimed-btn-done" disabled>✓</button>
+            </div>
+          ))}
+        </>
+      )}
+
+      {/* ── Regular bonuses (claimed) ── */}
       {claimed.length > 0 && (
         <>
-          <div className="unclaimed-section-title" style={{ marginTop:20 }}>
-            <i className="bi bi-check-circle-fill" style={{ color:'#39ff14' }}></i> Claimed
+          <div className="unclaimed-section-title" style={{ marginTop: 20 }}>
+            <i className="bi bi-check-circle-fill" style={{ color: '#39ff14' }}></i> Claimed
           </div>
           {claimed.map(b => (
             <div key={b._id} className="unclaimed-card unclaimed-card--done">
@@ -126,7 +217,7 @@ function UnclaimedTab() {
               </div>
               <div className="unclaimed-info">
                 <div className="unclaimed-title">{b.title}</div>
-                <div className="unclaimed-amount" style={{ color:'#555' }}>
+                <div className="unclaimed-amount" style={{ color: '#555' }}>
                   PKR {b.amount.toLocaleString()} — Claimed
                 </div>
               </div>
@@ -135,6 +226,7 @@ function UnclaimedTab() {
           ))}
         </>
       )}
+
     </div>
   )
 }

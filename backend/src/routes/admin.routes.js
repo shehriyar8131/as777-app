@@ -29,6 +29,7 @@ import {
   deleteBonus,
 } from '../controllers/bonus.controller.js'
 import { getSettings, updateSettings } from '../controllers/settings.controller.js'
+import { getRefBonusSettings, updateRefBonusSettings } from '../controllers/referralBonus.controller.js'
 import { uploadBannerMiddleware } from '../config/cloudinary.js'
 import { protect, adminOnly } from '../middleware/auth.middleware.js'
 
@@ -68,5 +69,9 @@ router.delete('/bonuses/:id',   deleteBonus)
 // Site settings
 router.get('/settings',         getSettings)
 router.patch('/settings',       updateSettings)
+
+// Referral deposit bonus settings
+router.get('/referral-bonus-settings',   getRefBonusSettings)
+router.patch('/referral-bonus-settings', updateRefBonusSettings)
 
 export default router
