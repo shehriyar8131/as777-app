@@ -28,7 +28,7 @@ export default function BottomNav() {
     <nav className="bottom-nav" role="navigation" aria-label="Main navigation">
       {NAV.map(item => {
         const isActive = pathname === item.path || (item.path === '/Home' && pathname === '/')
-        const badge    = item.path === '/Promo' && unclaimedCount > 0 ? unclaimedCount : 0
+        const badge    = (item.path === '/Promo' || item.path === '/Invite/Users') && unclaimedCount > 0 ? unclaimedCount : 0
         return (
           <button
             key={item.path}

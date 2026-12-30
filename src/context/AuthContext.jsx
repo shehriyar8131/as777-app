@@ -62,17 +62,17 @@ export function AuthProvider({ children }) {
     } catch {}
   }, [token])
 
-  // Fetch unclaimed bonus count
+  // Fetch unclaimed bonus count (regular + referral bonuses)
   const refreshUnclaimed = useCallback(async () => {
     if (!token) { setUnclaimedCount(0); return }
     try {
-      const res  = await fetch(`${API}/api/bonuses/my`, {
-        headers: { Authorization: `Bearer ${token}` },
-      })
-      const data = await res.json()
-      if (data.success) {
-        setUnclaimedCount((data.bonuses || []).filter(b => !b._claimed).length)
-      }
+      const [b1, b2] = await Promise.all([
+        fetch(`${API}/api/bonuses/my`,          { headers: { Authorization: `Bearer ${token}` } }).then(r => r.json()),
+        fetch(`${API}/api/referral-bonuses/my`, { headers: { Authorization: `Bearer ${token}` } }).then(r => r.json()),
+      ])
+      const regularUnclaimed  = (b1.bonuses || []).filter(b => !b._claimed).length
+      const referralUnclaimed = (b2.claims  || []).filter(c => c.status === 'unclaimed').length
+      setUnclaimedCount(regularUnclaimed + referralUnclaimed)
     } catch {}
   }, [token])
 

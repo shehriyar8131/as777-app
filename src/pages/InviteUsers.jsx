@@ -4,6 +4,7 @@ import toast from 'react-hot-toast'
 import { useAuth } from '../context/AuthContext'
 
 const APP_URL = window.location.origin
+const API     = import.meta.env.VITE_API_URL || 'http://localhost:5000'
 
 const fmtDate = (d) =>
   new Date(d).toLocaleDateString('en-PK', {
@@ -12,13 +13,19 @@ const fmtDate = (d) =>
 
 export default function InviteUsers() {
   const navigate            = useNavigate()
-  const { user, authFetch } = useAuth()
+  const { user, authFetch, token, refreshBalance, refreshUnclaimed } = useAuth()
   const [data, setData]     = useState(null)
   const [loading, setLoading] = useState(true)
+
+  // Referral bonuses state
+  const [refBonuses,   setRefBonuses]   = useState([])
+  const [bonusLoading, setBonusLoading] = useState(true)
+  const [claiming,     setClaiming]     = useState(null)
 
   const referralCode = user?.referralCode || ''
   const inviteLink   = `${APP_URL}/User/Register?ref=${referralCode}`
 
+  // Load referred users
   useEffect(() => {
     if (!user) return
     authFetch('/api/users/referrals')
@@ -27,6 +34,40 @@ export default function InviteUsers() {
       .catch(() => {})
       .finally(() => setLoading(false))
   }, [user]) // eslint-disable-line
+
+  // Load referral bonuses
+  useEffect(() => {
+    if (!token) { setBonusLoading(false); return }
+    setBonusLoading(true)
+    fetch(`${API}/api/referral-bonuses/my`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then(r => r.json())
+      .then(d => setRefBonuses(d.claims || []))
+      .catch(() => setRefBonuses([]))
+      .finally(() => setBonusLoading(false))
+  }, [token]) // eslint-disable-line
+
+  const claimBonus = async (rc) => {
+    setClaiming(rc._id)
+    try {
+      const res = await fetch(`${API}/api/referral-bonuses/${rc._id}/claim`, {
+        method:  'POST',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      })
+      const d = await res.json()
+      if (!d.success) throw new Error(d.message)
+      toast.success(d.message || 'Referral bonus claimed! 🎉')
+      refreshBalance()
+      // refresh local list + global unclaimed badge
+      setRefBonuses(prev => prev.map(b => b._id === rc._id ? { ...b, status: 'claimed', claimedAt: new Date() } : b))
+      refreshUnclaimed()
+    } catch (err) { toast.error(err.message || 'Claim failed') }
+    finally { setClaiming(null) }
+  }
+
+  const refUnclaimed = refBonuses.filter(r => r.status === 'unclaimed')
+  const refClaimed   = refBonuses.filter(r => r.status === 'claimed')
 
   const copyLink = () => {
     navigator.clipboard.writeText(inviteLink)
@@ -194,6 +235,115 @@ export default function InviteUsers() {
           </div>
         )}
       </div>
+
+      {/* Referral Bonuses */}
+      {(refUnclaimed.length > 0 || refClaimed.length > 0 || bonusLoading) && (
+        <div className="invite-section">
+          <p className="invite-section-label">
+            <i className="bi bi-gift-fill" style={{ color: '#a78bfa' }}></i>
+            Referral Bonuses
+            {refUnclaimed.length > 0 && (
+              <span style={{
+                marginLeft: 8, background: '#a78bfa20', color: '#a78bfa',
+                border: '1px solid #a78bfa40', borderRadius: 20,
+                fontSize: 11, padding: '1px 8px', fontWeight: 700,
+              }}>
+                {refUnclaimed.length} unclaimed
+              </span>
+            )}
+          </p>
+
+          {bonusLoading ? (
+            <div style={{ textAlign: 'center', padding: '20px 0', color: '#555' }}>
+              <i className="bi bi-arrow-repeat" style={{ fontSize: 22, animation: 'spin 1s linear infinite' }}></i>
+            </div>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+
+              {/* Unclaimed bonuses */}
+              {refUnclaimed.map(rc => (
+                <div key={rc._id} style={{
+                  display: 'flex', alignItems: 'center', gap: 12,
+                  background: '#a78bfa08', border: '1px solid #a78bfa30',
+                  borderRadius: 12, padding: '12px 14px',
+                }}>
+                  <div style={{
+                    width: 42, height: 42, borderRadius: '50%', flexShrink: 0,
+                    background: '#a78bfa20', border: '1px solid #a78bfa40',
+                    color: '#a78bfa', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    fontSize: 18,
+                  }}>
+                    <i className="bi bi-person-plus-fill"></i>
+                  </div>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontWeight: 700, fontSize: 13, color: '#e0e0e0' }}>
+                      Referral Bonus
+                    </div>
+                    <div style={{ fontSize: 12, color: '#888', marginTop: 2 }}>
+                      <i className="bi bi-person-fill" style={{ marginRight: 4 }}></i>
+                      {rc.referredUser?.username || 'Friend'} ne deposit kiya
+                    </div>
+                    <div style={{ fontSize: 13, fontWeight: 800, color: '#a78bfa', marginTop: 3 }}>
+                      {rc.showMin > 0 || rc.showMax > 0
+                        ? `PKR ${rc.showMin.toLocaleString()} – ${rc.showMax.toLocaleString()}`
+                        : `PKR ${rc.bonusAmount.toLocaleString()}`}
+                    </div>
+                    <div style={{ fontSize: 11, color: '#666', marginTop: 1 }}>
+                      Deposit amount: PKR {rc.depositAmount.toLocaleString()}
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => claimBonus(rc)}
+                    disabled={claiming === rc._id}
+                    style={{
+                      background: 'linear-gradient(135deg,#a78bfa,#6d28d9)',
+                      color: '#fff', border: 'none', borderRadius: 8,
+                      padding: '8px 16px', fontWeight: 700, fontSize: 13,
+                      cursor: claiming === rc._id ? 'not-allowed' : 'pointer',
+                      opacity: claiming === rc._id ? 0.7 : 1, flexShrink: 0,
+                    }}
+                  >
+                    {claiming === rc._id
+                      ? <i className="bi bi-arrow-repeat adm-spin"></i>
+                      : 'Claim'}
+                  </button>
+                </div>
+              ))}
+
+              {/* Claimed bonuses */}
+              {refClaimed.map(rc => (
+                <div key={rc._id} style={{
+                  display: 'flex', alignItems: 'center', gap: 12,
+                  background: '#ffffff05', border: '1px solid #ffffff0f',
+                  borderRadius: 12, padding: '12px 14px', opacity: 0.6,
+                }}>
+                  <div style={{
+                    width: 42, height: 42, borderRadius: '50%', flexShrink: 0,
+                    background: '#a78bfa15', border: '1px solid #a78bfa30',
+                    color: '#a78bfa', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    fontSize: 18,
+                  }}>
+                    <i className="bi bi-check-lg"></i>
+                  </div>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontWeight: 700, fontSize: 13, color: '#888' }}>
+                      Referral Bonus — {rc.referredUser?.username || 'Friend'}
+                    </div>
+                    <div style={{ fontSize: 13, color: '#555', marginTop: 2 }}>
+                      PKR {rc.bonusAmount.toLocaleString()} — Claimed ✓
+                    </div>
+                  </div>
+                  <button disabled style={{
+                    background: '#2a2a2a', color: '#555', border: '1px solid #333',
+                    borderRadius: 8, padding: '8px 16px', fontWeight: 700, fontSize: 13, flexShrink: 0,
+                  }}>✓</button>
+                </div>
+              ))}
+
+            </div>
+          )}
+        </div>
+      )}
 
       {/* How it works */}
       <div className="invite-section invite-how">
