@@ -14,6 +14,7 @@ export const updateSettings = asyncHandler(async (req, res) => {
   const fields = [
     'signupBonusEnabled',  'signupBonusShowMin',  'signupBonusShowMax',  'signupBonusAmount',
     'firstDepositBonusEnabled', 'firstDepositBonusShowMin', 'firstDepositBonusShowMax', 'firstDepositBonusAmount',
+    'inviteBonusEnabled', 'inviteBonusShowMin', 'inviteBonusShowMax', 'inviteBonusAmount',
   ]
 
   fields.forEach(f => {

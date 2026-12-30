@@ -5,23 +5,27 @@ import { useAuth } from '../context/AuthContext'
 
 const APP_URL = window.location.origin
 
+const fmtDate = (d) =>
+  new Date(d).toLocaleDateString('en-PK', {
+    day: '2-digit', month: 'short', year: 'numeric',
+  })
+
 export default function InviteUsers() {
-  const navigate          = useNavigate()
+  const navigate            = useNavigate()
   const { user, authFetch } = useAuth()
-  const [stats, setStats]  = useState(null)
-  const [loadingStats, setLoadingStats] = useState(true)
+  const [data, setData]     = useState(null)
+  const [loading, setLoading] = useState(true)
 
   const referralCode = user?.referralCode || ''
   const inviteLink   = `${APP_URL}/User/Register?ref=${referralCode}`
 
-  // Fetch referral stats
   useEffect(() => {
     if (!user) return
-    authFetch('/api/users/referral-stats')
+    authFetch('/api/users/referrals')
       .then(r => r.json())
-      .then(d => { if (d.success) setStats(d) })
+      .then(d => { if (d.success) setData(d) })
       .catch(() => {})
-      .finally(() => setLoadingStats(false))
+      .finally(() => setLoading(false))
   }, [user]) // eslint-disable-line
 
   const copyLink = () => {
@@ -32,11 +36,7 @@ export default function InviteUsers() {
 
   const shareLink = () => {
     if (navigator.share) {
-      navigator.share({
-        title: 'Join AS777',
-        text: `Join AS777 and get a bonus! Use my referral link:`,
-        url:  inviteLink,
-      }).catch(() => {})
+      navigator.share({ title: 'Join AS777', text: 'Join AS777! Use my referral link:', url: inviteLink }).catch(() => {})
     } else {
       copyLink()
     }
@@ -81,28 +81,21 @@ export default function InviteUsers() {
         </p>
       </div>
 
-      {/* Stats row */}
-      <div className="invite-stats-row">
+      {/* Stats row — 2 cards */}
+      <div className="invite-stats-row" style={{ gridTemplateColumns: '1fr 1fr' }}>
         <div className="invite-stat-card">
-          <i className="bi bi-person-check-fill invite-stat-icon" style={{ color: '#39ff14' }}></i>
+          <i className="bi bi-person-plus-fill invite-stat-icon" style={{ color: '#39ff14' }}></i>
           <span className="invite-stat-num">
-            {loadingStats ? '—' : (stats?.totalInvited ?? user?.referralCount ?? 0)}
+            {loading ? '—' : (data?.directCount ?? 0)}
           </span>
-          <span className="invite-stat-label">Total Invited</span>
+          <span className="invite-stat-label">Direct Invited</span>
         </div>
         <div className="invite-stat-card">
-          <i className="bi bi-cash-coin invite-stat-icon" style={{ color: '#ffd700' }}></i>
+          <i className="bi bi-diagram-3-fill invite-stat-icon" style={{ color: '#a78bfa' }}></i>
           <span className="invite-stat-num">
-            {loadingStats ? '—' : `Rs ${stats?.totalEarned ?? 0}`}
+            {loading ? '—' : (data?.totalDownline ?? 0)}
           </span>
-          <span className="invite-stat-label">Total Earned</span>
-        </div>
-        <div className="invite-stat-card">
-          <i className="bi bi-hourglass-split invite-stat-icon" style={{ color: '#5bc8f5' }}></i>
-          <span className="invite-stat-num">
-            {loadingStats ? '—' : (stats?.pendingInvited ?? 0)}
-          </span>
-          <span className="invite-stat-label">Pending</span>
+          <span className="invite-stat-label">Total Downline</span>
         </div>
       </div>
 
@@ -136,8 +129,6 @@ export default function InviteUsers() {
         <div className="invite-link-box">
           <span className="invite-link-text">{inviteLink}</span>
         </div>
-
-        {/* Action buttons */}
         <div className="invite-action-row">
           <button className="invite-btn-primary" onClick={copyLink}>
             <i className="bi bi-clipboard-fill"></i> Copy Link
@@ -146,6 +137,62 @@ export default function InviteUsers() {
             <i className="bi bi-share-fill"></i> Share
           </button>
         </div>
+      </div>
+
+      {/* Directly invited users list */}
+      <div className="invite-section">
+        <p className="invite-section-label">
+          <i className="bi bi-people-fill" style={{ color: '#39ff14' }}></i>
+          Users You Invited
+          {data?.directCount > 0 && (
+            <span style={{
+              marginLeft: 8, background: '#39ff1420', color: '#39ff14',
+              border: '1px solid #39ff1440', borderRadius: 20,
+              fontSize: 11, padding: '1px 8px', fontWeight: 700,
+            }}>
+              {data.directCount}
+            </span>
+          )}
+        </p>
+
+        {loading ? (
+          <div style={{ textAlign: 'center', padding: '24px 0', color: '#555' }}>
+            <i className="bi bi-arrow-repeat" style={{ fontSize: 22, animation: 'spin 1s linear infinite' }}></i>
+          </div>
+        ) : !data?.referrals?.length ? (
+          <div style={{
+            textAlign: 'center', padding: '24px 16px',
+            background: '#ffffff08', borderRadius: 12,
+            border: '1px solid #ffffff10', color: '#555',
+          }}>
+            <i className="bi bi-inbox" style={{ fontSize: 28, display: 'block', marginBottom: 8 }}></i>
+            No users invited yet. Share your link to get started!
+          </div>
+        ) : (
+          <div className="invite-referrals-list">
+            {data.referrals.map((u, i) => (
+              <div key={u._id || i} className="invite-referral-item">
+                <div className="invite-referral-avatar">
+                  <i className="bi bi-person-fill"></i>
+                </div>
+                <div className="invite-referral-info">
+                  <span className="invite-referral-name">{u.username}</span>
+                  <span className="invite-referral-date">Joined {fmtDate(u.createdAt)}</span>
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4 }}>
+                  <span className={`invite-referral-badge ${u.isActive ? 'badge-active' : 'badge-inactive'}`}>
+                    {u.isActive ? 'Active' : 'Inactive'}
+                  </span>
+                  {u.referralCount > 0 && (
+                    <span style={{ fontSize: 11, color: '#a78bfa' }}>
+                      <i className="bi bi-diagram-3-fill"></i> {u.referralCount} referred
+                    </span>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* How it works */}

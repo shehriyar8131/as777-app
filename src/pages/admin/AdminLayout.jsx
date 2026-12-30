@@ -114,11 +114,12 @@ export default function AdminLayout() {
 
   // Sidebar nav — no logout, no settings
   const navItems = [
-    { to: '/x7k9-panel/dashboard', icon: 'bi-speedometer2',  label: 'Dashboard'       },
-    { to: '/x7k9-panel/users',     icon: 'bi-people-fill',   label: 'User Management' },
-    { to: '/x7k9-panel/banners',   icon: 'bi-images',        label: 'Promo Banners'   },
-    { to: '/x7k9-panel/bonuses',   icon: 'bi-gift-fill',     label: 'Bonuses'         },
-    { to: '/x7k9-panel/auto-bonus',icon: 'bi-stars',         label: 'Auto Bonus'      },
+    { to: '/x7k9-panel/dashboard',    icon: 'bi-speedometer2',  label: 'Dashboard'       },
+    { to: '/x7k9-panel/users',        icon: 'bi-people-fill',   label: 'User Management' },
+    { to: '/x7k9-panel/banners',      icon: 'bi-images',        label: 'Promo Banners'   },
+    { to: '/x7k9-panel/bonuses',      icon: 'bi-gift-fill',     label: 'Bonuses'         },
+    { to: '/x7k9-panel/auto-bonus',   icon: 'bi-stars',         label: 'Auto Bonus'      },
+    { to: '/x7k9-panel/invite-bonus', icon: 'bi-share-fill',    label: 'Invite Bonus'    },
   ]
 
   const SidebarContent = () => (

@@ -13,6 +13,12 @@ const siteSettingsSchema = new mongoose.Schema({
   firstDepositBonusShowMin: { type: Number,  default: 100, min: 0 },
   firstDepositBonusShowMax: { type: Number,  default: 999, min: 0 },
   firstDepositBonusAmount:  { type: Number,  default: 100, min: 0 },
+
+  // Invite / referral bonus
+  inviteBonusEnabled: { type: Boolean, default: false },
+  inviteBonusShowMin: { type: Number,  default: 300, min: 0 },
+  inviteBonusShowMax: { type: Number,  default: 999, min: 0 },
+  inviteBonusAmount:  { type: Number,  default: 600, min: 0 },
 }, { timestamps: true })
 
 // Always return/create the single settings document

@@ -546,13 +546,6 @@ export default function Users() {
                   <input className="adm-input" type="tel" placeholder="e.g. 03001234567"
                     value={newForm.phone} onChange={e=>setNewForm(f=>({...f,phone:e.target.value}))} />
                 </div>
-                <div className="users-field-label">Share % <span style={{ color:'#555', textTransform:'none' }}>(optional)</span></div>
-                <div className="adm-field">
-                  <i className="bi bi-pie-chart-fill adm-field-icon" style={{ color:'#ffd700' }}></i>
-                  <input className="adm-input" type="number" min="0" max="100" placeholder="e.g. 95"
-                    value={newForm.sharePercent} onChange={e=>setNewForm(f=>({...f,sharePercent:e.target.value}))} />
-                  <span style={{ color:'#ffd700', fontWeight:800, paddingRight:10 }}>%</span>
-                </div>
               </div>
               <div className="users-modal-footer">
                 <button type="button" className="adm-btn-neutral" onClick={() => setNewModal(false)}>Cancel</button>
@@ -581,7 +574,13 @@ export default function Users() {
               <button className="users-modal-close" onClick={() => setEditModal(null)}><i className="bi bi-x-lg"></i></button>
             </div>
             <div className="users-modal-body">
-              <div className="users-field-label">New Password <span style={{ color:'#555', textTransform:'none' }}>(blank = keep)</span></div>
+              <div className="users-field-label">WhatsApp</div>
+              <div className="adm-field">
+                <i className="bi bi-whatsapp adm-field-icon" style={{ color:'#25d366' }}></i>
+                <input className="adm-input" type="tel" value={editModal.phone || '—'} readOnly
+                  style={{ color:'#aaa', cursor:'default' }} />
+              </div>
+              <div className="users-field-label" style={{ marginTop:16 }}>New Password <span style={{ color:'#555', textTransform:'none' }}>(blank = keep)</span></div>
               <div className="adm-field">
                 <i className="bi bi-lock-fill adm-field-icon"></i>
                 <input className="adm-input" type={showEditPw?'text':'password'} placeholder="New password"
@@ -589,13 +588,6 @@ export default function Users() {
                 <button type="button" className="adm-eye" onClick={()=>setShowEditPw(s=>!s)}>
                   <i className={`bi bi-eye${showEditPw?'':'-slash'}`}></i>
                 </button>
-              </div>
-              <div className="users-field-label" style={{ marginTop:16 }}>Share %</div>
-              <div className="adm-field">
-                <i className="bi bi-pie-chart-fill adm-field-icon" style={{ color:'#ffd700' }}></i>
-                <input className="adm-input" type="number" min="0" max="100"
-                  value={editShare} onChange={e=>setEditShare(e.target.value)} />
-                <span style={{ color:'#ffd700', fontWeight:800, paddingRight:10 }}>%</span>
               </div>
               <div className="users-field-label" style={{ marginTop:16 }}>Status</div>
               <div className="users-status-toggle">

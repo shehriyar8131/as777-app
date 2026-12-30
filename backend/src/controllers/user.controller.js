@@ -99,19 +99,32 @@ export const myTransactions = asyncHandler(async (req, res) => {
 
 // GET /api/users/referrals
 export const myReferrals = asyncHandler(async (req, res) => {
-  const [referrals, total] = await Promise.all([
+  // Direct referrals (users who used this user's referral link)
+  const [directReferrals, directTotal] = await Promise.all([
     User.find({ referredBy: req.user._id })
       .sort({ createdAt: -1 })
       .limit(100)
-      .select('username createdAt')
+      .select('username createdAt isActive referralCount')
       .lean(),
     User.countDocuments({ referredBy: req.user._id }),
   ])
 
+  // Count total downline (all levels) using BFS
+  let totalDownline = 0
+  let queue = [req.user._id]
+  while (queue.length > 0) {
+    const children = await User.find({ referredBy: { $in: queue } })
+      .select('_id')
+      .lean()
+    totalDownline += children.length
+    queue = children.map(c => c._id)
+  }
+
   res.json({
     success: true,
     referralCode: req.user.referralCode,
-    referralCount: total,
-    referrals,
+    directCount: directTotal,
+    totalDownline,
+    referrals: directReferrals,
   })
 })
