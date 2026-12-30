@@ -169,7 +169,7 @@ export default function ReferralSettings() {
         {joinEnabled && (
           <div style={{ marginTop: 18 }}>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>
-              <Field label="Actual Bonus (PKR)" sub="wallet mein credit" iconCls="bi bi-currency-rupee" iconColor="#39ff14"
+              <Field label="Actual Bonus (PKR)" sub="wallet mein credit" iconCls="bi bi-coin" iconColor="#39ff14"
                 placeholder="e.g. 600" value={joinAmount} onChange={setJoinAmount} />
               <Field label="Show Min (PKR)" sub="user ko dikhega" iconCls="bi bi-eye" iconColor="#5bc8f5"
                 placeholder="e.g. 300" value={joinShowMin} onChange={setJoinShowMin} />
@@ -183,7 +183,7 @@ export default function ReferralSettings() {
                 <span><i className="bi bi-eye" style={{ color: '#5bc8f5', marginRight: 4 }}></i>
                   User dekhega: <b style={{ color: '#fff' }}>PKR {Number(joinShowMin || 0).toLocaleString()} – {Number(joinShowMax || 0).toLocaleString()}</b>
                 </span>
-                <span><i className="bi bi-currency-rupee" style={{ color: '#39ff14', marginRight: 4 }}></i>
+                <span><i className="bi bi-coin" style={{ color: '#39ff14', marginRight: 4 }}></i>
                   Actually milega: <b style={{ color: '#39ff14' }}>PKR {Number(joinAmount || 0).toLocaleString()}</b>
                 </span>
               </div>
@@ -234,7 +234,7 @@ export default function ReferralSettings() {
                       placeholder="e.g. 500" value={tier.minDeposit} onChange={v => setTier(i, 'minDeposit', v)} />
                     <Field label="Max Deposit (PKR)" sub="blank = ∞" iconCls="bi bi-chevron-double-right" iconColor="#5bc8f5"
                       placeholder="blank = unlimited" value={tier.maxDeposit} onChange={v => setTier(i, 'maxDeposit', v)} />
-                    <Field label="Actual Bonus (PKR)" sub="*wallet credit" iconCls="bi bi-currency-rupee" iconColor="#39ff14"
+                    <Field label="Actual Bonus (PKR)" sub="*wallet credit" iconCls="bi bi-coin" iconColor="#39ff14"
                       placeholder="e.g. 300" value={tier.bonusAmount} onChange={v => setTier(i, 'bonusAmount', v)} />
                     <Field label="Show Min (PKR)" sub="display" iconCls="bi bi-eye" iconColor="#a78bfa"
                       placeholder="e.g. 200" value={tier.showMin} onChange={v => setTier(i, 'showMin', v)} />
@@ -249,7 +249,7 @@ export default function ReferralSettings() {
                         Friend deposit:{' '}
                         <b style={{ color: '#fff' }}>PKR {Number(tier.minDeposit).toLocaleString()}{tier.maxDeposit ? ` – ${Number(tier.maxDeposit).toLocaleString()}` : '+'}</b>
                       </span>
-                      <span><i className="bi bi-arrow-right" style={{ color: '#39ff14', marginRight: 4 }}></i>
+                      <span><i className="bi bi-coin" style={{ color: '#39ff14', marginRight: 4 }}></i>
                         Referrer ko: <b style={{ color: '#39ff14' }}>PKR {Number(tier.bonusAmount).toLocaleString()}</b>
                       </span>
                       {(tier.showMin || tier.showMax) && (

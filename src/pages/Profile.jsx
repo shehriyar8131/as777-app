@@ -85,7 +85,7 @@ export default function Profile() {
               {user ? (user.balance ?? 0).toFixed(2) : '0.00'}
             </span>
             <span className="pf-balance-label">
-              <i className="bi bi-currency-rupee"></i> Balance
+              <span style={{ fontWeight:800, fontSize:11 }}>PKR</span> Balance
             </span>
           </div>
           <div className="pf-balance-divider"></div>

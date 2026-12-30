@@ -143,7 +143,7 @@ export default function InviteBonus() {
                       </span>
                     </div>
                     <div className="adm-field">
-                      <i className="bi bi-currency-rupee adm-field-icon" style={{ color: '#39ff14' }}></i>
+                      <i className="bi bi-coin adm-field-icon" style={{ color: '#39ff14' }}></i>
                       <input className="adm-input" type="number" min="0" placeholder="e.g. 600"
                         value={cfg.inviteBonusAmount}
                         onChange={e => setC('inviteBonusAmount', Number(e.target.value))} />
@@ -166,7 +166,7 @@ export default function InviteBonus() {
                     </b>
                   </span>
                   <span>
-                    <i className="bi bi-currency-rupee" style={{ color: '#39ff14', marginRight: 5 }}></i>
+                    <i className="bi bi-coin" style={{ color: '#39ff14', marginRight: 5 }}></i>
                     Actually milega:{' '}
                     <b style={{ color: '#39ff14' }}>PKR {Number(cfg.inviteBonusAmount || 0).toLocaleString()}</b>
                   </span>

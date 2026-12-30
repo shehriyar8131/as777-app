@@ -34,7 +34,7 @@ export default function TopNav() {
           <>
             {/* Balance with refresh button */}
             <div className="nav-balance-pill" onClick={() => navigate('/User/Profile')}>
-              <i className="bi bi-currency-rupee" style={{ color:'#39ff14', fontSize:13 }}></i>
+              <span style={{ color:'#39ff14', fontSize:11, fontWeight:800, letterSpacing:0.5 }}>PKR</span>
               <span className="nav-balance-val">{(user.balance ?? 0).toFixed(2)}</span>
             </div>
             <button

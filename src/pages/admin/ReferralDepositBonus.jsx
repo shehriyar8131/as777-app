@@ -219,7 +219,7 @@ export default function ReferralDepositBonus() {
                             </span>
                           </div>
                           <div className="adm-field">
-                            <i className="bi bi-currency-rupee adm-field-icon" style={{ color: '#39ff14' }}></i>
+                            <i className="bi bi-coin adm-field-icon" style={{ color: '#39ff14' }}></i>
                             <input className="adm-input" type="number" min="1" placeholder="e.g. 300"
                               value={tier.bonusAmount}
                               onChange={e => updateTier(i, 'bonusAmount', e.target.value)} />

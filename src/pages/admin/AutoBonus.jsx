@@ -105,7 +105,7 @@ export default function AutoBonus() {
                   </span>
                 </div>
                 <div className="adm-field">
-                  <i className="bi bi-currency-rupee adm-field-icon" style={{ color:'#39ff14' }}></i>
+                  <i className="bi bi-coin adm-field-icon" style={{ color:'#39ff14' }}></i>
                   <input className="adm-input" type="number" min="0" placeholder="e.g. 50"
                     value={cfg[amountKey]}
                     onChange={e => setC(amountKey, Number(e.target.value))} />
@@ -121,7 +121,7 @@ export default function AutoBonus() {
                 User sees: <b style={{ color:'#fff' }}>PKR {Number(cfg[showMinKey]||0).toLocaleString()} – {Number(cfg[showMaxKey]||0).toLocaleString()}</b>
               </span>
               <span>
-                <i className="bi bi-currency-rupee" style={{ color:'#39ff14', marginRight:4 }}></i>
+                <i className="bi bi-coin" style={{ color:'#39ff14', marginRight:4 }}></i>
                 Actually credited: <b style={{ color:'#39ff14' }}>PKR {Number(cfg[amountKey]||0).toLocaleString()}</b>
               </span>
             </div>

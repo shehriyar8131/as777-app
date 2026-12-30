@@ -233,7 +233,7 @@ export default function AdminBonuses() {
                       Bonus Amount (PKR) <span style={{ color:'#ff6b6b', textTransform:'none' }}>*</span>
                     </div>
                     <div className="adm-field">
-                      <i className="bi bi-currency-rupee adm-field-icon" style={{ color:'#39ff14' }}></i>
+                      <i className="bi bi-coin adm-field-icon" style={{ color:'#39ff14' }}></i>
                       <input className="adm-input" type="number" min="1" placeholder="e.g. 500"
                         value={form.amount} onChange={e=>setForm(f=>({...f,amount:e.target.value}))} />
                     </div>
@@ -243,7 +243,7 @@ export default function AdminBonuses() {
                       Min Deposit (PKR) <span style={{ color:'#555', textTransform:'none' }}>(optional)</span>
                     </div>
                     <div className="adm-field">
-                      <i className="bi bi-currency-rupee adm-field-icon" style={{ color:'#ffd700' }}></i>
+                      <i className="bi bi-coin adm-field-icon" style={{ color:'#ffd700' }}></i>
                       <input className="adm-input" type="number" min="0" placeholder="0 = no limit"
                         value={form.requiredDeposit} onChange={e=>setForm(f=>({...f,requiredDeposit:e.target.value}))} />
                     </div>

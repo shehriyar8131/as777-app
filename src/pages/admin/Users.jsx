@@ -682,7 +682,7 @@ export default function Users() {
               {/* Amount */}
               <div className="users-field-label" style={{ marginTop:16 }}>Amount</div>
               <div className="adm-field">
-                <i className="bi bi-currency-rupee adm-field-icon" style={{ color:'#39ff14' }}></i>
+                <i className="bi bi-coin adm-field-icon" style={{ color:'#39ff14' }}></i>
                 <input className="adm-input" type="number" min="1" placeholder="Enter amount"
                   value={txAmount} onChange={e=>setTxAmount(e.target.value)} />
               </div>
