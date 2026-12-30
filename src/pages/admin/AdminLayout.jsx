@@ -4,11 +4,24 @@ import toast from 'react-hot-toast'
 
 const API   = import.meta.env.VITE_API_URL || 'http://localhost:5000'
 const TKEY  = 'as777_admin_token'
+const ACTIVE_KEY = 'as777_admin_last_active'
 const LOGIN = '/x7k9-panel/login'
+const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000
+
+function isAdminSessionExpired() {
+  const ts = localStorage.getItem(ACTIVE_KEY)
+  if (!ts) return false
+  return Date.now() - Number(ts) > THIRTY_DAYS_MS
+}
+
+function touchAdminActive() {
+  localStorage.setItem(ACTIVE_KEY, String(Date.now()))
+}
 
 export function useAdminAuth() {
   const token = localStorage.getItem(TKEY)
   const authFetch = useCallback(async (path, opts = {}) => {
+    touchAdminActive() // any admin API call = admin is active
     return fetch(`${API}${path}`, {
       ...opts,
       headers: {
@@ -32,6 +45,13 @@ export default function AdminLayout() {
   const dropRef               = useRef(null)
 
   useEffect(() => {
+    // If 30 days have passed since last admin activity, clear and redirect
+    if (isAdminSessionExpired()) {
+      localStorage.removeItem(TKEY)
+      localStorage.removeItem(ACTIVE_KEY)
+      navigate(LOGIN, { replace: true })
+      return
+    }
     if (!token) { navigate(LOGIN, { replace: true }); return }
     authFetch('/api/auth/me')
       .then(r => r.json())
@@ -41,10 +61,15 @@ export default function AdminLayout() {
           setChecking(false)
         } else {
           localStorage.removeItem(TKEY)
+          localStorage.removeItem(ACTIVE_KEY)
           navigate(LOGIN, { replace: true })
         }
       })
-      .catch(() => { localStorage.removeItem(TKEY); navigate(LOGIN, { replace: true }) })
+      .catch(() => {
+        localStorage.removeItem(TKEY)
+        localStorage.removeItem(ACTIVE_KEY)
+        navigate(LOGIN, { replace: true })
+      })
   }, []) // eslint-disable-line
 
   // Close dropdown on outside click
@@ -67,6 +92,7 @@ export default function AdminLayout() {
 
   const handleLogout = () => {
     localStorage.removeItem(TKEY)
+    localStorage.removeItem(ACTIVE_KEY)
     toast.success('Logged out')
     navigate(LOGIN, { replace: true })
   }

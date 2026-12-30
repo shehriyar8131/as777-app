@@ -1,17 +1,40 @@
 import { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react'
 
-const API = import.meta.env.VITE_API_URL || 'http://localhost:5000'
+const API       = import.meta.env.VITE_API_URL || 'http://localhost:5000'
+const TKEY      = 'as777_token'
+const ACTIVE_KEY = 'as777_last_active'
+const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000
+
+// Returns true if the last-active timestamp is older than 30 days (or missing)
+function isSessionExpired() {
+  const ts = localStorage.getItem(ACTIVE_KEY)
+  if (!ts) return false // no timestamp yet — don't expire on first load
+  return Date.now() - Number(ts) > THIRTY_DAYS_MS
+}
+
+function touchActive() {
+  localStorage.setItem(ACTIVE_KEY, String(Date.now()))
+}
 
 const AuthContext = createContext(null)
 
 export function AuthProvider({ children }) {
   const [user,    setUser]    = useState(null)
-  const [token,   setToken]   = useState(() => localStorage.getItem('as777_token') || null)
+  const [token,   setToken]   = useState(() => {
+    // On init: if 30 days have passed since last activity, clear token immediately
+    if (isSessionExpired()) {
+      localStorage.removeItem(TKEY)
+      localStorage.removeItem(ACTIVE_KEY)
+      return null
+    }
+    return localStorage.getItem(TKEY) || null
+  })
   const [loading, setLoading] = useState(true)
   const [unclaimedCount, setUnclaimedCount] = useState(0)
   const pollRef = useRef(null)
 
   const authFetch = useCallback(async (path, opts = {}) => {
+    touchActive() // any authenticated request = user is active
     return fetch(`${API}${path}`, {
       ...opts,
       headers: {
@@ -27,6 +50,7 @@ export function AuthProvider({ children }) {
   const refreshBalance = useCallback(async () => {
     if (!token) return
     try {
+      touchActive()
       const res  = await fetch(`${API}/api/users/balance`, {
         headers: { Authorization: `Bearer ${token}` },
         credentials: 'include',
@@ -91,7 +115,8 @@ export function AuthProvider({ children }) {
     if (!data.success) throw new Error(data.message || 'Login failed')
     setToken(data.token)
     setUser(data.user)
-    localStorage.setItem('as777_token', data.token)
+    localStorage.setItem(TKEY, data.token)
+    touchActive() // record login time as first activity
     return data.user
   }
 
@@ -100,7 +125,8 @@ export function AuthProvider({ children }) {
     setUser(null)
     setUnclaimedCount(0)
     clearInterval(pollRef.current)
-    localStorage.removeItem('as777_token')
+    localStorage.removeItem(TKEY)
+    localStorage.removeItem(ACTIVE_KEY)
   }
 
   const refreshUser = async () => {

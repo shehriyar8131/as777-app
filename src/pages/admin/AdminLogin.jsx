@@ -29,6 +29,7 @@ export default function AdminLogin() {
         return
       }
       localStorage.setItem('as777_admin_token', data.token)
+      localStorage.setItem('as777_admin_last_active', String(Date.now()))
       toast.success('Welcome!')
       navigate('/x7k9-panel/dashboard', { replace: true })
     } catch {
