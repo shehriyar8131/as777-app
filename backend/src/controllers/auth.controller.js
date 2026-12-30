@@ -50,12 +50,12 @@ export const register = asyncHandler(async (req, res) => {
   const finalUsername = username?.trim() || `user${phone.trim().slice(-6)}`
   const finalPhone    = phone?.trim() || undefined
 
-  // Resolve referrer
+  // Resolve referrer — invalid code is silently ignored (don't block registration)
   let referredBy
   if (referralCode) {
-    const referrer = await User.findOne({ referralCode: referralCode.toUpperCase() })
-    if (!referrer) throw new ApiError(400, 'Invalid referral code')
-    referredBy = referrer._id
+    const referrer = await User.findOne({ referralCode: referralCode.toUpperCase().trim() })
+    if (referrer) referredBy = referrer._id
+    // invalid code → just skip, don't throw
   }
 
   const user = await User.create({

@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useState, useEffect } from 'react'
+import { useNavigate, useLocation } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import logo from '../assets/logo.png'
 import { useAuth } from '../context/AuthContext'
@@ -30,17 +30,30 @@ function PasswordStrength({ password }) {
 
 export default function Register() {
   const navigate     = useNavigate()
+  const location     = useLocation()
   const { login }    = useAuth()
 
   // idType: 'username' | 'phone'
-  const [idType,    setIdType]    = useState('username')
-  const [idValue,   setIdValue]   = useState('')
-  const [password,  setPassword]  = useState('')
-  const [confirm,   setConfirm]   = useState('')
-  const [showPass,  setShowPass]  = useState(false)
-  const [showConf,  setShowConf]  = useState(false)
-  const [agreed,    setAgreed]    = useState(false)
-  const [busy,      setBusy]      = useState(false)
+  const [idType,       setIdType]       = useState('username')
+  const [idValue,      setIdValue]      = useState('')
+  const [password,     setPassword]     = useState('')
+  const [confirm,      setConfirm]      = useState('')
+  const [showPass,     setShowPass]     = useState(false)
+  const [showConf,     setShowConf]     = useState(false)
+  const [agreed,       setAgreed]       = useState(false)
+  const [busy,         setBusy]         = useState(false)
+  const [refCode,      setRefCode]      = useState('')
+  const [refFromUrl,   setRefFromUrl]   = useState(false) // true = came from invite link
+
+  // Read ?ref= from URL on mount
+  useEffect(() => {
+    const params = new URLSearchParams(location.search)
+    const ref    = params.get('ref') || params.get('referral') || ''
+    if (ref) {
+      setRefCode(ref.toUpperCase().trim())
+      setRefFromUrl(true)
+    }
+  }, []) // eslint-disable-line
 
   const submit = async e => {
     e.preventDefault()
@@ -57,6 +70,7 @@ export default function Register() {
     const body = { password }
     if (idType === 'username') body.username = idValue.trim()
     else                       body.phone    = idValue.trim()
+    if (refCode.trim())            body.referralCode = refCode.trim().toUpperCase()
 
     setBusy(true)
     try {
@@ -73,7 +87,6 @@ export default function Register() {
       const identifier = idType === 'username' ? idValue.trim() : (data.user?.username || idValue.trim())
       await login(identifier, password)
 
-      // Show bonus notification if signup bonus is available
       if (data.signupBonusPending) {
         toast('🎁 You have a Sign Up Bonus waiting! Go to Promo → Mission to claim it.', {
           duration: 6000,
@@ -198,6 +211,40 @@ export default function Register() {
             <i className={`bi ${showConf ? 'bi-eye' : 'bi-eye-slash'}`}></i>
           </button>
         </div>
+
+        {/* Referral Code */}
+        <div className="auth-input-row" style={{ marginTop:10 }}>
+          <div className="auth-prefix-icon">
+            <i className="bi bi-ticket-perforated-fill" style={{ color: refFromUrl ? '#39ff14' : '#888' }}></i>
+          </div>
+          <input
+            type="text"
+            className="auth-input"
+            placeholder="Referral code (optional)"
+            value={refCode}
+            onChange={e => !refFromUrl && setRefCode(e.target.value.toUpperCase())}
+            readOnly={refFromUrl}
+            style={refFromUrl ? {
+              color: '#39ff14',
+              letterSpacing: '2px',
+              fontWeight: 700,
+              cursor: 'not-allowed',
+              background: '#0a1a0a',
+            } : {}}
+            autoComplete="off"
+          />
+          {refFromUrl && (
+            <div className="auth-prefix-icon" style={{ marginLeft:0, marginRight:4 }}>
+              <i className="bi bi-check-circle-fill" style={{ color:'#39ff14', fontSize:16 }}></i>
+            </div>
+          )}
+        </div>
+        {refFromUrl && (
+          <p style={{ fontSize:11, color:'#39ff14', marginTop:4, marginLeft:4, display:'flex', alignItems:'center', gap:5 }}>
+            <i className="bi bi-info-circle"></i>
+            Referral code applied from invite link
+          </p>
+        )}
 
         {/* Agreement */}
         <label className="auth-remember" style={{ marginTop:14, alignItems:'flex-start', gap:10 }}>
