@@ -2,6 +2,7 @@ import ReferralBonusSettings from '../models/ReferralBonus.model.js'
 import ReferralBonusClaim    from '../models/ReferralBonusClaim.model.js'
 import Transaction           from '../models/Transaction.model.js'
 import User                  from '../models/User.model.js'
+import SiteSettings          from '../models/SiteSettings.model.js'
 import ApiError              from '../utils/apiError.js'
 import asyncHandler          from '../utils/asyncHandler.js'
 import { creditBalance }     from '../services/wallet.service.js'
@@ -44,6 +45,31 @@ export const updateRefBonusSettings = asyncHandler(async (req, res) => {
   await settings.save()
   res.json({ success: true, settings })
 })
+
+// ─────────────────────────────────────────────────────────
+// INTERNAL — called right after a new user registers with a ref code
+// referrerId = the referrer's _id, newUserId = new user's _id
+// ─────────────────────────────────────────────────────────
+export const triggerInviteBonus = async (referrerId, newUserId) => {
+  try {
+    const cfg = await SiteSettings.getSingleton()
+    if (!cfg.inviteBonusEnabled || !cfg.inviteBonusAmount) return
+
+    await ReferralBonusClaim.create({
+      bonusType:    'invite',
+      referrer:     referrerId,
+      referredUser: newUserId,
+      depositTxId:  null,
+      depositAmount: 0,
+      bonusAmount:  cfg.inviteBonusAmount,
+      showMin:      cfg.inviteBonusShowMin || 0,
+      showMax:      cfg.inviteBonusShowMax || 0,
+      status:       'unclaimed',
+    })
+  } catch (err) {
+    if (err.code !== 11000) console.error('[referralBonus] invite trigger error:', err.message)
+  }
+}
 
 // ─────────────────────────────────────────────────────────
 // INTERNAL — called after a deposit is approved
@@ -115,7 +141,9 @@ export const claimReferralBonus = asyncHandler(async (req, res) => {
     method:       'admin',
     status:       'approved',
     amount:       claim.bonusAmount,
-    adminNote:    `Referral bonus — friend deposited PKR ${claim.depositAmount.toLocaleString()}`,
+    adminNote:    claim.bonusType === 'invite'
+      ? `Invite bonus — ${claim.referredUser} joined using your referral`
+      : `Referral deposit bonus — friend deposited PKR ${claim.depositAmount.toLocaleString()}`,
     balanceAfter,
   })
 

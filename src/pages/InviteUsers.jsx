@@ -261,54 +261,65 @@ export default function InviteUsers() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
 
               {/* Unclaimed bonuses */}
-              {refUnclaimed.map(rc => (
-                <div key={rc._id} style={{
-                  display: 'flex', alignItems: 'center', gap: 12,
-                  background: '#a78bfa08', border: '1px solid #a78bfa30',
-                  borderRadius: 12, padding: '12px 14px',
-                }}>
-                  <div style={{
-                    width: 42, height: 42, borderRadius: '50%', flexShrink: 0,
-                    background: '#a78bfa20', border: '1px solid #a78bfa40',
-                    color: '#a78bfa', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    fontSize: 18,
+              {refUnclaimed.map(rc => {
+                const isInvite = rc.bonusType === 'invite'
+                const color    = isInvite ? '#39ff14' : '#a78bfa'
+                const gradient = isInvite
+                  ? 'linear-gradient(135deg,#39ff14,#22c55e)'
+                  : 'linear-gradient(135deg,#a78bfa,#6d28d9)'
+                return (
+                  <div key={rc._id} style={{
+                    display: 'flex', alignItems: 'center', gap: 12,
+                    background: `${color}08`, border: `1px solid ${color}30`,
+                    borderRadius: 12, padding: '12px 14px',
                   }}>
-                    <i className="bi bi-person-plus-fill"></i>
+                    <div style={{
+                      width: 42, height: 42, borderRadius: '50%', flexShrink: 0,
+                      background: `${color}20`, border: `1px solid ${color}40`,
+                      color, display: 'flex', alignItems: 'center', justifyContent: 'center',
+                      fontSize: 18,
+                    }}>
+                      <i className={`bi ${isInvite ? 'bi-person-check-fill' : 'bi-person-plus-fill'}`}></i>
+                    </div>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ fontWeight: 700, fontSize: 13, color }}>
+                        {isInvite ? 'Invite Bonus' : 'Referral Deposit Bonus'}
+                      </div>
+                      <div style={{ fontSize: 12, color: '#888', marginTop: 2 }}>
+                        <i className="bi bi-person-fill" style={{ marginRight: 4 }}></i>
+                        {rc.referredUser?.username || 'Friend'}
+                        {isInvite ? ' ne register kiya' : ' ne deposit kiya'}
+                      </div>
+                      <div style={{ fontSize: 13, fontWeight: 800, color, marginTop: 3 }}>
+                        {rc.showMin > 0 || rc.showMax > 0
+                          ? `PKR ${rc.showMin.toLocaleString()} – ${rc.showMax.toLocaleString()}`
+                          : `PKR ${rc.bonusAmount.toLocaleString()}`}
+                      </div>
+                      {!isInvite && rc.depositAmount > 0 && (
+                        <div style={{ fontSize: 11, color: '#666', marginTop: 1 }}>
+                          Deposit amount: PKR {rc.depositAmount.toLocaleString()}
+                        </div>
+                      )}
+                    </div>
+                    <button
+                      onClick={() => claimBonus(rc)}
+                      disabled={claiming === rc._id}
+                      style={{
+                        background: gradient,
+                        color: isInvite ? '#000' : '#fff',
+                        border: 'none', borderRadius: 8,
+                        padding: '8px 16px', fontWeight: 700, fontSize: 13,
+                        cursor: claiming === rc._id ? 'not-allowed' : 'pointer',
+                        opacity: claiming === rc._id ? 0.7 : 1, flexShrink: 0,
+                      }}
+                    >
+                      {claiming === rc._id
+                        ? <i className="bi bi-arrow-repeat adm-spin"></i>
+                        : 'Claim'}
+                    </button>
                   </div>
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontWeight: 700, fontSize: 13, color: '#e0e0e0' }}>
-                      Referral Bonus
-                    </div>
-                    <div style={{ fontSize: 12, color: '#888', marginTop: 2 }}>
-                      <i className="bi bi-person-fill" style={{ marginRight: 4 }}></i>
-                      {rc.referredUser?.username || 'Friend'} ne deposit kiya
-                    </div>
-                    <div style={{ fontSize: 13, fontWeight: 800, color: '#a78bfa', marginTop: 3 }}>
-                      {rc.showMin > 0 || rc.showMax > 0
-                        ? `PKR ${rc.showMin.toLocaleString()} – ${rc.showMax.toLocaleString()}`
-                        : `PKR ${rc.bonusAmount.toLocaleString()}`}
-                    </div>
-                    <div style={{ fontSize: 11, color: '#666', marginTop: 1 }}>
-                      Deposit amount: PKR {rc.depositAmount.toLocaleString()}
-                    </div>
-                  </div>
-                  <button
-                    onClick={() => claimBonus(rc)}
-                    disabled={claiming === rc._id}
-                    style={{
-                      background: 'linear-gradient(135deg,#a78bfa,#6d28d9)',
-                      color: '#fff', border: 'none', borderRadius: 8,
-                      padding: '8px 16px', fontWeight: 700, fontSize: 13,
-                      cursor: claiming === rc._id ? 'not-allowed' : 'pointer',
-                      opacity: claiming === rc._id ? 0.7 : 1, flexShrink: 0,
-                    }}
-                  >
-                    {claiming === rc._id
-                      ? <i className="bi bi-arrow-repeat adm-spin"></i>
-                      : 'Claim'}
-                  </button>
-                </div>
-              ))}
+                )
+              })}
 
               {/* Claimed bonuses */}
               {refClaimed.map(rc => (

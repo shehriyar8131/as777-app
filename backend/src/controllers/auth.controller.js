@@ -4,6 +4,7 @@ import asyncHandler from '../utils/asyncHandler.js'
 import { signToken } from '../utils/jwt.js'
 import SiteSettings from '../models/SiteSettings.model.js'
 import Transaction from '../models/Transaction.model.js'
+import { triggerInviteBonus } from './referralBonus.controller.js'
 
 // Random amount between min and max (inclusive)
 const randBonus = (min, max) =>
@@ -67,6 +68,8 @@ export const register = asyncHandler(async (req, res) => {
 
   if (referredBy) {
     await User.updateOne({ _id: referredBy }, { $inc: { referralCount: 1 } })
+    // Invite bonus — referrer ko turant unclaimed mein bonus mile
+    await triggerInviteBonus(referredBy, user._id)
   }
 
   // Note: signup bonus is NOT auto-credited here.

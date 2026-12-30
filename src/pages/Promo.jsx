@@ -80,11 +80,15 @@ function UnclaimedTab() {
     </div>
   )
 
-  const available      = bonuses.filter(b => !b._claimed)
-  const claimed        = bonuses.filter(b => b._claimed)
-  const refUnclaimed   = refBonuses.filter(r => r.status === 'unclaimed')
-  const refClaimed     = refBonuses.filter(r => r.status === 'claimed')
-  const hasAnything    = available.length || claimed.length || refUnclaimed.length || refClaimed.length
+  const available    = bonuses.filter(b => !b._claimed)
+  const claimed      = bonuses.filter(b => b._claimed)
+
+  // invite = jab dost register kare, deposit = jab dost deposit kare
+  const inviteUnclaimed  = refBonuses.filter(r => r.status === 'unclaimed' && r.bonusType === 'invite')
+  const depositUnclaimed = refBonuses.filter(r => r.status === 'unclaimed' && r.bonusType !== 'invite')
+  const refUnclaimed     = refBonuses.filter(r => r.status === 'unclaimed')
+  const refClaimed       = refBonuses.filter(r => r.status === 'claimed')
+  const hasAnything      = available.length || claimed.length || refUnclaimed.length || refClaimed.length
 
   if (!hasAnything) return (
     <div className="pv2-empty-state">
@@ -93,47 +97,72 @@ function UnclaimedTab() {
     </div>
   )
 
+  // Helper: render one referral bonus card (unclaimed)
+  const RefCard = ({ rc }) => {
+    const isInvite = rc.bonusType === 'invite'
+    const color    = isInvite ? '#39ff14' : '#a78bfa'
+    const gradient = isInvite
+      ? 'linear-gradient(135deg,#39ff14,#22c55e)'
+      : 'linear-gradient(135deg,#a78bfa,#6d28d9)'
+    return (
+      <div className="unclaimed-card" style={{ borderColor: `${color}30`, background: `${color}08` }}>
+        <div className="unclaimed-icon-wrap" style={{ background: `${color}20`, borderColor: `${color}40`, color }}>
+          <i className={`bi ${isInvite ? 'bi-person-check-fill' : 'bi-person-plus-fill'}`}></i>
+        </div>
+        <div className="unclaimed-info">
+          <div className="unclaimed-title" style={{ color }}>
+            {isInvite ? 'Invite Bonus' : 'Referral Deposit Bonus'}
+          </div>
+          <div className="unclaimed-desc" style={{ color: '#888' }}>
+            <i className="bi bi-person-fill" style={{ marginRight: 4 }}></i>
+            {rc.referredUser?.username || 'Friend'}
+            {isInvite ? ' ne register kiya' : ' ne deposit kiya'}
+          </div>
+          <div className="unclaimed-amount" style={{ color }}>
+            {rc.showMin > 0 || rc.showMax > 0
+              ? `PKR ${rc.showMin.toLocaleString()} – ${rc.showMax.toLocaleString()}`
+              : `PKR ${rc.bonusAmount.toLocaleString()}`}
+          </div>
+          {!isInvite && rc.depositAmount > 0 && (
+            <div style={{ fontSize: 11, color: '#666', marginTop: 2 }}>
+              Friend deposit: PKR {rc.depositAmount.toLocaleString()}
+            </div>
+          )}
+        </div>
+        <button
+          className="unclaimed-claim-btn"
+          style={{ background: gradient }}
+          disabled={claiming === rc._id}
+          onClick={() => claimRefBonus(rc)}
+        >
+          {claiming === rc._id
+            ? <i className="bi bi-arrow-repeat adm-spin"></i>
+            : 'Claim'}
+        </button>
+      </div>
+    )
+  }
+
   return (
     <div className="unclaimed-wrap">
 
-      {/* ── Referral deposit bonuses (unclaimed) ── */}
-      {refUnclaimed.length > 0 && (
+      {/* ── Invite bonuses (register karne par) ── */}
+      {inviteUnclaimed.length > 0 && (
+        <>
+          <div className="unclaimed-section-title">
+            <i className="bi bi-person-check-fill" style={{ color: '#39ff14' }}></i> Invite Bonus
+          </div>
+          {inviteUnclaimed.map(rc => <RefCard key={rc._id} rc={rc} />)}
+        </>
+      )}
+
+      {/* ── Deposit bonuses (deposit karne par) ── */}
+      {depositUnclaimed.length > 0 && (
         <>
           <div className="unclaimed-section-title">
             <i className="bi bi-person-plus-fill" style={{ color: '#a78bfa' }}></i> Referral Deposit Bonus
           </div>
-          {refUnclaimed.map(rc => (
-            <div key={rc._id} className="unclaimed-card" style={{ borderColor: '#a78bfa30', background: '#a78bfa08' }}>
-              <div className="unclaimed-icon-wrap" style={{ background: '#a78bfa20', borderColor: '#a78bfa40', color: '#a78bfa' }}>
-                <i className="bi bi-person-plus-fill"></i>
-              </div>
-              <div className="unclaimed-info">
-                <div className="unclaimed-title">Referral Bonus</div>
-                <div className="unclaimed-desc" style={{ color: '#888' }}>
-                  <i className="bi bi-person-fill" style={{ marginRight: 4 }}></i>
-                  {rc.referredUser?.username || 'Friend'} ne deposit kiya
-                </div>
-                <div className="unclaimed-amount" style={{ color: '#a78bfa' }}>
-                  {rc.showMin > 0 || rc.showMax > 0
-                    ? `PKR ${rc.showMin.toLocaleString()} – ${rc.showMax.toLocaleString()}`
-                    : `PKR ${rc.bonusAmount.toLocaleString()}`}
-                </div>
-                <div style={{ fontSize: 11, color: '#666', marginTop: 2 }}>
-                  Friend deposit: PKR {rc.depositAmount.toLocaleString()}
-                </div>
-              </div>
-              <button
-                className="unclaimed-claim-btn"
-                style={{ background: 'linear-gradient(135deg,#a78bfa,#6d28d9)' }}
-                disabled={claiming === rc._id}
-                onClick={() => claimRefBonus(rc)}
-              >
-                {claiming === rc._id
-                  ? <i className="bi bi-arrow-repeat adm-spin"></i>
-                  : 'Claim'}
-              </button>
-            </div>
-          ))}
+          {depositUnclaimed.map(rc => <RefCard key={rc._id} rc={rc} />)}
         </>
       )}
 
@@ -193,9 +222,11 @@ function UnclaimedTab() {
                 <i className="bi bi-check-lg"></i>
               </div>
               <div className="unclaimed-info">
-                <div className="unclaimed-title">Referral Bonus — {rc.referredUser?.username || 'Friend'}</div>
+                <div className="unclaimed-title">
+                  {rc.bonusType === 'invite' ? 'Invite Bonus' : 'Referral Deposit Bonus'} — {rc.referredUser?.username || 'Friend'}
+                </div>
                 <div className="unclaimed-amount" style={{ color: '#555' }}>
-                  PKR {rc.bonusAmount.toLocaleString()} — Claimed
+                  PKR {rc.bonusAmount.toLocaleString()} — Claimed ✓
                 </div>
               </div>
               <button className="unclaimed-claim-btn unclaimed-btn-done" disabled>✓</button>
