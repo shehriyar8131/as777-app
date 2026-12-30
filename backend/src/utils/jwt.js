@@ -1,7 +1,8 @@
 import jwt from 'jsonwebtoken'
 
-const SECRET = process.env.JWT_SECRET
-const EXPIRES = process.env.JWT_EXPIRES_IN || '7d'
+const SECRET  = process.env.JWT_SECRET
+// Default 30 days — overridable via JWT_EXPIRES_IN env var
+const EXPIRES = process.env.JWT_EXPIRES_IN || '30d'
 
 if (!SECRET) {
   throw new Error('JWT_SECRET is not set. Configure it in backend/.env')

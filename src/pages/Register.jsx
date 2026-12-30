@@ -69,9 +69,18 @@ export default function Register() {
 
       if (!data.success) { toast.error(data.message || 'Registration failed'); return }
 
-      // Auto-login: use login() so AuthContext syncs immediately — no page reload needed
+      // Auto-login
       const identifier = idType === 'username' ? idValue.trim() : (data.user?.username || idValue.trim())
       await login(identifier, password)
+
+      // Show bonus notification if signup bonus is available
+      if (data.signupBonusPending) {
+        toast('🎁 You have a Sign Up Bonus waiting! Go to Promo → Mission to claim it.', {
+          duration: 6000,
+          icon: '🎁',
+          style: { background:'#0d0d0d', color:'#fff', border:'1px solid #39ff1440' },
+        })
+      }
 
       toast.success('Account created! Welcome 🎉')
       navigate('/', { replace: true })

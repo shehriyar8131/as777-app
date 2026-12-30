@@ -202,7 +202,7 @@ function HistoryTab() {
   )
 }
 
-/* ── Mission Tab ── loads auto-bonus settings and shows real rewards */
+/* ── Mission Tab ── */
 function MissionTab() {
   const { token, refreshBalance } = useAuth()
   const navigate  = useNavigate()
@@ -211,15 +211,19 @@ function MissionTab() {
   const [busy,     setBusy]     = useState(true)
   const [claiming, setClaiming] = useState(null)
 
+  // Detect PWA standalone mode (app installed)
+  const isAppInstalled = () =>
+    window.matchMedia('(display-mode: standalone)').matches ||
+    window.navigator.standalone === true ||
+    document.referrer.startsWith('android-app://')
+
   const load = async () => {
     setBusy(true)
     try {
-      // Public settings
       const cfgRes = await fetch(`${API}/api/site-settings`)
       const cfgD   = await cfgRes.json()
       if (cfgD.success) setCfg(cfgD.settings)
 
-      // Mission status (requires auth)
       if (token) {
         const mRes = await fetch(`${API}/api/missions/status`, {
           headers: { Authorization: `Bearer ${token}` },
@@ -237,7 +241,7 @@ function MissionTab() {
     if (!token) { navigate('/User/Register'); return }
     setClaiming(type)
     try {
-      const res  = await fetch(`${API}/api/missions/claim/${type}`, {
+      const res = await fetch(`${API}/api/missions/claim/${type}`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
       })
@@ -246,11 +250,8 @@ function MissionTab() {
       toast.success(d.message || 'Bonus claimed! 🎉')
       await refreshBalance()
       load()
-    } catch (err) {
-      toast.error(err.message || 'Failed')
-    } finally {
-      setClaiming(null)
-    }
+    } catch (err) { toast.error(err.message || 'Failed') }
+    finally { setClaiming(null) }
   }
 
   if (busy) return (
@@ -259,32 +260,34 @@ function MissionTab() {
     </div>
   )
 
-  // Build task list from cfg + missions status
+  const appInstalled = isAppInstalled()
   const tasks = []
 
   if (cfg?.signupBonusEnabled) {
     const m = missions?.signup
     tasks.push({
-      id:      'signup',
-      icon:    'bi-person-plus-fill',
-      title:   'Sign up an account',
-      reward:  `PKR ${Number(cfg.signupBonusShowMin || 0).toLocaleString()} – ${Number(cfg.signupBonusShowMax || 0).toLocaleString()}`,
-      claimed: m?.claimed ?? false,
-      canClaim: false,
-      isGuest: !token,
+      id:       'signup',
+      icon:     'bi-person-plus-fill',
+      title:    'Sign up an account',
+      reward:   `PKR ${Number(cfg.signupBonusShowMin||0).toLocaleString()} – ${Number(cfg.signupBonusShowMax||0).toLocaleString()}`,
+      claimed:  m?.claimed ?? false,
+      canClaim: !!(m?.canClaim) && !!token,
+      isGuest:  !token,
+      lockMsg:  null,
     })
   }
 
   if (cfg?.firstDepositBonusEnabled) {
     const m = missions?.firstDeposit
     tasks.push({
-      id:      'firstDeposit',
-      icon:    'bi-phone-fill',
-      title:   'Login to the APP (First deposit)',
-      reward:  `PKR ${Number(cfg.firstDepositBonusShowMin || 0).toLocaleString()} – ${Number(cfg.firstDepositBonusShowMax || 0).toLocaleString()}`,
-      claimed:  m?.claimed  ?? false,
-      canClaim: m?.canClaim ?? false,
-      isGuest: !token,
+      id:       'firstDeposit',
+      icon:     'bi-phone-fill',
+      title:    'Login to the APP (Install App)',
+      reward:   `PKR ${Number(cfg.firstDepositBonusShowMin||0).toLocaleString()} – ${Number(cfg.firstDepositBonusShowMax||0).toLocaleString()}`,
+      claimed:  m?.claimed ?? false,
+      canClaim: !!(m?.canClaim) && !!token && appInstalled,
+      isGuest:  !token,
+      lockMsg:  (token && !appInstalled && !(m?.claimed)) ? 'Install the app to claim' : null,
     })
   }
 
@@ -313,32 +316,36 @@ function MissionTab() {
                     <i className="bi bi-check-circle-fill" style={{ marginRight:4 }}></i>Claimed ✓
                   </div>
                 )}
+                {m.lockMsg && (
+                  <div style={{ fontSize:11, color:'#ffd700', marginTop:3 }}>
+                    <i className="bi bi-lock-fill" style={{ marginRight:4 }}></i>{m.lockMsg}
+                  </div>
+                )}
               </div>
             </div>
 
             {m.claimed ? (
               <button className="pv2-task-go pv2-task-go--done" disabled>✓</button>
             ) : m.isGuest ? (
-              <button className="pv2-task-go" onClick={() => navigate('/User/Register')}>
-                Go
-              </button>
+              <button className="pv2-task-go" onClick={() => navigate('/User/Register')}>Go</button>
             ) : m.canClaim ? (
               <button className="pv2-task-go" disabled={claiming === m.id}
                 onClick={() => claim(m.id)}>
-                {claiming === m.id
-                  ? <i className="bi bi-arrow-repeat adm-spin"></i>
-                  : 'Claim'}
+                {claiming === m.id ? <i className="bi bi-arrow-repeat adm-spin"></i> : 'Claim'}
+              </button>
+            ) : m.lockMsg ? (
+              <button className="pv2-task-go pv2-task-go--pending" disabled>
+                <i className="bi bi-lock-fill"></i>
               </button>
             ) : (
-              <button className="pv2-task-go pv2-task-go--pending" disabled>
-                Pending
-              </button>
+              <button className="pv2-task-go pv2-task-go--pending" disabled>Pending</button>
             )}
           </div>
         ))}
       </div>
       <p className="pv2-mission-note">
-        Sign up bonus is auto-credited on registration. First deposit bonus becomes claimable after your first deposit is approved.
+        Sign up bonus: register karo phir Mission tab se Claim karo.<br/>
+        App install bonus: app install (Add to Home Screen) karo phir Claim karo.
       </p>
     </div>
   )

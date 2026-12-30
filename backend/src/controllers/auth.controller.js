@@ -13,7 +13,8 @@ const cookieOptions = () => ({
   httpOnly: true,
   secure: process.env.NODE_ENV === 'production',
   sameSite: 'lax',
-  maxAge: (Number(process.env.JWT_COOKIE_EXPIRES) || 7) * 24 * 60 * 60 * 1000,
+  // 30 days default — override with JWT_COOKIE_EXPIRES env var (in days)
+  maxAge: (Number(process.env.JWT_COOKIE_EXPIRES) || 30) * 24 * 60 * 60 * 1000,
 })
 
 const sendTokenResponse = (res, user, statusCode = 200) => {
@@ -22,6 +23,8 @@ const sendTokenResponse = (res, user, statusCode = 200) => {
   res.status(statusCode).json({
     success: true,
     token,
+    // signupBonusPending = true tells frontend to show Mission tab notification
+    signupBonusPending: statusCode === 201,
     user: {
       id: user._id,
       username: user.username,
@@ -66,24 +69,8 @@ export const register = asyncHandler(async (req, res) => {
     await User.updateOne({ _id: referredBy }, { $inc: { referralCount: 1 } })
   }
 
-  // Auto signup bonus
-  try {
-    const cfg = await SiteSettings.getSingleton()
-    if (cfg.signupBonusEnabled && cfg.signupBonusAmount > 0) {
-      const amount = cfg.signupBonusAmount
-      await User.updateOne({ _id: user._id }, { $inc: { balance: amount } })
-      user.balance = (user.balance || 0) + amount
-      await Transaction.create({
-        user:        user._id,
-        type:        'bonus',
-        method:      'admin',
-        status:      'approved',
-        amount,
-        adminNote:   'Sign up bonus',
-        balanceAfter: user.balance,
-      })
-    }
-  } catch { /* non-fatal */ }
+  // Note: signup bonus is NOT auto-credited here.
+  // User must manually claim from Mission tab (Promo → Mission).
 
   sendTokenResponse(res, user, 201)
 })
