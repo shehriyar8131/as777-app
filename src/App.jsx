@@ -32,8 +32,7 @@ import AdminProfile from './pages/admin/AdminProfile'
 import PromoBanners from './pages/admin/PromoBanners'
 import AdminBonuses from './pages/admin/AdminBonuses'
 import AutoBonus    from './pages/admin/AutoBonus'
-import InviteBonus  from './pages/admin/InviteBonus'
-import ReferralDepositBonus from './pages/admin/ReferralDepositBonus'
+import ReferralSettings from './pages/admin/ReferralSettings'
 import './pages/admin/admin.css'
 
 function UserShell() {
@@ -98,9 +97,8 @@ export default function App() {
             <Route path="users"            element={<Users />} />
             <Route path="banners"          element={<PromoBanners />} />
             <Route path="bonuses"          element={<AdminBonuses />} />
-            <Route path="auto-bonus"       element={<AutoBonus />} />
-            <Route path="invite-bonus"          element={<InviteBonus />} />
-            <Route path="referral-deposit-bonus" element={<ReferralDepositBonus />} />
+            <Route path="auto-bonus"            element={<AutoBonus />} />
+            <Route path="referral-settings"      element={<ReferralSettings />} />
             <Route path="deposits"         element={<Deposits />} />
             <Route path="withdrawals"      element={<Withdrawals />} />
             <Route path="settings"         element={<Settings />} />
