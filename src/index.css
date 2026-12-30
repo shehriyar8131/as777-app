@@ -3704,6 +3704,274 @@ body {
 .dep-sub-label { font-weight: 600; color: #ccc; margin-bottom: 3px; }
 .dep-sub-range { font-size: 10px; color: #666; }
 
+/* ══════════════════════════════════════
+   INVITE PAGE  /Invite/Users
+══════════════════════════════════════ */
+.invite-page {
+  min-height: 100vh;
+  background: #000;
+  padding: 0 0 90px;
+}
+
+/* Header */
+.invite-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px 10px;
+  border-bottom: 1px solid #1a1a1a;
+}
+.invite-back {
+  background: none;
+  border: none;
+  color: #fff;
+  font-size: 20px;
+  cursor: pointer;
+  padding: 4px 8px 4px 0;
+  line-height: 1;
+}
+.invite-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: #fff;
+  display: flex;
+  align-items: center;
+}
+
+/* Hero */
+.invite-hero {
+  margin: 20px 16px 0;
+  background: linear-gradient(135deg, #0a1a0a 0%, #111 60%, #0d1f0d 100%);
+  border: 1px solid #39ff1430;
+  border-radius: 16px;
+  padding: 28px 20px 24px;
+  text-align: center;
+}
+.invite-hero-icon {
+  font-size: 48px;
+  color: #39ff14;
+  margin-bottom: 10px;
+  filter: drop-shadow(0 0 12px #39ff1480);
+}
+.invite-hero-title {
+  font-size: 22px;
+  font-weight: 800;
+  color: #fff;
+  margin-bottom: 8px;
+}
+.invite-hero-sub {
+  font-size: 14px;
+  color: #aaa;
+  line-height: 1.6;
+}
+.invite-highlight {
+  color: #39ff14;
+  font-weight: 700;
+  font-size: 16px;
+}
+
+/* Stats row */
+.invite-stats-row {
+  display: flex;
+  gap: 10px;
+  margin: 16px 16px 0;
+}
+.invite-stat-card {
+  flex: 1;
+  background: #111;
+  border: 1px solid #222;
+  border-radius: 12px;
+  padding: 14px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.invite-stat-icon {
+  font-size: 20px;
+}
+.invite-stat-num {
+  font-size: 18px;
+  font-weight: 800;
+  color: #fff;
+}
+.invite-stat-label {
+  font-size: 10px;
+  color: #666;
+  text-align: center;
+}
+
+/* Sections */
+.invite-section {
+  margin: 16px 16px 0;
+  background: #111;
+  border: 1px solid #222;
+  border-radius: 14px;
+  padding: 16px;
+}
+.invite-section-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Referral code box */
+.invite-code-box {
+  display: flex;
+  align-items: center;
+  background: #0d0d0d;
+  border: 1px solid #39ff1440;
+  border-radius: 10px;
+  padding: 10px 12px;
+  gap: 10px;
+}
+.invite-code-text {
+  flex: 1;
+  font-size: 20px;
+  font-weight: 800;
+  color: #39ff14;
+  letter-spacing: 3px;
+  font-family: monospace;
+}
+.invite-copy-code-btn {
+  background: #39ff1420;
+  border: 1px solid #39ff1440;
+  color: #39ff14;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 8px;
+  padding: 6px 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  transition: background 0.2s;
+  white-space: nowrap;
+}
+.invite-copy-code-btn:hover {
+  background: #39ff1440;
+}
+
+/* Invite link box */
+.invite-link-box {
+  background: #0d0d0d;
+  border: 1px solid #333;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  word-break: break-all;
+}
+.invite-link-text {
+  font-size: 12px;
+  color: #888;
+  line-height: 1.6;
+}
+
+/* Action buttons */
+.invite-action-row {
+  display: flex;
+  gap: 10px;
+}
+.invite-btn-primary {
+  flex: 1;
+  background: linear-gradient(135deg, #39ff14, #1db800);
+  border: none;
+  color: #000;
+  font-size: 14px;
+  font-weight: 700;
+  border-radius: 10px;
+  padding: 12px 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  transition: opacity 0.2s;
+}
+.invite-btn-primary:hover { opacity: 0.88; }
+
+.invite-btn-secondary {
+  flex: 1;
+  background: #1a1a1a;
+  border: 1px solid #39ff1440;
+  color: #39ff14;
+  font-size: 14px;
+  font-weight: 700;
+  border-radius: 10px;
+  padding: 12px 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  transition: background 0.2s;
+}
+.invite-btn-secondary:hover { background: #39ff1415; }
+
+/* How it works */
+.invite-how { margin-bottom: 0; }
+.invite-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.invite-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+.invite-step-num {
+  min-width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #39ff1420;
+  border: 1.5px solid #39ff1460;
+  color: #39ff14;
+  font-size: 14px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.invite-step-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.invite-step-text b {
+  font-size: 14px;
+  color: #fff;
+  font-weight: 700;
+}
+.invite-step-text span {
+  font-size: 12px;
+  color: #888;
+  line-height: 1.5;
+}
+
+/* Locked state */
+.invite-locked {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  min-height: 60vh;
+  padding: 24px;
+  text-align: center;
+}
+.invite-locked p {
+  font-size: 15px;
+  color: #888;
+}
+
 /* -- Marquee/Info Box -- */
 .dep-marquee-box {
   display: flex;
