@@ -14,6 +14,7 @@ import {
   transferToDownline,
   creditWithdraw,
   creditHistory,
+  getReferralTree,
 } from '../controllers/admin.controller.js'
 import {
   listAdmin   as listBanners,
@@ -50,6 +51,7 @@ router.post('/users/:id/adjust',         adjustBalance)
 router.post('/users/:id/transfer',       transferToDownline)
 router.post('/users/:id/credit-withdraw', creditWithdraw)
 router.get('/users/:id/credit-history',  creditHistory)
+router.get('/users/:id/tree',            getReferralTree)
 
 // Promo banners
 router.get('/banners',          listBanners)

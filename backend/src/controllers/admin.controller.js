@@ -425,3 +425,50 @@ export const creditHistory = asyncHandler(async (req, res) => {
 
   res.json({ success: true, items, page, pages: Math.ceil(total / limit), total })
 })
+
+// ─────────────────────────────────────────────────────────
+// REFERRAL TREE  GET /api/admin/users/:id/tree
+// Returns the full referral tree rooted at :id (recursive, max 6 levels)
+// ─────────────────────────────────────────────────────────
+export const getReferralTree = asyncHandler(async (req, res) => {
+  const MAX_DEPTH = 6
+
+  // Build tree recursively using aggregation per level
+  async function buildTree(userId, depth) {
+    if (depth > MAX_DEPTH) return []
+    const children = await User.find({ referredBy: userId })
+      .select('_id username phone role isActive referralCount balance createdAt')
+      .lean()
+    const result = []
+    for (const child of children) {
+      const grandChildren = await buildTree(child._id, depth + 1)
+      // count total descendants
+      const countDescendants = (nodes) =>
+        nodes.reduce((acc, n) => acc + 1 + countDescendants(n.children || []), 0)
+      result.push({
+        ...child,
+        children: grandChildren,
+        totalDescendants: countDescendants(grandChildren),
+      })
+    }
+    return result
+  }
+
+  const root = await User.findById(req.params.id)
+    .select('_id username phone role isActive referralCount balance createdAt')
+    .lean()
+  if (!root) throw new ApiError(404, 'User not found')
+
+  const children = await buildTree(root._id, 1)
+  const countAll = (nodes) =>
+    nodes.reduce((acc, n) => acc + 1 + countAll(n.children || []), 0)
+
+  res.json({
+    success: true,
+    tree: {
+      ...root,
+      children,
+      totalDescendants: countAll(children),
+    },
+  })
+})

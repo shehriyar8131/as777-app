@@ -68,6 +68,11 @@ export default function Users() {
   const [ledgerPage,  setLedgerPage]  = useState(1)
   const [ledgerPages, setLedgerPages] = useState(1)
 
+  /* tree */
+  const [treeModal, setTreeModal] = useState(null)   // { username }
+  const [treeData,  setTreeData]  = useState(null)   // full tree object
+  const [treeBusy,  setTreeBusy]  = useState(false)
+
   /* ── load ── */
   const load = async (p = page, q = search) => {
     setBusy(true)
@@ -217,6 +222,18 @@ export default function Users() {
       setLedgerPages(d.pages || 1)
     } catch { toast.error('Ledger load failed') }
     finally { setLedgerBusy(false) }
+  }
+
+  /* ── referral tree ── */
+  const openTree = async (u) => {
+    setTreeModal(u); setTreeData(null); setTreeBusy(true)
+    try {
+      const res = await authFetch(`/api/admin/users/${u._id}/tree`)
+      const d   = await res.json()
+      if (!d.success) throw new Error(d.message)
+      setTreeData(d.tree)
+    } catch (err) { toast.error(err.message || 'Tree load failed') }
+    finally { setTreeBusy(false) }
   }
 
   /* ── toggle active inline ── */
@@ -382,6 +399,9 @@ export default function Users() {
                                   <i className="bi bi-pencil-fill"></i>
                                 </button>
                                 <button className="um-btn um-btn-l" title="Ledger" onClick={() => openLedger(u)}>L</button>
+                                <button className="um-btn um-btn-tree" title="View Referral Tree" onClick={() => openTree(u)}>
+                                  <i className="bi bi-diagram-3-fill"></i>
+                                </button>
                                 <button
                                   className={`um-btn ${u.isActive ? 'um-btn-a' : 'um-btn-d'}`}
                                   title={u.isActive ? 'Active — click to deactivate' : 'Inactive — click to activate'}
@@ -450,6 +470,9 @@ export default function Users() {
                                     <button className="um-btn um-btn-c" onClick={() => openTransfer(u)}>C</button>
                                     <button className="um-btn um-btn-e" onClick={() => openEdit(u)}><i className="bi bi-pencil-fill"></i></button>
                                     <button className="um-btn um-btn-l" onClick={() => openLedger(u)}>L</button>
+                                    <button className="um-btn um-btn-tree" title="View Referral Tree" onClick={() => openTree(u)}>
+                                      <i className="bi bi-diagram-3-fill"></i>
+                                    </button>
                                     <button className={`um-btn ${u.isActive ? 'um-btn-a' : 'um-btn-d'}`} onClick={() => toggleStatus(u)}>
                                       {u.isActive ? 'A' : 'D'}
                                     </button>
@@ -851,6 +874,116 @@ export default function Users() {
         </div>
       )}
 
+      {/* ══════════ REFERRAL TREE MODAL ══════════ */}
+      {treeModal && (
+        <div className="users-modal-overlay" onClick={() => setTreeModal(null)}>
+          <div className="users-modal um-tree-modal" onClick={e => e.stopPropagation()}>
+            <div className="users-modal-header">
+              <div className="users-modal-title">
+                <div className="users-modal-icon" style={{ background:'#a78bfa20', color:'#a78bfa', borderColor:'#a78bfa30' }}>
+                  <i className="bi bi-diagram-3-fill"></i>
+                </div>
+                <div>
+                  <div style={{ fontWeight:800, fontSize:16, color:'#fff' }}>
+                    Referral Tree — {treeModal.username}
+                  </div>
+                  {treeData && (
+                    <div style={{ fontSize:12, color:'#555', marginTop:2 }}>
+                      Total descendants: <b style={{ color:'#a78bfa' }}>{treeData.totalDescendants}</b>
+                    </div>
+                  )}
+                </div>
+              </div>
+              <button className="users-modal-close" onClick={() => setTreeModal(null)}>
+                <i className="bi bi-x-lg"></i>
+              </button>
+            </div>
+            <div className="users-modal-body um-tree-body">
+              {treeBusy
+                ? <div className="adm-loading"><i className="bi bi-arrow-repeat adm-spin"></i></div>
+                : !treeData
+                  ? <div className="adm-empty"><i className="bi bi-inbox"></i><span>No data</span></div>
+                  : <TreeNode node={treeData} isRoot />
+              }
+            </div>
+          </div>
+        </div>
+      )}
+
+    </div>
+  )
+}
+
+/* ── Recursive tree node component ── */
+function TreeNode({ node, isRoot = false, depth = 0 }) {
+  const [open, setOpen] = useState(depth < 2) // first 2 levels open by default
+  const hasChildren     = node.children && node.children.length > 0
+  const isAdmin         = ['admin', 'main_account'].includes(node.role)
+
+  const levelColors = ['#39ff14', '#ffd700', '#5bc8f5', '#ff9f43', '#a78bfa', '#ff6b6b']
+  const color       = levelColors[Math.min(depth, levelColors.length - 1)]
+
+  return (
+    <div className={`um-tree-node${isRoot ? ' um-tree-root' : ''}`} style={{ '--node-color': color }}>
+      {/* Node row */}
+      <div className="um-tree-row" onClick={() => hasChildren && setOpen(o => !o)}>
+
+        {/* Expand / leaf icon */}
+        <span className="um-tree-icon">
+          {hasChildren
+            ? <i className={`bi ${open ? 'bi-chevron-down' : 'bi-chevron-right'}`}></i>
+            : <i className="bi bi-dot"></i>
+          }
+        </span>
+
+        {/* User icon */}
+        <span className="um-tree-avatar" style={{ borderColor: color }}>
+          <i className={`bi ${isAdmin ? 'bi-shield-fill' : 'bi-person-fill'}`} style={{ color }}></i>
+        </span>
+
+        {/* Username + info */}
+        <span className="um-tree-username" style={{ color: isRoot ? '#fff' : color }}>
+          {node.username}
+        </span>
+
+        {isAdmin && (
+          <span className="adm-badge adm-badge-red" style={{ fontSize: 9, marginLeft: 4 }}>
+            {node.role}
+          </span>
+        )}
+
+        <span className={`adm-badge ${node.isActive ? 'adm-badge-green' : 'adm-badge-red'}`}
+          style={{ fontSize: 9, marginLeft: 4 }}>
+          {node.isActive ? 'Active' : 'Inactive'}
+        </span>
+
+        {/* Referral count badge */}
+        {hasChildren && (
+          <span className="um-tree-count" style={{ background: color + '20', color, borderColor: color + '50' }}>
+            <i className="bi bi-people-fill"></i> {node.children.length}
+            {node.totalDescendants > node.children.length && (
+              <span style={{ color: '#888', fontSize: 9 }}>
+                &nbsp;({node.totalDescendants} total)
+              </span>
+            )}
+          </span>
+        )}
+
+        {!hasChildren && node.referralCount > 0 && (
+          <span className="um-tree-count" style={{ background:'#88888820', color:'#888', borderColor:'#88888840' }}>
+            <i className="bi bi-people"></i> 0 direct
+          </span>
+        )}
+      </div>
+
+      {/* Children */}
+      {open && hasChildren && (
+        <div className="um-tree-children">
+          {node.children.map(child => (
+            <TreeNode key={child._id} node={child} depth={depth + 1} />
+          ))}
+        </div>
+      )}
     </div>
   )
 }
