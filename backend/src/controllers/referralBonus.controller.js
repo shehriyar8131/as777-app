@@ -60,7 +60,7 @@ export const triggerReferralBonus = async (depositTxId, userId, depositAmount) =
     // Find matching tier
     const tier = settings.tiers.find(t => {
       const aboveMin = depositAmount >= t.minDeposit
-      const belowMax = t.maxDeposit == null || depositAmount < t.maxDeposit
+      const belowMax = t.maxDeposit == null || depositAmount <= t.maxDeposit
       return aboveMin && belowMax
     })
     if (!tier) return

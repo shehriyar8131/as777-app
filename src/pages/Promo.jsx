@@ -8,7 +8,7 @@ const API = import.meta.env.VITE_API_URL || 'http://localhost:5000'
 
 /* ── Unclaimed Bonuses Tab ── */
 function UnclaimedTab() {
-  const { token, refreshBalance } = useAuth()
+  const { token, refreshBalance, refreshUnclaimed } = useAuth()
   const [bonuses,  setBonuses]  = useState([])
   const [refBonuses, setRefBonuses] = useState([])
   const [busy,     setBusy]     = useState(true)
@@ -43,6 +43,7 @@ function UnclaimedTab() {
       if (!d.success) throw new Error(d.message)
       toast.success(d.message || 'Bonus claimed! 🎉')
       refreshBalance()
+      refreshUnclaimed()
       load()
     } catch (err) { toast.error(err.message || 'Failed') }
     finally { setClaiming(null) }
@@ -60,6 +61,7 @@ function UnclaimedTab() {
       if (!d.success) throw new Error(d.message)
       toast.success(d.message || 'Referral bonus claimed! 🎉')
       refreshBalance()
+      refreshUnclaimed()
       load()
     } catch (err) { toast.error(err.message || 'Failed') }
     finally { setClaiming(null) }
@@ -112,7 +114,6 @@ function UnclaimedTab() {
                   {rc.referredUser?.username || 'Friend'} ne deposit kiya
                 </div>
                 <div className="unclaimed-amount" style={{ color: '#a78bfa' }}>
-                  <i className="bi bi-currency-rupee"></i>
                   {rc.showMin > 0 || rc.showMax > 0
                     ? `PKR ${rc.showMin.toLocaleString()} – ${rc.showMax.toLocaleString()}`
                     : `PKR ${rc.bonusAmount.toLocaleString()}`}
@@ -151,7 +152,6 @@ function UnclaimedTab() {
                 <div className="unclaimed-title">{b.title}</div>
                 {b.description && <div className="unclaimed-desc">{b.description}</div>}
                 <div className="unclaimed-amount">
-                  <i className="bi bi-currency-rupee"></i>
                   PKR {b.amount.toLocaleString()}
                 </div>
                 {b.requiredDeposit > 0 && (
