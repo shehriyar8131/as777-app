@@ -20,6 +20,7 @@ import NotFound from './pages/NotFound'
 
 // Admin pages
 import AdminLogin   from './pages/admin/AdminLogin'
+import RequireAdmin  from './pages/admin/RequireAdmin'
 import AdminLayout  from './pages/admin/AdminLayout'
 import Dashboard    from './pages/admin/Dashboard'
 import Deposits     from './pages/admin/Deposits'
@@ -84,18 +85,21 @@ export default function App() {
         {/* Admin login — seedha render, koi guard nahi */}
         <Route path="/x7k9-panel/login" element={<AdminLogin />} />
 
-        {/* Admin dashboard routes — guard AdminLayout ke andar */}
-        <Route path="/x7k9-panel" element={<AdminLayout />}>
-          <Route index                   element={<Dashboard />} />
-          <Route path="dashboard"        element={<Dashboard />} />
-          <Route path="users"            element={<Users />} />
-          <Route path="banners"          element={<PromoBanners />} />
-          <Route path="bonuses"          element={<AdminBonuses />} />
-          <Route path="auto-bonus"       element={<AutoBonus />} />
-          <Route path="deposits"         element={<Deposits />} />
-          <Route path="withdrawals"      element={<Withdrawals />} />
-          <Route path="settings"         element={<Settings />} />
-          <Route path="profile"          element={<AdminProfile />} />
+        {/* RequireAdmin: server se role verify karta hai — fail hone pe login redirect */}
+        <Route element={<RequireAdmin />}>
+          {/* Admin dashboard routes — layout AdminLayout ke andar */}
+          <Route path="/x7k9-panel" element={<AdminLayout />}>
+            <Route index                   element={<Dashboard />} />
+            <Route path="dashboard"        element={<Dashboard />} />
+            <Route path="users"            element={<Users />} />
+            <Route path="banners"          element={<PromoBanners />} />
+            <Route path="bonuses"          element={<AdminBonuses />} />
+            <Route path="auto-bonus"       element={<AutoBonus />} />
+            <Route path="deposits"         element={<Deposits />} />
+            <Route path="withdrawals"      element={<Withdrawals />} />
+            <Route path="settings"         element={<Settings />} />
+            <Route path="profile"          element={<AdminProfile />} />
+          </Route>
         </Route>
 
         {/* User facing routes */}
