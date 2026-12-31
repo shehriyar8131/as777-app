@@ -12,8 +12,9 @@ import { useAuth } from '../context/AuthContext'
 
 const API = import.meta.env.VITE_API_URL || 'http://localhost:5000'
 
+const pinFlagKey = (userId) => `wd_pin_set_${userId}`
+
 const TABS = [
-  { label: 'Request Withdrawal', key: 'request'  },
   { label: 'Receiving Account',  key: 'accounts' },
   { label: 'Withdrawal Records', key: 'records'  },
 ]
@@ -35,8 +36,10 @@ export default function WithdrawMain() {
   // Guard: must be logged in and must have set withdraw password
   useEffect(() => {
     if (loading) return
-    if (!user || !token)           { navigate('/User/Login',    { replace: true }); return }
-    if (!user.hasWithdrawPassword) { navigate('/User/Withdraw', { replace: true }); return }
+    if (!user || !token) { navigate('/User/Login', { replace: true }); return }
+    const userId = user.id || user._id
+    const pinSet = localStorage.getItem(pinFlagKey(userId)) === '1' || user.hasWithdrawPassword
+    if (!pinSet) { navigate('/User/Withdraw', { replace: true }); return }
   }, [loading]) // eslint-disable-line
 
   if (loading || !user) return null
