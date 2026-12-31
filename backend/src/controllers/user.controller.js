@@ -43,19 +43,17 @@ export const changePassword = asyncHandler(async (req, res) => {
   res.json({ success: true, message: 'Password updated' })
 })
 
-// PATCH /api/users/withdraw-password  (set or change the withdrawal PIN)
+// PATCH /api/users/withdraw-password  (set or change the withdrawal PIN — no login password required)
 export const setWithdrawPassword = asyncHandler(async (req, res) => {
-  const { password, withdrawPassword } = req.body || {}
+  const { withdrawPassword } = req.body || {}
 
   if (!withdrawPassword) throw new ApiError(400, 'Withdraw password is required')
   if (!/^[0-9]{6}$/.test(withdrawPassword)) {
     throw new ApiError(400, 'Withdraw password must be exactly 6 digits')
   }
 
-  const user = await User.findById(req.user._id).select('+password')
-  if (!(await user.comparePassword(password))) {
-    throw new ApiError(401, 'Login password is incorrect')
-  }
+  const user = await User.findById(req.user._id)
+  if (!user) throw new ApiError(404, 'User not found')
 
   user.withdrawPassword = withdrawPassword
   await user.save()
