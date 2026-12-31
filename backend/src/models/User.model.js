@@ -27,6 +27,18 @@ const userSchema = new mongoose.Schema({
     type: String,
     select: false,
   },
+  // Receiving accounts for withdrawal (JazzCash / Easypaisa / Bank)
+  withdrawAccounts: {
+    type: [
+      {
+        method:     { type: String, enum: ['jazzcash','easypaisa','bank'], required: true },
+        number:     { type: String, required: true, trim: true, maxlength: 30 },
+        name:       { type: String, trim: true, maxlength: 60, default: '' },
+        bankName:   { type: String, trim: true, maxlength: 60, default: '' }, // only for bank
+      }
+    ],
+    default: [],
+  },
   balance: {
     type: Number,
     default: 0,

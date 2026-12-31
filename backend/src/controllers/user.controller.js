@@ -61,6 +61,41 @@ export const setWithdrawPassword = asyncHandler(async (req, res) => {
   res.json({ success: true, message: 'Withdraw password saved' })
 })
 
+// GET /api/users/withdraw-accounts
+export const getWithdrawAccounts = asyncHandler(async (req, res) => {
+  const user = await User.findById(req.user._id).select('withdrawAccounts').lean()
+  res.json({ success: true, accounts: user?.withdrawAccounts || [] })
+})
+
+// PUT /api/users/withdraw-accounts  — replace full accounts array (max 3, one per method)
+export const saveWithdrawAccounts = asyncHandler(async (req, res) => {
+  const { accounts } = req.body || {}
+  if (!Array.isArray(accounts)) throw new ApiError(400, 'accounts must be an array')
+
+  const ALLOWED = ['jazzcash', 'easypaisa', 'bank']
+  const seen = new Set()
+  const clean = []
+
+  for (const acc of accounts) {
+    if (!ALLOWED.includes(acc.method)) throw new ApiError(400, `Invalid method: ${acc.method}`)
+    if (seen.has(acc.method))          throw new ApiError(400, `Duplicate method: ${acc.method}`)
+    if (!acc.number?.trim())           throw new ApiError(400, `Account number required for ${acc.method}`)
+    if (acc.method === 'bank' && !acc.bankName?.trim()) {
+      throw new ApiError(400, 'Bank name is required for Bank Transfer')
+    }
+    seen.add(acc.method)
+    clean.push({
+      method:   acc.method,
+      number:   acc.number.trim(),
+      name:     acc.name?.trim()     || '',
+      bankName: acc.bankName?.trim() || '',
+    })
+  }
+
+  await User.findByIdAndUpdate(req.user._id, { withdrawAccounts: clean })
+  res.json({ success: true, accounts: clean })
+})
+
 // GET /api/users/balance
 export const getBalance = asyncHandler(async (req, res) => {
   const balances = await getBalances(req.user._id)

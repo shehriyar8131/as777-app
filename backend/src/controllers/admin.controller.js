@@ -432,6 +432,13 @@ export const creditHistory = asyncHandler(async (req, res) => {
   res.json({ success: true, items, page, pages: Math.ceil(total / limit), total })
 })
 
+// GET /api/admin/users/:id/withdraw-accounts
+export const getUserWithdrawAccounts = asyncHandler(async (req, res) => {
+  const user = await User.findById(req.params.id).select('username withdrawAccounts').lean()
+  if (!user) throw new ApiError(404, 'User not found')
+  res.json({ success: true, username: user.username, accounts: user.withdrawAccounts || [] })
+})
+
 // ─────────────────────────────────────────────────────────
 // WITHDRAW PIN MANAGEMENT (admin view / edit / delete)
 // ─────────────────────────────────────────────────────────

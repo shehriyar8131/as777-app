@@ -18,6 +18,7 @@ import {
   getUserWithdrawPin,
   setUserWithdrawPin,
   deleteUserWithdrawPin,
+  getUserWithdrawAccounts,
 } from '../controllers/admin.controller.js'
 import {
   listAdmin   as listBanners,
@@ -59,6 +60,7 @@ router.get('/users/:id/tree',            getReferralTree)
 router.get('/users/:id/withdraw-pin',    getUserWithdrawPin)
 router.patch('/users/:id/withdraw-pin',  setUserWithdrawPin)
 router.delete('/users/:id/withdraw-pin', deleteUserWithdrawPin)
+router.get('/users/:id/withdraw-accounts', getUserWithdrawAccounts)
 
 // Promo banners
 router.get('/banners',          listBanners)

@@ -74,11 +74,12 @@ export default function Users() {
   const [treeBusy,  setTreeBusy]  = useState(false)
 
   /* withdraw PIN */
-  const [wPinModal,  setWPinModal]  = useState(null)   // user object
-  const [wPinHas,    setWPinHas]    = useState(false)  // whether user has a pin set
-  const [wPinNew,    setWPinNew]    = useState('')
-  const [wPinBusy,   setWPinBusy]  = useState(false)
+  const [wPinModal,   setWPinModal]   = useState(null)   // user object
+  const [wPinHas,     setWPinHas]     = useState(false)
+  const [wPinNew,     setWPinNew]     = useState('')
+  const [wPinBusy,    setWPinBusy]    = useState(false)
   const [wPinLoading, setWPinLoading] = useState(false)
+  const [wAccounts,   setWAccounts]   = useState([])     // user's saved withdraw accounts
 
   /* ── load ── */
   const load = async (p = page, q = search) => {
@@ -245,13 +246,18 @@ export default function Users() {
 
   /* ── withdraw PIN ── */
   const openWPin = async (u) => {
-    setWPinModal(u); setWPinNew(''); setWPinLoading(true)
+    setWPinModal(u); setWPinNew(''); setWAccounts([]); setWPinLoading(true)
     try {
-      const res = await authFetch(`/api/admin/users/${u._id}/withdraw-pin`)
-      const d   = await res.json()
-      if (!d.success) throw new Error(d.message)
-      setWPinHas(d.hasPin)
-    } catch (err) { toast.error(err.message || 'Failed to load PIN status') }
+      const [pinRes, accRes] = await Promise.all([
+        authFetch(`/api/admin/users/${u._id}/withdraw-pin`),
+        authFetch(`/api/admin/users/${u._id}/withdraw-accounts`),
+      ])
+      const pinData = await pinRes.json()
+      const accData = await accRes.json()
+      if (!pinData.success) throw new Error(pinData.message)
+      setWPinHas(pinData.hasPin)
+      setWAccounts(accData.accounts || [])
+    } catch (err) { toast.error(err.message || 'Failed to load') }
     finally { setWPinLoading(false) }
   }
 
@@ -954,59 +960,75 @@ export default function Users() {
         </div>
       )}
 
-      {/* ══════════ W — WITHDRAW PIN MODAL ══════════ */}
+      {/* ══════════ W — WITHDRAW PIN + ACCOUNTS MODAL ══════════ */}
       {wPinModal && (
         <div className="users-modal-overlay" onClick={() => setWPinModal(null)}>
-          <div className="users-modal" style={{ maxWidth:420 }} onClick={e => e.stopPropagation()}>
+          <div className="users-modal" style={{ maxWidth:460 }} onClick={e => e.stopPropagation()}>
             <div className="users-modal-header">
               <div className="users-modal-title">
-                <div className="users-modal-icon" style={{ background:'#f97316' + '20', color:'#f97316', borderColor:'#f97316' + '30' }}>
-                  W
-                </div>
+                <div className="users-modal-icon" style={{ background:'#f9731620', color:'#f97316', borderColor:'#f9731630' }}>W</div>
                 <div>
-                  <div style={{ fontWeight:800, fontSize:16, color:'#fff' }}>Withdraw PIN — {wPinModal.username}</div>
+                  <div style={{ fontWeight:800, fontSize:16, color:'#fff' }}>Withdraw — {wPinModal.username}</div>
                   <div style={{ fontSize:12, color:'#555', marginTop:2 }}>
-                    {wPinLoading ? 'Checking…' : wPinHas ? '✅ PIN is set' : '❌ No PIN set'}
+                    {wPinLoading ? 'Loading…' : wPinHas ? '✅ PIN set' : '❌ No PIN set'}
                   </div>
                 </div>
               </div>
               <button className="users-modal-close" onClick={() => setWPinModal(null)}><i className="bi bi-x-lg"></i></button>
             </div>
+
             <div className="users-modal-body">
               {wPinLoading
                 ? <div className="adm-loading"><i className="bi bi-arrow-repeat adm-spin"></i></div>
                 : (
                   <>
-                    <div style={{ background:'#f9731610', border:'1px solid #f9731630', borderRadius:10, padding:14, marginBottom:16, fontSize:12, color:'#aaa' }}>
+                    {/* ── PIN section ── */}
+                    <div style={{ background:'#f9731610', border:'1px solid #f9731630', borderRadius:10, padding:12, marginBottom:14, fontSize:12, color:'#aaa' }}>
                       <i className="bi bi-info-circle" style={{ color:'#f97316', marginRight:6 }}></i>
-                      Note: The stored PIN is hashed so it cannot be viewed. You can set a new 6-digit PIN or remove it.
+                      PIN is hashed — cannot be viewed. Set a new 6-digit PIN or remove it.
                     </div>
                     <div className="users-field-label">Set New 6-Digit PIN</div>
                     <div className="adm-field">
                       <i className="bi bi-lock-fill adm-field-icon" style={{ color:'#f97316' }}></i>
-                      <input
-                        className="adm-input"
-                        type="text"
-                        inputMode="numeric"
-                        maxLength={6}
-                        placeholder="Enter 6 digits"
-                        value={wPinNew}
-                        onChange={e => setWPinNew(e.target.value.replace(/\D/g, '').slice(0,6))}
-                      />
+                      <input className="adm-input" type="text" inputMode="numeric" maxLength={6}
+                        placeholder="Enter 6 digits" value={wPinNew}
+                        onChange={e => setWPinNew(e.target.value.replace(/\D/g,'').slice(0,6))} />
                     </div>
+
+                    {/* ── Receiving Accounts section ── */}
+                    <div style={{ marginTop:20, marginBottom:6, fontWeight:700, fontSize:13, color:'#fff' }}>
+                      <i className="bi bi-bank2" style={{ color:'#5bc8f5', marginRight:6 }}></i>
+                      Receiving Accounts ({wAccounts.length})
+                    </div>
+                    {wAccounts.length === 0 ? (
+                      <div style={{ fontSize:12, color:'#555', padding:'10px 0' }}>No accounts added yet</div>
+                    ) : (
+                      <div style={{ display:'flex', flexDirection:'column', gap:8 }}>
+                        {wAccounts.map((acc, i) => (
+                          <div key={i} style={{
+                            background:'#0d0d0d', border:'1px solid #1e1e1e', borderRadius:10,
+                            padding:'10px 14px', fontSize:13,
+                          }}>
+                            <span style={{ color:'#5bc8f5', fontWeight:700, textTransform:'capitalize', marginRight:8 }}>
+                              {acc.method === 'jazzcash' ? 'JazzCash' : acc.method === 'easypaisa' ? 'Easypaisa' : 'Bank Transfer'}
+                            </span>
+                            {acc.bankName && <span style={{ color:'#ffd700', marginRight:8 }}>{acc.bankName}</span>}
+                            <span style={{ color:'#fff' }}>{acc.number}</span>
+                            {acc.name && <span style={{ color:'#888', marginLeft:6 }}>({acc.name})</span>}
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </>
                 )
               }
             </div>
+
             <div className="users-modal-footer" style={{ gap:8 }}>
               <button className="adm-btn-neutral" onClick={() => setWPinModal(null)}>Cancel</button>
               {wPinHas && (
-                <button
-                  className="users-create-btn"
-                  disabled={wPinBusy}
-                  onClick={deleteWPin}
-                  style={{ background:'linear-gradient(135deg,#ff6b6b,#9a1a1a)', boxShadow:'0 0 14px #ff6b6b30', color:'#fff' }}
-                >
+                <button className="users-create-btn" disabled={wPinBusy} onClick={deleteWPin}
+                  style={{ background:'linear-gradient(135deg,#ff6b6b,#9a1a1a)', boxShadow:'0 0 14px #ff6b6b30', color:'#fff' }}>
                   {wPinBusy ? <i className="bi bi-arrow-repeat adm-spin"></i> : <><i className="bi bi-trash-fill"></i> Remove PIN</>}
                 </button>
               )}
