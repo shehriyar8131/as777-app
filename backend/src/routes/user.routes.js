@@ -10,7 +10,6 @@ import {
   myReferrals,
 } from '../controllers/user.controller.js'
 import { protect } from '../middleware/auth.middleware.js'
-import { Router } from 'express'
 
 const router = Router()
 
