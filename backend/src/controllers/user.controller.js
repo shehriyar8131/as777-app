@@ -1,5 +1,4 @@
 import User from '../models/User.model.js'
-import User from '../models/User.model.js'
 import Transaction from '../models/Transaction.model.js'
 import ApiError from '../utils/apiError.js'
 import asyncHandler from '../utils/asyncHandler.js'
