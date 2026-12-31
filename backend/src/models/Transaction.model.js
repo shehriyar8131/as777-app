@@ -25,10 +25,10 @@ const transactionSchema = new mongoose.Schema({
     required: [true, 'Amount is required'],
     min: [1, 'Minimum amount is 1'],
   },
-  // upi | bank | usdt | admin
+  // upi | bank | usdt | admin | jazzcash | easypaisa
   method: {
     type: String,
-    enum: ['upi', 'bank', 'usdt', 'admin'],
+    enum: ['upi', 'bank', 'usdt', 'admin', 'jazzcash', 'easypaisa'],
     default: 'upi',
   },
   // UTR / reference number given by the user

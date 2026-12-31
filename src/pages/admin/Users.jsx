@@ -73,6 +73,13 @@ export default function Users() {
   const [treeData,  setTreeData]  = useState(null)   // full tree object
   const [treeBusy,  setTreeBusy]  = useState(false)
 
+  /* withdraw PIN */
+  const [wPinModal,  setWPinModal]  = useState(null)   // user object
+  const [wPinHas,    setWPinHas]    = useState(false)  // whether user has a pin set
+  const [wPinNew,    setWPinNew]    = useState('')
+  const [wPinBusy,   setWPinBusy]  = useState(false)
+  const [wPinLoading, setWPinLoading] = useState(false)
+
   /* ── load ── */
   const load = async (p = page, q = search) => {
     setBusy(true)
@@ -236,6 +243,48 @@ export default function Users() {
     finally { setTreeBusy(false) }
   }
 
+  /* ── withdraw PIN ── */
+  const openWPin = async (u) => {
+    setWPinModal(u); setWPinNew(''); setWPinLoading(true)
+    try {
+      const res = await authFetch(`/api/admin/users/${u._id}/withdraw-pin`)
+      const d   = await res.json()
+      if (!d.success) throw new Error(d.message)
+      setWPinHas(d.hasPin)
+    } catch (err) { toast.error(err.message || 'Failed to load PIN status') }
+    finally { setWPinLoading(false) }
+  }
+
+  const submitWPin = async () => {
+    if (!/^[0-9]{6}$/.test(wPinNew)) { toast.error('PIN must be exactly 6 digits'); return }
+    setWPinBusy(true)
+    try {
+      const res = await authFetch(`/api/admin/users/${wPinModal._id}/withdraw-pin`, {
+        method: 'PATCH',
+        body: JSON.stringify({ pin: wPinNew }),
+      })
+      const d = await res.json()
+      if (!d.success) throw new Error(d.message)
+      toast.success('Withdraw PIN updated ✓')
+      setWPinHas(true)
+      setWPinNew('')
+    } catch (err) { toast.error(err.message || 'Failed') }
+    finally { setWPinBusy(false) }
+  }
+
+  const deleteWPin = async () => {
+    setWPinBusy(true)
+    try {
+      const res = await authFetch(`/api/admin/users/${wPinModal._id}/withdraw-pin`, { method: 'DELETE' })
+      const d   = await res.json()
+      if (!d.success) throw new Error(d.message)
+      toast.success('Withdraw PIN removed')
+      setWPinHas(false)
+      setWPinNew('')
+    } catch (err) { toast.error(err.message || 'Failed') }
+    finally { setWPinBusy(false) }
+  }
+
   /* ── toggle active inline ── */
   const toggleStatus = async (u) => {
     try {
@@ -327,6 +376,7 @@ export default function Users() {
           <span className="um-leg um-leg-c">C</span><span>Cash/Credit</span>
           <span className="um-leg um-leg-e"><i className="bi bi-pencil-fill"></i></span><span>Edit</span>
           <span className="um-leg um-leg-l">L</span><span>Ledger</span>
+          <span className="um-leg um-leg-w">W</span><span>Withdraw PIN</span>
           <span className="um-leg um-leg-a">A</span><span>Active</span>
           <span className="um-leg um-leg-d">D</span><span>InActive</span>
         </div>
@@ -402,6 +452,7 @@ export default function Users() {
                                 <button className="um-btn um-btn-tree" title="View Referral Tree" onClick={() => openTree(u)}>
                                   <i className="bi bi-diagram-3-fill"></i>
                                 </button>
+                                <button className="um-btn um-btn-w" title="Withdraw PIN" onClick={() => openWPin(u)}>W</button>
                                 <button
                                   className={`um-btn ${u.isActive ? 'um-btn-a' : 'um-btn-d'}`}
                                   title={u.isActive ? 'Active — click to deactivate' : 'Inactive — click to activate'}
@@ -473,6 +524,7 @@ export default function Users() {
                                     <button className="um-btn um-btn-tree" title="View Referral Tree" onClick={() => openTree(u)}>
                                       <i className="bi bi-diagram-3-fill"></i>
                                     </button>
+                                    <button className="um-btn um-btn-w" title="Withdraw PIN" onClick={() => openWPin(u)}>W</button>
                                     <button className={`um-btn ${u.isActive ? 'um-btn-a' : 'um-btn-d'}`} onClick={() => toggleStatus(u)}>
                                       {u.isActive ? 'A' : 'D'}
                                     </button>
@@ -897,6 +949,75 @@ export default function Users() {
                   ? <div className="adm-empty"><i className="bi bi-inbox"></i><span>No data</span></div>
                   : <TreeNode node={treeData} isRoot />
               }
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ══════════ W — WITHDRAW PIN MODAL ══════════ */}
+      {wPinModal && (
+        <div className="users-modal-overlay" onClick={() => setWPinModal(null)}>
+          <div className="users-modal" style={{ maxWidth:420 }} onClick={e => e.stopPropagation()}>
+            <div className="users-modal-header">
+              <div className="users-modal-title">
+                <div className="users-modal-icon" style={{ background:'#f97316' + '20', color:'#f97316', borderColor:'#f97316' + '30' }}>
+                  W
+                </div>
+                <div>
+                  <div style={{ fontWeight:800, fontSize:16, color:'#fff' }}>Withdraw PIN — {wPinModal.username}</div>
+                  <div style={{ fontSize:12, color:'#555', marginTop:2 }}>
+                    {wPinLoading ? 'Checking…' : wPinHas ? '✅ PIN is set' : '❌ No PIN set'}
+                  </div>
+                </div>
+              </div>
+              <button className="users-modal-close" onClick={() => setWPinModal(null)}><i className="bi bi-x-lg"></i></button>
+            </div>
+            <div className="users-modal-body">
+              {wPinLoading
+                ? <div className="adm-loading"><i className="bi bi-arrow-repeat adm-spin"></i></div>
+                : (
+                  <>
+                    <div style={{ background:'#f9731610', border:'1px solid #f9731630', borderRadius:10, padding:14, marginBottom:16, fontSize:12, color:'#aaa' }}>
+                      <i className="bi bi-info-circle" style={{ color:'#f97316', marginRight:6 }}></i>
+                      Note: The stored PIN is hashed so it cannot be viewed. You can set a new 6-digit PIN or remove it.
+                    </div>
+                    <div className="users-field-label">Set New 6-Digit PIN</div>
+                    <div className="adm-field">
+                      <i className="bi bi-lock-fill adm-field-icon" style={{ color:'#f97316' }}></i>
+                      <input
+                        className="adm-input"
+                        type="text"
+                        inputMode="numeric"
+                        maxLength={6}
+                        placeholder="Enter 6 digits"
+                        value={wPinNew}
+                        onChange={e => setWPinNew(e.target.value.replace(/\D/g, '').slice(0,6))}
+                      />
+                    </div>
+                  </>
+                )
+              }
+            </div>
+            <div className="users-modal-footer" style={{ gap:8 }}>
+              <button className="adm-btn-neutral" onClick={() => setWPinModal(null)}>Cancel</button>
+              {wPinHas && (
+                <button
+                  className="users-create-btn"
+                  disabled={wPinBusy}
+                  onClick={deleteWPin}
+                  style={{ background:'linear-gradient(135deg,#ff6b6b,#9a1a1a)', boxShadow:'0 0 14px #ff6b6b30', color:'#fff' }}
+                >
+                  {wPinBusy ? <i className="bi bi-arrow-repeat adm-spin"></i> : <><i className="bi bi-trash-fill"></i> Remove PIN</>}
+                </button>
+              )}
+              <button
+                className="users-create-btn"
+                disabled={wPinBusy || wPinNew.length !== 6}
+                onClick={submitWPin}
+                style={{ background:'linear-gradient(135deg,#f97316,#b45309)', boxShadow:'0 0 14px #f9731630', color:'#fff' }}
+              >
+                {wPinBusy ? <i className="bi bi-arrow-repeat adm-spin"></i> : <><i className="bi bi-check-lg"></i> Save PIN</>}
+              </button>
             </div>
           </div>
         </div>

@@ -1,4 +1,5 @@
 import User from '../models/User.model.js'
+import User from '../models/User.model.js'
 import Transaction from '../models/Transaction.model.js'
 import ApiError from '../utils/apiError.js'
 import asyncHandler from '../utils/asyncHandler.js'
@@ -48,8 +49,8 @@ export const setWithdrawPassword = asyncHandler(async (req, res) => {
   const { password, withdrawPassword } = req.body || {}
 
   if (!withdrawPassword) throw new ApiError(400, 'Withdraw password is required')
-  if (!/^[0-9]{4,6}$/.test(withdrawPassword)) {
-    throw new ApiError(400, 'Withdraw password must be 4-6 digits')
+  if (!/^[0-9]{6}$/.test(withdrawPassword)) {
+    throw new ApiError(400, 'Withdraw password must be exactly 6 digits')
   }
 
   const user = await User.findById(req.user._id).select('+password')

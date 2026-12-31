@@ -255,6 +255,21 @@
 }
 .um-btn-tree:hover { background: #a78bfa35; }
 
+/* Withdraw PIN button */
+.um-btn-w {
+  background: #f9731620;
+  color: #f97316;
+  border-color: #f9731640;
+}
+.um-btn-w:hover { background: #f9731635; }
+
+/* Withdraw PIN legend */
+.um-leg-w {
+  background: #f9731620;
+  color: #f97316;
+  border-color: #f9731640;
+}
+
 /* ══════════════════════════════════════
    REFERRAL TREE MODAL
 ══════════════════════════════════════ */

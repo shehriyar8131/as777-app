@@ -24,7 +24,6 @@ const sendTokenResponse = (res, user, statusCode = 200) => {
   res.status(statusCode).json({
     success: true,
     token,
-    // signupBonusPending = true tells frontend to show Mission tab notification
     signupBonusPending: statusCode === 201,
     user: {
       id: user._id,
@@ -35,6 +34,8 @@ const sendTokenResponse = (res, user, statusCode = 200) => {
       vipLevel: user.vipLevel,
       role: user.role,
       referralCode: user.referralCode,
+      // hasWithdrawPassword is set by auth middleware on req.user; on login we also need it
+      hasWithdrawPassword: user.hasWithdrawPassword ?? false,
     },
   })
 }
@@ -92,12 +93,15 @@ export const login = asyncHandler(async (req, res) => {
       { username: username.trim() },
       { phone:    username.trim() },
     ],
-  }).select('+password')
+  }).select('+password +withdrawPassword')
 
   if (!user || !(await user.comparePassword(password))) {
     throw new ApiError(401, 'Invalid username/phone or password')
   }
   if (!user.isActive) throw new ApiError(403, 'Account is deactivated')
+
+  // Set the flag before passing to sendTokenResponse
+  user.hasWithdrawPassword = !!user.withdrawPassword
 
   user.lastLogin = new Date()
   await user.save({ validateBeforeSave: false })

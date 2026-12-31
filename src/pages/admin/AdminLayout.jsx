@@ -116,6 +116,7 @@ export default function AdminLayout() {
   const navItems = [
     { to: '/x7k9-panel/dashboard',    icon: 'bi-speedometer2',  label: 'Dashboard'       },
     { to: '/x7k9-panel/users',        icon: 'bi-people-fill',   label: 'User Management' },
+    { to: '/x7k9-panel/withdrawals',  icon: 'bi-cash-stack',    label: 'Withdrawals'     },
     { to: '/x7k9-panel/banners',           icon: 'bi-images',        label: 'Promo Banners'     },
     { to: '/x7k9-panel/bonuses',           icon: 'bi-gift-fill',     label: 'Bonuses'           },
     { to: '/x7k9-panel/auto-bonus',        icon: 'bi-stars',         label: 'Auto Bonus'        },

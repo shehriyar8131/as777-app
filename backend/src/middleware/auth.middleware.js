@@ -12,8 +12,12 @@ export const protect = async (req, res, next) => {
     }
     if (!token) throw new ApiError(401, 'Authentication required')
     const decoded = verifyToken(token)
-    const user = await User.findById(decoded.id)
+    const user = await User.findById(decoded.id).select('+withdrawPassword')
     if (!user || !user.isActive) throw new ApiError(401, 'Account not found or deactivated')
+    // Expose a boolean flag — never send the hash itself
+    user.hasWithdrawPassword = !!user.withdrawPassword
+    // Clear hash so it never leaks into API responses
+    user.withdrawPassword = undefined
     req.user = user
     next()
   } catch (err) {

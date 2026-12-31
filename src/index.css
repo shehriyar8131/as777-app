@@ -4363,4 +4363,437 @@ body {
   cursor: pointer;
   letter-spacing: 0.5px;
   box-shadow: 0 0 20px #39ff1440;
+  transition: opacity 0.2s;
+}
+.wd-confirm-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+/* ── Modal overlay (Withdraw setup + WithdrawMain) */
+.wd-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.75);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 999;
+  backdrop-filter: blur(3px);
+}
+.wd-modal {
+  background: #111;
+  border: 1px solid #2a2a2a;
+  border-radius: 18px 18px 0 0;
+  width: 100%;
+  max-width: 480px;
+  padding-bottom: 24px;
+  animation: slideUp .22s ease;
+}
+@keyframes slideUp { from { transform:translateY(60px); opacity:0 } to { transform:translateY(0); opacity:1 } }
+.wd-modal-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #fff;
+  padding: 20px 18px 12px;
+  border-bottom: 1px solid #1e1e1e;
+}
+.wd-modal-body { padding: 16px 18px; }
+.wd-modal-footer {
+  display: flex;
+  gap: 10px;
+  padding: 0 18px;
+}
+.wd-modal-cancel {
+  flex: 1;
+  padding: 13px;
+  background: #1a1a1a;
+  border: 1px solid #2a2a2a;
+  border-radius: 10px;
+  color: #888;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.wd-login-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #0d0d0d;
+  border: 1.5px solid #2a2a2a;
+  border-radius: 10px;
+  padding: 0 12px;
+}
+.wd-login-input {
+  flex: 1;
+  background: none;
+  border: none;
+  outline: none;
+  color: #fff;
+  font-size: 14px;
+  padding: 12px 0;
+}
+
+/* ══════════════════════════════════════════════
+   WithdrawMain page
+══════════════════════════════════════════════ */
+.wdm-page {
+  min-height: 100vh;
+  background: #000;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Top bar with tabs */
+.wdm-topbar {
+  display: flex;
+  align-items: center;
+  background: #0d0d0d;
+  border-bottom: 1px solid #1a1a1a;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  padding: 0 4px;
+  gap: 2px;
+}
+.wdm-tabs {
+  display: flex;
+  flex: 1;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.wdm-tabs::-webkit-scrollbar { display: none; }
+.wdm-tab {
+  flex-shrink: 0;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: #666;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 14px 10px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.2s, border-color 0.2s;
+}
+.wdm-tab.active {
+  color: #fff;
+  border-bottom-color: #39ff14;
+}
+
+/* ── Content wrapper */
+.wdm-content {
+  flex: 1;
+}
+.wdm-tab-body {
+  padding-bottom: 40px;
+}
+
+/* ── Balance row */
+.wdm-balance-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 14px 4px;
+}
+.wdm-balance-label {
+  font-size: 13px;
+  color: #888;
+}
+.wdm-balance-val {
+  font-size: 20px;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: 0.5px;
+}
+.wdm-refresh-btn {
+  background: none;
+  border: none;
+  color: #555;
+  font-size: 16px;
+  cursor: pointer;
+  padding: 4px;
+  margin-left: auto;
+}
+.wdm-refresh-btn:hover { color: #39ff14; }
+
+/* MAX badge */
+.wdm-max-badge {
+  display: inline-block;
+  background: #ff9f43;
+  color: #000;
+  font-size: 10px;
+  font-weight: 800;
+  border-radius: 4px;
+  padding: 2px 7px;
+}
+
+/* ── Method selector row */
+.wdm-method-row {
+  display: flex;
+  gap: 8px;
+  padding: 10px 14px;
+  flex-wrap: wrap;
+}
+.wdm-method-btn {
+  flex: 1;
+  min-width: 80px;
+  padding: 9px 10px;
+  background: #111;
+  border: 1.5px solid #2a2a2a;
+  border-radius: 10px;
+  color: #888;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+}
+.wdm-method-btn.active {
+  border-color: #39ff14;
+  color: #fff;
+  background: #0a1a0a;
+  box-shadow: 0 0 10px #39ff1420;
+}
+
+/* ── Receiving account selector button */
+.wdm-account-selector {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 14px;
+  padding: 14px;
+  background: #0d0d0d;
+  border: 1.5px solid #2a2a2a;
+  border-radius: 12px;
+  cursor: pointer;
+  width: calc(100% - 28px);
+  text-align: left;
+  transition: border-color 0.2s;
+}
+.wdm-account-selector:hover { border-color: #39ff1450; }
+.wdm-account-icon {
+  width: 32px;
+  height: 32px;
+  background: #1a1a1a;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #888;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+.wdm-account-text {
+  flex: 1;
+  font-size: 13px;
+  color: #888;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── Amount input */
+.wdm-field-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 700;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 0 14px;
+  margin-top: 14px;
+  margin-bottom: 8px;
+}
+.wdm-amount-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 14px;
+  padding: 0 14px;
+  background: #0d0d0d;
+  border: 1.5px solid #2a2a2a;
+  border-radius: 12px;
+}
+.wdm-rs-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: #888;
+  flex-shrink: 0;
+}
+.wdm-amount-input {
+  flex: 1;
+  background: none;
+  border: none;
+  outline: none;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  padding: 14px 0;
+}
+.wdm-amount-input::placeholder { color: #3a3a3a; font-size: 13px; font-weight: 400; }
+.wdm-amount-input:disabled { opacity: 0.5; }
+
+/* Max fill button */
+.wdm-max-fill-btn {
+  background: none;
+  border: 1px solid #39ff1430;
+  color: #39ff1480;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  margin-top: 4px;
+}
+.wdm-max-fill-btn:hover { color: #39ff14; border-color: #39ff1460; }
+
+/* ── Receiving Account tab */
+.wdm-rec-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 14px 10px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+}
+.wdm-method-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 14px 10px;
+  padding: 14px;
+  background: #0d0d0d;
+  border: 1px solid #1e1e1e;
+  border-radius: 12px;
+}
+.wdm-method-card-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+.wdm-method-card-info {
+  flex: 1;
+  min-width: 0;
+}
+.wdm-method-card-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+}
+.wdm-method-card-num {
+  font-size: 12px;
+  color: #888;
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wdm-add-btn {
+  background: #1a1a1a;
+  border: 1px solid #2a2a2a;
+  color: #ccc;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.wdm-add-btn:hover { border-color: #39ff1430; color: #39ff14; }
+
+/* ── Withdrawal Records tab */
+.wdm-filter-row {
+  display: flex;
+  gap: 6px;
+  padding: 12px 14px 0;
+  flex-wrap: wrap;
+}
+.wdm-filter-chip {
+  padding: 7px 12px;
+  background: #111;
+  border: 1px solid #2a2a2a;
+  border-radius: 20px;
+  color: #666;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  transition: all 0.2s;
+}
+.wdm-filter-chip.active {
+  border-color: #39ff1450;
+  color: #fff;
+  background: #0a150a;
+}
+.wdm-total-row {
+  display: flex;
+  align-items: center;
+  padding: 12px 14px 8px;
+  font-size: 12px;
+  color: #888;
+  border-top: 1px solid #111;
+  margin-top: 10px;
+}
+.wdm-records-list {
+  padding: 4px 14px;
+}
+.wdm-record-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px;
+  background: #0d0d0d;
+  border: 1px solid #1e1e1e;
+  border-radius: 12px;
+  margin-bottom: 8px;
+}
+.wdm-record-left {
+  flex: 1;
+}
+.wdm-record-method {
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+  text-transform: capitalize;
+}
+.wdm-record-date {
+  font-size: 11px;
+  color: #555;
+  margin-top: 3px;
+}
+.wdm-record-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+}
+.wdm-record-amount {
+  font-size: 15px;
+  font-weight: 800;
+  color: #ff6b6b;
+}
+.wdm-status-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 20px;
+  border: 1px solid;
+  text-transform: capitalize;
+}
+.wdm-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  text-align: center;
 }

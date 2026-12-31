@@ -433,6 +433,46 @@ export const creditHistory = asyncHandler(async (req, res) => {
 })
 
 // ─────────────────────────────────────────────────────────
+// WITHDRAW PIN MANAGEMENT (admin view / edit / delete)
+// ─────────────────────────────────────────────────────────
+
+// GET /api/admin/users/:id/withdraw-pin
+// Returns whether the user has a withdraw pin set (and shows it in plain text
+// for admin use — the stored value is bcrypt-hashed so we cannot reverse it;
+// instead, we return a flag + allow admin to override it)
+export const getUserWithdrawPin = asyncHandler(async (req, res) => {
+  const user = await User.findById(req.params.id).select('+withdrawPassword').lean()
+  if (!user) throw new ApiError(404, 'User not found')
+  res.json({
+    success: true,
+    hasPin: !!user.withdrawPassword,
+    username: user.username,
+  })
+})
+
+// PATCH /api/admin/users/:id/withdraw-pin  { pin: "123456" }
+export const setUserWithdrawPin = asyncHandler(async (req, res) => {
+  const { pin } = req.body || {}
+  if (!pin || !/^[0-9]{6}$/.test(String(pin))) {
+    throw new ApiError(400, 'PIN must be exactly 6 digits')
+  }
+  const user = await User.findById(req.params.id)
+  if (!user) throw new ApiError(404, 'User not found')
+  user.withdrawPassword = String(pin)   // pre-save hook will bcrypt it
+  await user.save()
+  res.json({ success: true, message: 'Withdraw PIN updated' })
+})
+
+// DELETE /api/admin/users/:id/withdraw-pin
+export const deleteUserWithdrawPin = asyncHandler(async (req, res) => {
+  const user = await User.findById(req.params.id)
+  if (!user) throw new ApiError(404, 'User not found')
+  user.withdrawPassword = undefined
+  await user.save()
+  res.json({ success: true, message: 'Withdraw PIN removed' })
+})
+
+// ─────────────────────────────────────────────────────────
 // REFERRAL TREE  GET /api/admin/users/:id/tree
 // Returns the full referral tree rooted at :id (recursive, max 6 levels)
 // ─────────────────────────────────────────────────────────

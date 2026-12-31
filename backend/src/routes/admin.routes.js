@@ -15,6 +15,9 @@ import {
   creditWithdraw,
   creditHistory,
   getReferralTree,
+  getUserWithdrawPin,
+  setUserWithdrawPin,
+  deleteUserWithdrawPin,
 } from '../controllers/admin.controller.js'
 import {
   listAdmin   as listBanners,
@@ -53,6 +56,9 @@ router.post('/users/:id/transfer',       transferToDownline)
 router.post('/users/:id/credit-withdraw', creditWithdraw)
 router.get('/users/:id/credit-history',  creditHistory)
 router.get('/users/:id/tree',            getReferralTree)
+router.get('/users/:id/withdraw-pin',    getUserWithdrawPin)
+router.patch('/users/:id/withdraw-pin',  setUserWithdrawPin)
+router.delete('/users/:id/withdraw-pin', deleteUserWithdrawPin)
 
 // Promo banners
 router.get('/banners',          listBanners)
