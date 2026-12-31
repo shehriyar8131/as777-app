@@ -382,7 +382,7 @@ export default function Users() {
           <span className="um-leg um-leg-c">C</span><span>Cash/Credit</span>
           <span className="um-leg um-leg-e"><i className="bi bi-pencil-fill"></i></span><span>Edit</span>
           <span className="um-leg um-leg-l">L</span><span>Ledger</span>
-          <span className="um-leg um-leg-w">W</span><span>Withdraw PIN</span>
+          <span className="um-leg um-leg-w">W</span><span>Withdraw PIN/Accounts</span>
           <span className="um-leg um-leg-a">A</span><span>Active</span>
           <span className="um-leg um-leg-d">D</span><span>InActive</span>
         </div>
@@ -458,7 +458,7 @@ export default function Users() {
                                 <button className="um-btn um-btn-tree" title="View Referral Tree" onClick={() => openTree(u)}>
                                   <i className="bi bi-diagram-3-fill"></i>
                                 </button>
-                                <button className="um-btn um-btn-w" title="Withdraw PIN" onClick={() => openWPin(u)}>W</button>
+                                <button className="um-btn um-btn-w" title="Withdraw PIN &amp; Accounts" onClick={() => openWPin(u)}>W</button>
                                 <button
                                   className={`um-btn ${u.isActive ? 'um-btn-a' : 'um-btn-d'}`}
                                   title={u.isActive ? 'Active — click to deactivate' : 'Inactive — click to activate'}
@@ -530,7 +530,7 @@ export default function Users() {
                                     <button className="um-btn um-btn-tree" title="View Referral Tree" onClick={() => openTree(u)}>
                                       <i className="bi bi-diagram-3-fill"></i>
                                     </button>
-                                    <button className="um-btn um-btn-w" title="Withdraw PIN" onClick={() => openWPin(u)}>W</button>
+                                    <button className="um-btn um-btn-w" title="Withdraw PIN &amp; Accounts" onClick={() => openWPin(u)}>W</button>
                                     <button className={`um-btn ${u.isActive ? 'um-btn-a' : 'um-btn-d'}`} onClick={() => toggleStatus(u)}>
                                       {u.isActive ? 'A' : 'D'}
                                     </button>

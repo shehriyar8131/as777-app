@@ -17,7 +17,7 @@ export const listPending = asyncHandler(async (req, res) => {
   const type = req.query.type === 'withdraw' ? 'withdraw' : 'deposit'
   const items = await Transaction.find({ type, status: 'pending' })
     .sort({ createdAt: 1 })
-    .populate('user', 'username phone')
+    .populate('user', 'username phone withdrawAccounts')
     .lean()
   res.json({ success: true, type, items })
 })
