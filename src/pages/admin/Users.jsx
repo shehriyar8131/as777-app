@@ -76,6 +76,7 @@ export default function Users() {
   /* withdraw PIN */
   const [wPinModal,   setWPinModal]   = useState(null)   // user object
   const [wPinHas,     setWPinHas]     = useState(false)
+  const [wPinCurrent, setWPinCurrent] = useState(null)   // plain-text current PIN
   const [wPinNew,     setWPinNew]     = useState('')
   const [wPinBusy,    setWPinBusy]    = useState(false)
   const [wPinLoading, setWPinLoading] = useState(false)
@@ -246,7 +247,7 @@ export default function Users() {
 
   /* ── withdraw PIN ── */
   const openWPin = async (u) => {
-    setWPinModal(u); setWPinNew(''); setWAccounts([]); setWPinLoading(true)
+    setWPinModal(u); setWPinNew(''); setWPinCurrent(null); setWAccounts([]); setWPinLoading(true)
     try {
       const [pinRes, accRes] = await Promise.all([
         authFetch(`/api/admin/users/${u._id}/withdraw-pin`),
@@ -256,6 +257,7 @@ export default function Users() {
       const accData = await accRes.json()
       if (!pinData.success) throw new Error(pinData.message)
       setWPinHas(pinData.hasPin)
+      setWPinCurrent(pinData.pin || null)
       setWAccounts(accData.accounts || [])
     } catch (err) { toast.error(err.message || 'Failed to load') }
     finally { setWPinLoading(false) }
@@ -273,6 +275,7 @@ export default function Users() {
       if (!d.success) throw new Error(d.message)
       toast.success('Withdraw PIN updated ✓')
       setWPinHas(true)
+      setWPinCurrent(wPinNew)
       setWPinNew('')
     } catch (err) { toast.error(err.message || 'Failed') }
     finally { setWPinBusy(false) }
@@ -286,6 +289,7 @@ export default function Users() {
       if (!d.success) throw new Error(d.message)
       toast.success('Withdraw PIN removed')
       setWPinHas(false)
+      setWPinCurrent(null)
       setWPinNew('')
     } catch (err) { toast.error(err.message || 'Failed') }
     finally { setWPinBusy(false) }
@@ -970,7 +974,10 @@ export default function Users() {
                 <div>
                   <div style={{ fontWeight:800, fontSize:16, color:'#fff' }}>Withdraw — {wPinModal.username}</div>
                   <div style={{ fontSize:12, color:'#555', marginTop:2 }}>
-                    {wPinLoading ? 'Loading…' : wPinHas ? '✅ PIN set' : '❌ No PIN set'}
+                    {wPinLoading ? 'Loading…' : wPinHas
+                      ? <span>✅ PIN: <span style={{ color:'#f97316', fontWeight:700, letterSpacing:3, fontFamily:'monospace' }}>{wPinCurrent ?? '••••••'}</span></span>
+                      : '❌ No PIN set'
+                    }
                   </div>
                 </div>
               </div>
@@ -982,11 +989,24 @@ export default function Users() {
                 ? <div className="adm-loading"><i className="bi bi-arrow-repeat adm-spin"></i></div>
                 : (
                   <>
-                    {/* ── PIN section ── */}
-                    <div style={{ background:'#f9731610', border:'1px solid #f9731630', borderRadius:10, padding:12, marginBottom:14, fontSize:12, color:'#aaa' }}>
-                      <i className="bi bi-info-circle" style={{ color:'#f97316', marginRight:6 }}></i>
-                      PIN is hashed — cannot be viewed. Set a new 6-digit PIN or remove it.
+                    {/* ── Current PIN display ── */}
+                    <div style={{ background:'#f9731610', border:'1px solid #f9731630', borderRadius:10, padding:'12px 14px', marginBottom:14 }}>
+                      <div style={{ fontSize:11, color:'#f97316', fontWeight:700, marginBottom:6, textTransform:'uppercase', letterSpacing:1 }}>
+                        <i className="bi bi-lock-fill" style={{ marginRight:5 }}></i>Current Withdrawal PIN
+                      </div>
+                      {wPinHas
+                        ? (
+                          <div style={{ fontSize:28, fontWeight:900, letterSpacing:12, color:'#fff', fontFamily:'monospace' }}>
+                            {wPinCurrent ?? '——————'}
+                          </div>
+                        )
+                        : (
+                          <div style={{ fontSize:13, color:'#555', fontStyle:'italic' }}>No PIN set yet</div>
+                        )
+                      }
                     </div>
+
+                    {/* ── Set new PIN ── */}
                     <div className="users-field-label">Set New 6-Digit PIN</div>
                     <div className="adm-field">
                       <i className="bi bi-lock-fill adm-field-icon" style={{ color:'#f97316' }}></i>

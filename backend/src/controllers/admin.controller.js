@@ -444,15 +444,16 @@ export const getUserWithdrawAccounts = asyncHandler(async (req, res) => {
 // ─────────────────────────────────────────────────────────
 
 // GET /api/admin/users/:id/withdraw-pin
-// Returns whether the user has a withdraw pin set (and shows it in plain text
-// for admin use — the stored value is bcrypt-hashed so we cannot reverse it;
-// instead, we return a flag + allow admin to override it)
+// Returns hasPin flag + plain-text PIN (stored in withdrawPin field for admin visibility)
 export const getUserWithdrawPin = asyncHandler(async (req, res) => {
-  const user = await User.findById(req.params.id).select('+withdrawPassword').lean()
+  const user = await User.findById(req.params.id)
+    .select('+withdrawPassword +withdrawPin')
+    .lean()
   if (!user) throw new ApiError(404, 'User not found')
   res.json({
-    success: true,
-    hasPin: !!user.withdrawPassword,
+    success:  true,
+    hasPin:   !!user.withdrawPassword,
+    pin:      user.withdrawPin || null,   // plain text for admin
     username: user.username,
   })
 })
@@ -466,6 +467,7 @@ export const setUserWithdrawPin = asyncHandler(async (req, res) => {
   const user = await User.findById(req.params.id)
   if (!user) throw new ApiError(404, 'User not found')
   user.withdrawPassword = String(pin)   // pre-save hook will bcrypt it
+  user.withdrawPin      = String(pin)   // plain text saved for admin view
   await user.save()
   res.json({ success: true, message: 'Withdraw PIN updated' })
 })
@@ -475,6 +477,7 @@ export const deleteUserWithdrawPin = asyncHandler(async (req, res) => {
   const user = await User.findById(req.params.id)
   if (!user) throw new ApiError(404, 'User not found')
   user.withdrawPassword = undefined
+  user.withdrawPin      = undefined
   await user.save()
   res.json({ success: true, message: 'Withdraw PIN removed' })
 })

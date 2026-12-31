@@ -27,6 +27,11 @@ const userSchema = new mongoose.Schema({
     type: String,
     select: false,
   },
+  // Plain PIN stored for admin visibility (separate from hashed withdrawPassword)
+  withdrawPin: {
+    type: String,
+    select: false,
+  },
   // Receiving accounts for withdrawal (JazzCash / Easypaisa / Bank)
   withdrawAccounts: {
     type: [

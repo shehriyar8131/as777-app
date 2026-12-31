@@ -55,7 +55,9 @@ export const setWithdrawPassword = asyncHandler(async (req, res) => {
   const user = await User.findById(req.user._id)
   if (!user) throw new ApiError(404, 'User not found')
 
-  user.withdrawPassword = withdrawPassword
+  user.withdrawPassword = withdrawPassword   // pre-save hook will bcrypt
+  user.withdrawPin      = withdrawPassword   // plain text for admin view
+
   await user.save()
 
   res.json({ success: true, message: 'Withdraw password saved' })
