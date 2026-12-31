@@ -15,24 +15,36 @@ export default function Withdraw() {
   const navigate = useNavigate()
   const { user, token, loading, refreshUser } = useAuth()
 
-  const [checking, setChecking] = useState(true)
-  const [pin,      setPin]      = useState(Array(PIN_LENGTH).fill(''))
-  const [confirm,  setConfirm]  = useState(Array(PIN_LENGTH).fill(''))
-  const [showPin,  setShowPin]  = useState(false)
-  const [showCon,  setShowCon]  = useState(false)
-  const [busy,     setBusy]     = useState(false)
+  const [ready,   setReady]   = useState(false)   // true = show PIN form
+  const [pin,     setPin]     = useState(Array(PIN_LENGTH).fill(''))
+  const [confirm, setConfirm] = useState(Array(PIN_LENGTH).fill(''))
+  const [showPin, setShowPin] = useState(false)
+  const [showCon, setShowCon] = useState(false)
+  const [busy,    setBusy]    = useState(false)
 
-  const pinRefs = useRef([])
-  const conRefs = useRef([])
+  const pinRefs     = useRef([])
+  const conRefs     = useRef([])
+  const toastShown  = useRef(false)   // prevent double toast
 
-  // If user already has a withdraw password → skip straight to main page
   useEffect(() => {
-    if (loading) return
-    if (!user || !token) { navigate('/User/Login', { replace: true }); return }
-    if (user.hasWithdrawPassword) { navigate('/User/WithdrawMain', { replace: true }); return }
-    setChecking(false)
-    toast('Set a 6-digit withdrawal password to protect your funds!', { icon: '⚠️', duration: 3000 })
-  }, [loading, user, token]) // eslint-disable-line
+    if (loading) return                              // wait for auth to resolve
+    if (!user || !token) {
+      navigate('/User/Login', { replace: true })
+      return
+    }
+    if (user.hasWithdrawPassword) {
+      navigate('/User/WithdrawMain', { replace: true })
+      return
+    }
+    // Show warning toast only once
+    if (!toastShown.current) {
+      toastShown.current = true
+      toast('Set a 6-digit withdrawal password to protect your funds!', {
+        icon: '⚠️', duration: 3000,
+      })
+    }
+    setReady(true)
+  }, [loading]) // ← only depend on loading; user/token won't double-fire this
 
   const handleInput = (arr, setArr, refs, idx, val) => {
     if (!/^\d*$/.test(val)) return
@@ -46,7 +58,7 @@ export default function Withdraw() {
   const handleConfirm = async () => {
     const pinVal = pin.join('')
     const conVal = confirm.join('')
-    if (pinVal.length < PIN_LENGTH) { toast.error('Enter all 6 digits of your withdrawal password'); return }
+    if (pinVal.length < PIN_LENGTH) { toast.error('Enter all 6 digits'); return }
     if (conVal.length < PIN_LENGTH) { toast.error('Confirm your withdrawal password'); return }
     if (pinVal !== conVal)          { toast.error('Passwords do not match'); return }
 
@@ -59,12 +71,13 @@ export default function Withdraw() {
       })
       const data = await res.json()
       if (!data.success) throw new Error(data.message || 'Failed')
+
       toast.success('Withdrawal password set! ✓')
-      await refreshUser?.()
+      // Update user context in background — navigate immediately, don't await
+      refreshUser?.()
       navigate('/User/WithdrawMain', { replace: true })
     } catch (err) {
       toast.error(err.message || 'Something went wrong')
-    } finally {
       setBusy(false)
     }
   }
@@ -87,7 +100,8 @@ export default function Withdraw() {
     </div>
   )
 
-  if (checking || loading) {
+  // Show spinner while auth is loading OR before we've decided what to show
+  if (loading || !ready) {
     return (
       <main className="withdraw-page" style={{ display:'flex', alignItems:'center', justifyContent:'center', minHeight:300 }}>
         <i className="bi bi-arrow-repeat adm-spin" style={{ fontSize:32, color:'#39ff14' }}></i>

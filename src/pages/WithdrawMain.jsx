@@ -35,9 +35,9 @@ export default function WithdrawMain() {
   // Guard: must be logged in and must have set withdraw password
   useEffect(() => {
     if (loading) return
-    if (!user || !token)          { navigate('/User/Login',    { replace: true }); return }
-    if (!user.hasWithdrawPassword){ navigate('/User/Withdraw', { replace: true }); return }
-  }, [loading, user, token]) // eslint-disable-line
+    if (!user || !token)           { navigate('/User/Login',    { replace: true }); return }
+    if (!user.hasWithdrawPassword) { navigate('/User/Withdraw', { replace: true }); return }
+  }, [loading]) // eslint-disable-line
 
   if (loading || !user) return null
 
