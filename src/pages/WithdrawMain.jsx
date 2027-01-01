@@ -21,7 +21,7 @@ const METHODS = [
   { key: 'bank',      label: 'Bank Transfer',  img: bankImg,      color: '#3b82f6' },
 ]
 
-const TABS = ['Request Withdrawal', 'Receiving Account', 'Withdrawal Records']
+const TABS = ['Request Withdrawal', 'Receiving Account', 'Withdrawal Records', 'Withdrawal Password']
 
 export default function WithdrawMain() {
   const navigate = useNavigate()
@@ -65,6 +65,7 @@ export default function WithdrawMain() {
         {tab === 0 && <RequestWithdrawal user={user} token={token} storageKey={storageKey} refreshBalance={refreshBalance} goToAccounts={() => setTab(1)} />}
         {tab === 1 && <ReceivingAccount  user={user} token={token} storageKey={storageKey} />}
         {tab === 2 && <WithdrawalRecords token={token} />}
+        {tab === 3 && <ChangeWithdrawPassword token={token} />}
       </div>
     </main>
   )
@@ -391,8 +392,100 @@ function ReceivingAccount({ user, token, storageKey }) {
 }
 
 /* ══════════════════════════════════════════════════════
-   TAB 2 — Withdrawal Records
+   TAB 3 — Withdrawal Password (set / change)
 ══════════════════════════════════════════════════════ */
+function ChangeWithdrawPassword({ token }) {
+  const PIN_LENGTH = 6
+  const [pin,     setPin]     = useState(Array(PIN_LENGTH).fill(''))
+  const [confirm, setConfirm] = useState(Array(PIN_LENGTH).fill(''))
+  const [showPin, setShowPin] = useState(false)
+  const [showCon, setShowCon] = useState(false)
+  const [busy,    setBusy]    = useState(false)
+  const pinRefs  = useRef([])
+  const conRefs  = useRef([])
+
+  const handleInput = (arr, setArr, refs, idx, val) => {
+    if (!/^\d*$/.test(val)) return
+    const next = [...arr]; next[idx] = val.slice(-1); setArr(next)
+    if (val && idx < PIN_LENGTH - 1) refs.current[idx + 1]?.focus()
+  }
+  const handleKeyDown = (arr, refs, idx, e) => {
+    if (e.key === 'Backspace' && !arr[idx] && idx > 0) refs.current[idx - 1]?.focus()
+  }
+
+  const submit = async () => {
+    const pinVal = pin.join('')
+    const conVal = confirm.join('')
+    if (pinVal.length < PIN_LENGTH) { toast.error('Enter all 6 digits'); return }
+    if (conVal.length < PIN_LENGTH) { toast.error('Confirm your withdrawal password'); return }
+    if (pinVal !== conVal)          { toast.error('Passwords do not match'); return }
+
+    setBusy(true)
+    try {
+      const res = await fetch(`${API}/api/users/withdraw-password`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ withdrawPassword: pinVal }),
+      })
+      const data = await res.json()
+      if (!data.success) throw new Error(data.message || 'Failed')
+      toast.success('Withdrawal password updated ✓')
+      setPin(Array(PIN_LENGTH).fill(''))
+      setConfirm(Array(PIN_LENGTH).fill(''))
+    } catch (err) { toast.error(err.message || 'Something went wrong') }
+    finally { setBusy(false) }
+  }
+
+  const renderBoxes = (arr, setArr, refs, show) => (
+    <div className="wd-pin-row">
+      {arr.map((v, i) => (
+        <input key={i} ref={el => refs.current[i] = el}
+          className="wd-pin-box"
+          type={show ? 'text' : 'password'}
+          inputMode="numeric" maxLength={1} value={v}
+          onChange={e => handleInput(arr, setArr, refs, i, e.target.value)}
+          onKeyDown={e => handleKeyDown(arr, refs, i, e)}
+        />
+      ))}
+    </div>
+  )
+
+  return (
+    <div className="wdm-tab-body">
+      <div className="wd-section">
+        <div className="wd-section-label">
+          New Withdrawal Password
+          <button className="wd-eye-btn" onClick={() => setShowPin(s => !s)}>
+            <i className={`bi bi-eye${showPin ? '' : '-slash'}`}></i>
+          </button>
+        </div>
+        {renderBoxes(pin, setPin, pinRefs, showPin)}
+      </div>
+
+      <div className="wd-section">
+        <div className="wd-section-label">
+          Confirm Withdrawal Password
+          <button className="wd-eye-btn" onClick={() => setShowCon(s => !s)}>
+            <i className={`bi bi-eye${showCon ? '' : '-slash'}`}></i>
+          </button>
+        </div>
+        {renderBoxes(confirm, setConfirm, conRefs, showCon)}
+      </div>
+
+      <div className="wd-attention">
+        <i className="bi bi-exclamation-circle-fill" style={{ color:'#e63946', flexShrink:0 }}></i>
+        <span>
+          Attention: The withdrawal password protects your funds. Keep it private to prevent financial loss.
+        </span>
+      </div>
+
+      <button className="wd-confirm-btn" onClick={submit} disabled={busy}>
+        {busy ? <><i className="bi bi-arrow-repeat adm-spin"></i> Saving…</> : 'Update Withdrawal Password'}
+      </button>
+    </div>
+  )
+}
+
 function WithdrawalRecords({ token }) {
   const [items,        setItems]        = useState([])
   const [busy,         setBusy]         = useState(true)

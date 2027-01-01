@@ -5,8 +5,8 @@ import { useAuth } from '../context/AuthContext'
 const soon = (label) => toast(`"${label}" coming soon!`)
 
 const menuGroup1 = [
-  { icon: 'bi-camera-reels-fill',         label: 'My Records',          sub: 'Details, records, reports, recover balance', color: '#e63946' },
-  { icon: 'bi-credit-card-2-front-fill',  label: 'Manage withdrawal',   sub: null,                                          color: '#e63946' },
+  { icon: 'bi-camera-reels-fill',         label: 'My Records',          sub: 'Details, records, reports, recover balance', color: '#e63946', route: '/User/Records' },
+  { icon: 'bi-credit-card-2-front-fill',  label: 'Manage withdrawal',   sub: 'Withdraw, accounts & withdrawal password', color: '#e63946', route: '/User/WithdrawMain' },
 ]
 const menuGroup2 = [
   { icon: 'bi-person-plus-fill',    label: 'Invite',          right: 'Get Rs 600',              color: '#39ff14' },
@@ -126,7 +126,7 @@ export default function Profile() {
       {/* ── Group 1 ── */}
       <div className="pf-group">
         {menuGroup1.map((item, i) => (
-          <div key={i} className="pf-row" onClick={() => soon(item.label)}>
+          <div key={i} className="pf-row" onClick={() => navigate(item.route)}>
             <div className="pf-row-left">
               <div className="pf-row-icon-wrap">
                 <i className={`bi ${item.icon} pf-icon`} style={{ color: item.color }}></i>
