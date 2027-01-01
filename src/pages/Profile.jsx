@@ -13,7 +13,7 @@ const menuGroup2 = [
   { icon: 'bi-person-plus-fill',    label: 'Invite',          route: '/Invite/Users', right: 'Get Rs 600', color: '#39ff14' },
   { icon: 'bi-compass-fill',        label: 'Discover',        route: '/Home',         right: 'Explore games, promos & live events', color: '#5bc8f5' },
   { icon: 'bi-person-badge-fill',   label: 'Profile',         route: '/User/Account', right: 'Username, UID, creation date & password', color: '#a78bfa' },
-  { icon: 'bi-shield-fill-check',   label: 'Security Center', right: 'Withdrawal password & account safety', color: '#ffd700', route: '/User/WithdrawMain' },
+  { icon: 'bi-shield-fill-check',   label: 'Security Center', right: 'Live support chat', color: '#ffd700', route: '/User/Chat' },
   { icon: 'bi-question-circle-fill',label: 'FAQ',             modal: 'faq',           color: '#5bc8f5' },
   { icon: 'bi-pencil-square',       label: 'Reward Feedback', modal: 'feedback',      color: '#ffa500' },
   { icon: 'bi-globe2',              label: 'Language',        right: 'English',       color: '#5bc8f5', modal: 'language' },

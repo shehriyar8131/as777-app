@@ -19,6 +19,7 @@ import Withdraw from './pages/Withdraw'
 import WithdrawMain from './pages/WithdrawMain'
 import Records      from './pages/Records'
 import Account      from './pages/Account'
+import Chat         from './pages/Chat'
 import InviteUsers from './pages/InviteUsers'
 import NotFound from './pages/NotFound'
 
@@ -37,6 +38,7 @@ import AdminBonuses from './pages/admin/AdminBonuses'
 import AutoBonus    from './pages/admin/AutoBonus'
 import ReferralSettings from './pages/admin/ReferralSettings'
 import Feedbacks       from './pages/admin/Feedbacks'
+import AdminChat       from './pages/admin/AdminChat'
 import './pages/admin/admin.css'
 
 function UserShell() {
@@ -60,8 +62,7 @@ function UserShell() {
         <Route path="/User/WithdrawMain" element={<WithdrawMain />} />
         <Route path="/User/Records"      element={<Records />} />
         <Route path="/User/Account"      element={<Account />} />
-        <Route path="/Invite/Users"  element={<InviteUsers />} />
-        <Route path="*"              element={<NotFound />} />
+        <Route path="/Invite/Users"  element={<InviteUsers />} />        <Route path="*"              element={<NotFound />} />
       </Routes>
       <Footer />
       <BottomNav />
@@ -107,6 +108,7 @@ export default function App() {
             <Route path="auto-bonus"            element={<AutoBonus />} />
             <Route path="referral-settings"      element={<ReferralSettings />} />
             <Route path="feedback"                element={<Feedbacks />} />
+            <Route path="chat"                    element={<AdminChat />} />
             <Route path="deposits"         element={<Deposits />} />
             <Route path="withdrawals"      element={<Withdrawals />} />
             <Route path="settings"         element={<Settings />} />
@@ -115,6 +117,7 @@ export default function App() {
         </Route>
 
         {/* User facing routes */}
+        <Route path="/User/Chat" element={<Chat />} />
         <Route path="/*" element={<UserShell />} />
       </Routes>
     </AuthProvider>
