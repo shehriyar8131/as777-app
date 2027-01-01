@@ -9,9 +9,9 @@ const menuGroup1 = [
   { icon: 'bi-credit-card-2-front-fill',  label: 'Manage withdrawal',   sub: 'Withdraw, accounts & withdrawal password', color: '#e63946', route: '/User/WithdrawMain' },
 ]
 const menuGroup2 = [
-  { icon: 'bi-person-plus-fill',    label: 'Invite',          right: 'Get Rs 600',              color: '#39ff14' },
-  { icon: 'bi-compass-fill',        label: 'Discover',        right: null,                      color: '#5bc8f5' },
-  { icon: 'bi-person-badge-fill',   label: 'Profile',         right: null,                      color: '#a78bfa' },
+  { icon: 'bi-person-plus-fill',    label: 'Invite',          route: '/Invite/Users', right: 'Get Rs 600', color: '#39ff14' },
+  { icon: 'bi-compass-fill',        label: 'Discover',        route: '/Home',         right: 'Explore games, promos & live events', color: '#5bc8f5' },
+  { icon: 'bi-person-badge-fill',   label: 'Profile',         route: '/User/Account', right: 'Username, UID, creation date & password', color: '#a78bfa' },
   { icon: 'bi-shield-fill-check',   label: 'Security Center', right: null,  gift: true,         color: '#ffd700' },
   { icon: 'bi-search',              label: 'Find us',         right: 'Prevent it from opening', color: '#888'    },
   { icon: 'bi-globe2',              label: 'Language',        right: 'English',                 color: '#5bc8f5' },
@@ -144,7 +144,7 @@ export default function Profile() {
       {/* ── Group 2 ── */}
       <div className="pf-group" style={{ marginTop: 8 }}>
         {menuGroup2.map((item, i) => (
-          <div key={i} className="pf-row" onClick={() => soon(item.label)}>
+          <div key={i} className="pf-row" onClick={() => item.route ? navigate(item.route) : soon(item.label)}>
             <div className="pf-row-left">
               <div className="pf-row-icon-circle"
                 style={{ background: item.color + '22', border: `1px solid ${item.color}44` }}>

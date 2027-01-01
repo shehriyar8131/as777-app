@@ -18,6 +18,7 @@ import Deposit  from './pages/Deposit'
 import Withdraw from './pages/Withdraw'
 import WithdrawMain from './pages/WithdrawMain'
 import Records      from './pages/Records'
+import Account      from './pages/Account'
 import InviteUsers from './pages/InviteUsers'
 import NotFound from './pages/NotFound'
 
@@ -57,6 +58,7 @@ function UserShell() {
         <Route path="/User/Withdraw" element={<Withdraw />} />
         <Route path="/User/WithdrawMain" element={<WithdrawMain />} />
         <Route path="/User/Records"      element={<Records />} />
+        <Route path="/User/Account"      element={<Account />} />
         <Route path="/Invite/Users"  element={<InviteUsers />} />
         <Route path="*"              element={<NotFound />} />
       </Routes>
