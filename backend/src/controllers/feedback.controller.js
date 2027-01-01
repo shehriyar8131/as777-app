@@ -1,6 +1,7 @@
 import Feedback from '../models/Feedback.model.js'
 import ApiError from '../utils/apiError.js'
 import asyncHandler from '../utils/asyncHandler.js'
+import { pushNotification, notifyAdmins } from '../services/notification.service.js'
 
 // POST /api/feedback  (any logged-in user)
 export const submitFeedback = asyncHandler(async (req, res) => {
@@ -10,6 +11,13 @@ export const submitFeedback = asyncHandler(async (req, res) => {
   const fb = await Feedback.create({
     user: req.user._id,
     message: message.trim(),
+  })
+
+  // notify online admins — new feedback arrived
+  notifyAdmins({
+    type:    'feedback_new',
+    message: `📝 New feedback from ${req.user.username}`,
+    fbId:    String(fb._id),
   })
 
   res.status(201).json({
@@ -57,8 +65,20 @@ export const setFeedbackHandled = asyncHandler(async (req, res) => {
     req.params.id,
     { handled },
     { new: true }
-  ).lean()
+  ).populate('user', '_id').lean()
   if (!fb) throw new ApiError(404, 'Feedback not found')
+
+  // notify user that their feedback was reviewed (persisted in-app notification)
+  if (handled && fb.user?._id) {
+    await pushNotification({
+      userId:  fb.user._id,
+      type:    'feedback',
+      title:   'Feedback reviewed',
+      message: '✅ Your feedback has been reviewed by the team. Thank you!',
+      meta:    String(fb._id),
+    })
+  }
+
   res.json({ success: true, feedback: fb })
 })
 

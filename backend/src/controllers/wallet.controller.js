@@ -3,6 +3,7 @@ import Transaction from '../models/Transaction.model.js'
 import ApiError from '../utils/apiError.js'
 import asyncHandler from '../utils/asyncHandler.js'
 import { debitBalance, creditBalance } from '../services/wallet.service.js'
+import { notifyAdmins } from '../services/notification.service.js'
 
 // POST /api/deposit  { amount, method, reference }
 // Balance is credited only after admin approval.
@@ -72,6 +73,13 @@ export const requestWithdraw = asyncHandler(async (req, res) => {
     await creditBalance(user._id, rounded)
     throw err
   }
+
+  // notify online admins — new withdrawal request
+  notifyAdmins({
+    type:    'withdraw_request',
+    message: `💸 Withdrawal request: ${user.username} — Rs ${rounded.toLocaleString()}`,
+    txId:    String(tx._id),
+  })
 
   res.status(201).json({
     success: true,

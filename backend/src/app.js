@@ -18,6 +18,7 @@ import missionRoutes       from './routes/mission.routes.js'
 import referralBonusRoutes from './routes/referralBonus.routes.js'
 import feedbackRoutes       from './routes/feedback.routes.js'
 import chatRoutes           from './routes/chat.routes.js'
+import notificationRoutes  from './routes/notification.routes.js'
 import { errorHandler, notFound } from './middleware/error.middleware.js'
 import logger from './config/logger.js'
 
@@ -54,6 +55,10 @@ app.options('*', cors())   // pre-flight
 app.use(compression({ level: 6, threshold: 1024 }))
 
 /* ── Body parsing ── */
+// Chat uploads travel as base64 JSON. Keep the limit BELOW the platform cap
+// (Vercel serverless ≈ 4.5 MB answers with a bare 413) so oversized payloads
+// fail inside Express with our readable JSON error instead.
+app.use('/api/chat', express.json({ limit: '4.4mb' }))
 app.use(express.json({ limit: '10kb' }))
 app.use(express.urlencoded({ extended: true, limit: '10kb' }))
 app.use(cookieParser())
@@ -126,6 +131,7 @@ app.use('/api/missions',          missionRoutes)
 app.use('/api/referral-bonuses',  referralBonusRoutes)
 app.use('/api/feedback',          feedbackRoutes)
 app.use('/api/chat',              chatRoutes)
+app.use('/api/notifications',      notificationRoutes)
 
 /* ── 404 & error handler ── */
 app.use(notFound)

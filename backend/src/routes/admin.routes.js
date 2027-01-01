@@ -19,6 +19,7 @@ import {
   setUserWithdrawPin,
   deleteUserWithdrawPin,
   getUserWithdrawAccounts,
+  adminCounts,
 } from '../controllers/admin.controller.js'
 import {
   listAdmin   as listBanners,
@@ -45,6 +46,7 @@ import { protect, adminOnly } from '../middleware/auth.middleware.js'
 const router = Router()
 router.use(protect, adminOnly)
 
+router.get('/counts',                    adminCounts)
 router.get('/pending', listPending)
 
 router.patch('/deposit/:id/approve',  approveDeposit)

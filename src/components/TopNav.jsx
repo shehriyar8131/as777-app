@@ -2,10 +2,12 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import logo from '../assets/logo.png'
 import { useAuth } from '../context/AuthContext'
+import { useNotifications } from '../context/NotificationContext'
 
 export default function TopNav() {
   const navigate                            = useNavigate()
   const { user, logout, refreshBalance }    = useAuth()
+  const { unreadCount }                     = useNotifications()
   const [refreshing, setRefreshing]         = useState(false)
 
   const handleRefresh = async () => {
@@ -44,6 +46,17 @@ export default function TopNav() {
               aria-label="Refresh balance"
             >
               <i className={`bi bi-arrow-clockwise${refreshing ? ' nav-spin' : ''}`}></i>
+            </button>
+            <button
+              className="nav-bell-btn"
+              onClick={() => navigate('/User/Notifications')}
+              title="Notifications"
+              aria-label="Notifications"
+            >
+              <i className="bi bi-bell-fill"></i>
+              {unreadCount > 0 && (
+                <span className="nav-notif-badge">{unreadCount > 9 ? '9+' : unreadCount}</span>
+              )}
             </button>
             <button className="btn-username" onClick={() => navigate('/User/Profile')}
               title="Profile" aria-label="Profile">

@@ -1,6 +1,7 @@
 import { Routes, Route, Navigate } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 import { AuthProvider } from './context/AuthContext'
+import { NotificationProvider } from './context/NotificationContext'
 import DownloadBanner from './components/DownloadBanner'
 import TopNav from './components/TopNav'
 import Footer from './components/Footer'
@@ -20,6 +21,7 @@ import WithdrawMain from './pages/WithdrawMain'
 import Records      from './pages/Records'
 import Account      from './pages/Account'
 import Chat         from './pages/Chat'
+import Notifications from './pages/Notifications'
 import InviteUsers from './pages/InviteUsers'
 import NotFound from './pages/NotFound'
 
@@ -62,6 +64,7 @@ function UserShell() {
         <Route path="/User/WithdrawMain" element={<WithdrawMain />} />
         <Route path="/User/Records"      element={<Records />} />
         <Route path="/User/Account"      element={<Account />} />
+        <Route path="/User/Notifications" element={<Notifications />} />
         <Route path="/Invite/Users"  element={<InviteUsers />} />        <Route path="*"              element={<NotFound />} />
       </Routes>
       <Footer />
@@ -92,34 +95,36 @@ export default function App() {
         }}
       />
 
-      <Routes>
-        {/* Admin login — seedha render, koi guard nahi */}
-        <Route path="/x7k9-panel/login" element={<AdminLogin />} />
+      <NotificationProvider>
+        <Routes>
+          {/* Admin login — seedha render, koi guard nahi */}
+          <Route path="/x7k9-panel/login" element={<AdminLogin />} />
 
-        {/* RequireAdmin: server se role verify karta hai — fail hone pe login redirect */}
-        <Route element={<RequireAdmin />}>
-          {/* Admin dashboard routes — layout AdminLayout ke andar */}
-          <Route path="/x7k9-panel" element={<AdminLayout />}>
-            <Route index                   element={<Dashboard />} />
-            <Route path="dashboard"        element={<Dashboard />} />
-            <Route path="users"            element={<Users />} />
-            <Route path="banners"          element={<PromoBanners />} />
-            <Route path="bonuses"          element={<AdminBonuses />} />
-            <Route path="auto-bonus"            element={<AutoBonus />} />
-            <Route path="referral-settings"      element={<ReferralSettings />} />
-            <Route path="feedback"                element={<Feedbacks />} />
-            <Route path="chat"                    element={<AdminChat />} />
-            <Route path="deposits"         element={<Deposits />} />
-            <Route path="withdrawals"      element={<Withdrawals />} />
-            <Route path="settings"         element={<Settings />} />
-            <Route path="profile"          element={<AdminProfile />} />
+          {/* RequireAdmin: server se role verify karta hai — fail hone pe login redirect */}
+          <Route element={<RequireAdmin />}>
+            {/* Admin dashboard routes — layout AdminLayout ke andar */}
+            <Route path="/x7k9-panel" element={<AdminLayout />}>
+              <Route index                   element={<Dashboard />} />
+              <Route path="dashboard"        element={<Dashboard />} />
+              <Route path="users"            element={<Users />} />
+              <Route path="banners"          element={<PromoBanners />} />
+              <Route path="bonuses"          element={<AdminBonuses />} />
+              <Route path="auto-bonus"            element={<AutoBonus />} />
+              <Route path="referral-settings"      element={<ReferralSettings />} />
+              <Route path="feedback"                element={<Feedbacks />} />
+              <Route path="chat"                    element={<AdminChat />} />
+              <Route path="deposits"         element={<Deposits />} />
+              <Route path="withdrawals"      element={<Withdrawals />} />
+              <Route path="settings"         element={<Settings />} />
+              <Route path="profile"          element={<AdminProfile />} />
+            </Route>
           </Route>
-        </Route>
 
-        {/* User facing routes */}
-        <Route path="/User/Chat" element={<Chat />} />
-        <Route path="/*" element={<UserShell />} />
-      </Routes>
+          {/* User facing routes */}
+          <Route path="/User/Chat" element={<Chat />} />
+          <Route path="/*" element={<UserShell />} />
+        </Routes>
+      </NotificationProvider>
     </AuthProvider>
   )
 }

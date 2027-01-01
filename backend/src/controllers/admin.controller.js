@@ -3,10 +3,13 @@ import User from '../models/User.model.js'
 import Transaction from '../models/Transaction.model.js'
 import CreditTransaction from '../models/CreditTransaction.model.js'
 import SiteSettings from '../models/SiteSettings.model.js'
+import Feedback from '../models/Feedback.model.js'
+import ChatMessage from '../models/ChatMessage.model.js'
 import ApiError from '../utils/apiError.js'
 import asyncHandler from '../utils/asyncHandler.js'
 import { debitBalance, creditBalance } from '../services/wallet.service.js'
 import { triggerReferralBonus } from './referralBonus.controller.js'
+import { pushNotification } from '../services/notification.service.js'
 
 const randBonus = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min
 
@@ -79,6 +82,15 @@ export const approveWithdraw = asyncHandler(async (req, res) => {
   tx.balanceAfter = user?.balance ?? null
   await tx.save()
   res.json({ success: true, message: 'Withdrawal approved', transaction: tx })
+
+  // user notification — withdrawal approved
+  await pushNotification({
+    userId:  tx.user,
+    type:    'withdraw',
+    title:   'Withdrawal approved',
+    message: `✅ Your withdrawal of Rs ${tx.amount.toLocaleString()} has been approved!`,
+    meta:    String(tx._id),
+  })
 })
 
 export const rejectWithdraw = asyncHandler(async (req, res) => {
@@ -90,6 +102,32 @@ export const rejectWithdraw = asyncHandler(async (req, res) => {
   tx.balanceAfter = balance
   await tx.save()
   res.json({ success: true, message: 'Withdrawal rejected, amount refunded', transaction: tx })
+
+  // user notification — withdrawal rejected (amount refunded)
+  await pushNotification({
+    userId:  tx.user,
+    type:    'withdraw',
+    title:   'Withdrawal rejected',
+    message: `❌ Your withdrawal of Rs ${tx.amount.toLocaleString()} was rejected — amount refunded.${note ? ' Reason: ' + note : ''}`,
+    meta:    String(tx._id),
+  })
+})
+
+// ─────────────────────────────────────────────────────────
+// BADGE COUNTS  GET /api/admin/counts
+// Everything the admin sidebar badges + polls need:
+// pending withdrawals, unhandled feedback, unread support chats.
+// ─────────────────────────────────────────────────────────
+export const adminCounts = asyncHandler(async (req, res) => {
+  const [pendingWithdrawals, unhandledFeedback, unreadChats] = await Promise.all([
+    Transaction.countDocuments({ type: 'withdraw', status: 'pending' }),
+    Feedback.countDocuments({ handled: false }),
+    ChatMessage.countDocuments({ sender: 'user', readByAdmin: false }),
+  ])
+  res.json({
+    success: true,
+    counts: { pendingWithdrawals, unhandledFeedback, unreadChats },
+  })
 })
 
 // ─────────────────────────────────────────────────────────

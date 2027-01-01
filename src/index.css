@@ -4848,7 +4848,13 @@ body {
   width: 40px; height: 40px; border-radius: 50%;
   background: #39ff1420; border: 2px solid #39ff1440;
   display: flex; align-items: center; justify-content: center;
-  flex-shrink: 0;
+  flex-shrink: 0; position: relative;
+}
+.chat-avatar-online-dot {
+  position: absolute; bottom: 1px; right: 1px;
+  width: 10px; height: 10px; border-radius: 50%;
+  background: #39ff14; border: 2px solid #0d0d0d;
+  box-shadow: 0 0 6px #39ff14;
 }
 .chat-header-name { font-size: 15px; font-weight: 800; color: #fff; }
 .chat-header-status {
@@ -4978,7 +4984,22 @@ body {
 .chat-send-btn:hover { background: #2de010; }
 .chat-send-btn:disabled, .chat-mic-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-/* recording bar */
+/* typing bubble */
+.chat-typing-bubble {
+  display: flex; align-items: center; gap: 5px;
+  padding: 10px 14px !important; min-width: 56px;
+}
+.chat-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: #555; display: inline-block;
+  animation: dotBounce 1.2s infinite;
+}
+.chat-dot:nth-child(2) { animation-delay: 0.2s; }
+.chat-dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes dotBounce {
+  0%,80%,100% { transform: scale(0.8); opacity:0.5; }
+  40%          { transform: scale(1.2); opacity:1; }
+}
 .chat-recording-bar {
   flex: 1; display: flex; align-items: center; gap: 10px;
   background: #ff4d4d18; border: 1px solid #ff4d4d30;
@@ -5101,3 +5122,134 @@ body {
   .adm-chat-sidebar { width: 100%; min-width: unset; }
   .adm-chat-shell   { flex-direction: column; height: auto; }
 }
+
+/* ----------------------------------------------
+   NOTIFICATION BELL (TopNav)
+---------------------------------------------- */
+.nav-bell-btn {
+  position: relative;
+  background: none;
+  border: none;
+  color: #888;
+  font-size: 17px;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 8px;
+  transition: color 0.2s;
+  flex-shrink: 0;
+}
+.nav-bell-btn:hover { color: #39ff14; }
+
+.nav-notif-badge {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  background: #e63946;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 800;
+  min-width: 16px;
+  height: 16px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 3px;
+  line-height: 1;
+  border: 1.5px solid #000;
+  pointer-events: none;
+}
+
+/* ----------------------------------------------
+   NOTIFICATIONS PAGE
+---------------------------------------------- */
+.notif-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 4px 14px;
+}
+.notif-mark-read {
+  background: none;
+  border: 1px solid #39ff1430;
+  color: #39ff14;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 12px;
+  border-radius: 20px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  transition: all 0.2s;
+}
+.notif-mark-read:disabled { opacity: 0.35; cursor: default; }
+.notif-mark-read:hover:not(:disabled) { background: #39ff1410; }
+
+.notif-list { display: flex; flex-direction: column; gap: 8px; }
+
+.notif-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: #0d0d0d;
+  border: 1px solid #1a1a1a;
+  border-radius: 12px;
+  padding: 12px 14px;
+  transition: border-color 0.2s;
+}
+.notif-card.unread {
+  border-color: #39ff1430;
+  background: #0a150a;
+}
+
+.notif-icon {
+  font-size: 22px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.notif-body {
+  flex: 1;
+  min-width: 0;
+}
+.notif-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 3px;
+}
+.notif-unread-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #39ff14;
+  flex-shrink: 0;
+  box-shadow: 0 0 6px #39ff14;
+}
+.notif-text {
+  font-size: 12px;
+  color: #aaa;
+  line-height: 1.5;
+  word-break: break-word;
+}
+.notif-time {
+  font-size: 10px;
+  color: #555;
+  margin-top: 5px;
+}
+.notif-open-btn {
+  background: #39ff1415;
+  border: 1px solid #39ff1430;
+  color: #39ff14;
+  border-radius: 8px;
+  padding: 6px 9px;
+  font-size: 15px;
+  cursor: pointer;
+  flex-shrink: 0;
+  align-self: center;
+  transition: background 0.2s;
+}
+.notif-open-btn:hover { background: #39ff1430; }

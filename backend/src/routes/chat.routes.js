@@ -2,6 +2,7 @@ import { Router } from 'express'
 import {
   getUserMessages,
   userSendMessage,
+  getAdminStatus,
   adminListRooms,
   adminGetMessages,
   adminSendMessage,
@@ -12,8 +13,9 @@ import { protect, adminOnly } from '../middleware/auth.middleware.js'
 const router = Router()
 
 // User routes
-router.get('/messages',   protect, getUserMessages)
-router.post('/send',      protect, userSendMessage)
+router.get('/messages',       protect, getUserMessages)
+router.post('/send',          protect, userSendMessage)
+router.get('/admin-status',   protect, getAdminStatus)
 
 // Admin routes
 router.get('/admin/rooms',                    protect, adminOnly, adminListRooms)

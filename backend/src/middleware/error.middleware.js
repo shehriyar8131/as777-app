@@ -48,6 +48,12 @@ export const errorHandler = (err, req, res, next) => {
     message = 'File too large — maximum 5 MB'
   }
 
+  // JSON body too large (chat base64 uploads) — translate bare 413 into JSON
+  if (err.type === 'entity.too.large' || err.statusCode === 413) {
+    statusCode = 413
+    message = 'File too large — please send a smaller image or a shorter voice note (max ~3 MB)'
+  }
+
   // MongoDB connection errors — don't crash, return 503
   if (err.name === 'MongoNetworkError' || err.name === 'MongoServerSelectionError') {
     statusCode = 503

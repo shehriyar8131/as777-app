@@ -2,23 +2,62 @@ import ChatMessage from '../models/ChatMessage.model.js'
 import User        from '../models/User.model.js'
 import ApiError    from '../utils/apiError.js'
 import asyncHandler from '../utils/asyncHandler.js'
-import { getIO }   from '../config/socket.js'
+import { getIO, isAdminOnline } from '../config/socket.js'
 import cloudinary, { hasCloudinary } from '../config/cloudinary.js'
+import { pushNotification, markChatNotificationsRead } from '../services/notification.service.js'
 
 /* ─────────────────────────────────────────
    SHARED: upload helper (base64 → cloudinary or keep data-url)
+
+   Size guard: most hosts (e.g. Vercel serverless) cap request bodies at
+   ~4.5 MB and answer with a bare 413 "Payload Too Large". We reject
+   oversized payloads ourselves BEFORE storing, with a readable message.
 ───────────────────────────────────────── */
+const MAX_DATAURL_CHARS = 4_200_000   // ≈ 4.2 MB base64 (< express + host limits)
+
 async function storeFile(base64DataUrl, folder) {
   if (!base64DataUrl) return null
-  if (hasCloudinary) {
-    const result = await cloudinary.uploader.upload(base64DataUrl, {
-      folder: `as777/chat/${folder}`,
-      resource_type: 'auto',
-      quality: 'auto:good',
-    })
-    return result.secure_url
+  if (typeof base64DataUrl !== 'string' || !base64DataUrl.startsWith('data:')) {
+    throw new ApiError(400, 'Invalid file data')
   }
-  // fallback: keep as-is (data-url stored in DB — fine for dev)
+  if (base64DataUrl.length > MAX_DATAURL_CHARS) {
+    throw new ApiError(413, 'File too large — please send a smaller image or a shorter voice note (max ~3 MB)')
+  }
+
+  const isVoice = folder === 'voice'
+
+  if (hasCloudinary) {
+    if (isVoice) {
+      // Cloudinary rejects data:audio/webm;codecs=opus URLs even with resource_type:'video'.
+      // Strip the codec parameter from the MIME type so Cloudinary sees just 'audio/webm'.
+      // Then upload as resource_type:'video' (Cloudinary stores all audio under video).
+      const cleanedDataUrl = base64DataUrl.replace(
+        /^(data:audio\/webm)[^;]*(;base64,)/,
+        '$1$2'
+      )
+      try {
+        const result = await cloudinary.uploader.upload(cleanedDataUrl, {
+          folder: `as777/chat/${folder}`,
+          resource_type: 'video',
+        })
+        return result.secure_url
+      } catch (err) {
+        // Cloudinary still can't handle it — fall back to storing data-URL in DB.
+        // This is safe: the audio player renders data-URLs fine in the browser.
+        return base64DataUrl
+      }
+    } else {
+      // Images → standard Cloudinary image upload
+      const result = await cloudinary.uploader.upload(base64DataUrl, {
+        folder: `as777/chat/${folder}`,
+        resource_type: 'image',
+        quality: 'auto:good',
+      })
+      return result.secure_url
+    }
+  }
+
+  // No Cloudinary configured — store data-URL directly in DB (dev / fallback)
   return base64DataUrl
 }
 
@@ -46,7 +85,16 @@ export const getUserMessages = asyncHandler(async (req, res) => {
     { $set: { readByUser: true } }
   )
 
+  // user opened the chat → chat notifications are seen
+  await markChatNotificationsRead(userId)
+
   res.json({ success: true, messages: msgs })
+})
+
+// GET /api/chat/admin-status — REST fallback for hosts where sockets can't
+// stay connected (serverless). Frontend polls this every ~20s.
+export const getAdminStatus = asyncHandler(async (req, res) => {
+  res.json({ success: true, online: isAdminOnline() })
 })
 
 // POST /api/chat/send  { type, text?, fileDataUrl? }
@@ -178,6 +226,18 @@ export const adminSendMessage = asyncHandler(async (req, res) => {
   try {
     getIO().to(`user:${userId}`).emit('chat:newMessage', { message: msg })
   } catch {}
+
+  // persisted in-app notification (bell badge / notifications page)
+  const preview = type === 'text'
+    ? (text || '').trim().slice(0, 120)
+    : type === 'image' ? '📷 Photo' : '🎤 Voice message'
+  await pushNotification({
+    userId,
+    type:     'chat',
+    title:    'As777 Support',
+    message:  preview || 'New message from support',
+    meta:     msg._id?.toString(),
+  })
 
   res.status(201).json({ success: true, message: msg })
 })
