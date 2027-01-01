@@ -36,6 +36,7 @@ import PromoBanners from './pages/admin/PromoBanners'
 import AdminBonuses from './pages/admin/AdminBonuses'
 import AutoBonus    from './pages/admin/AutoBonus'
 import ReferralSettings from './pages/admin/ReferralSettings'
+import Feedbacks       from './pages/admin/Feedbacks'
 import './pages/admin/admin.css'
 
 function UserShell() {
@@ -105,6 +106,7 @@ export default function App() {
             <Route path="bonuses"          element={<AdminBonuses />} />
             <Route path="auto-bonus"            element={<AutoBonus />} />
             <Route path="referral-settings"      element={<ReferralSettings />} />
+            <Route path="feedback"                element={<Feedbacks />} />
             <Route path="deposits"         element={<Deposits />} />
             <Route path="withdrawals"      element={<Withdrawals />} />
             <Route path="settings"         element={<Settings />} />

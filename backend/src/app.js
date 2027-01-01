@@ -16,6 +16,7 @@ import bannerRoutes        from './routes/banner.routes.js'
 import bonusRoutes         from './routes/bonus.routes.js'
 import missionRoutes       from './routes/mission.routes.js'
 import referralBonusRoutes from './routes/referralBonus.routes.js'
+import feedbackRoutes       from './routes/feedback.routes.js'
 import { errorHandler, notFound } from './middleware/error.middleware.js'
 import logger from './config/logger.js'
 
@@ -122,6 +123,7 @@ app.use('/api/banners',           bannerRoutes)
 app.use('/api/bonuses',           bonusRoutes)
 app.use('/api/missions',          missionRoutes)
 app.use('/api/referral-bonuses',  referralBonusRoutes)
+app.use('/api/feedback',          feedbackRoutes)
 
 /* ── 404 & error handler ── */
 app.use(notFound)

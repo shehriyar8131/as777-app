@@ -121,6 +121,7 @@ export default function AdminLayout() {
     { to: '/x7k9-panel/bonuses',           icon: 'bi-gift-fill',     label: 'Bonuses'           },
     { to: '/x7k9-panel/auto-bonus',        icon: 'bi-stars',         label: 'Auto Bonus'        },
     { to: '/x7k9-panel/referral-settings', icon: 'bi-people-fill',   label: 'Referral Settings' },
+    { to: '/x7k9-panel/feedback',         icon: 'bi-chat-left-text-fill', label: 'Feedback' },
   ]
 
   const SidebarContent = () => (

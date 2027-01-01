@@ -34,6 +34,11 @@ import {
 } from '../controllers/bonus.controller.js'
 import { getSettings, updateSettings } from '../controllers/settings.controller.js'
 import { getRefBonusSettings, updateRefBonusSettings } from '../controllers/referralBonus.controller.js'
+import {
+  listFeedback,
+  setFeedbackHandled,
+  deleteFeedback,
+} from '../controllers/feedback.controller.js'
 import { uploadBannerMiddleware } from '../config/cloudinary.js'
 import { protect, adminOnly } from '../middleware/auth.middleware.js'
 
@@ -81,5 +86,10 @@ router.patch('/settings',       updateSettings)
 // Referral deposit bonus settings
 router.get('/referral-bonus-settings',   getRefBonusSettings)
 router.patch('/referral-bonus-settings', updateRefBonusSettings)
+
+// User feedback (Reward Feedback)
+router.get('/feedback',                   listFeedback)
+router.patch('/feedback/:id/handled',     setFeedbackHandled)
+router.delete('/feedback/:id',            deleteFeedback)
 
 export default router
